@@ -1,8 +1,8 @@
-public interface paishoInterface {
+public interface PaishoInterface {
     Player getPlayer();
     /*
     * später:
-    * Spielbrett
+    * GameBoard
     * Regeln(?) mit nicht-/ bespielbaren Boundries
     * */
 }
