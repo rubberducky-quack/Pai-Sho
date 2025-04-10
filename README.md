@@ -27,8 +27,5 @@ Hier kommen Kurzbeschreibungen von Erweiterungen etc. hin.
 
 ## IDEEN:
 
-- beispiel
+- beispielidee
 
-Hier können Fragen/Probleme hin, aber WhatsApp/Teams ist wahrscheinlich schneller.
-
-- ISSUES:
