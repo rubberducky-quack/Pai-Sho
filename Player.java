@@ -1,4 +1,8 @@
+import java.util.List;
+import java.util.ArrayList;
+
 public class Player {
+
     PaishoInterface paisho;
     String name;
     String ID; // ID-Nr as String as it won't be changed just read
@@ -12,4 +16,5 @@ public class Player {
     //method scoredHarmony(); checks gamestate for poss. points
     //method checkWon();
     //method resultGame();
+
 }

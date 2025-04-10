@@ -2,8 +2,6 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects; //for hashCode()
-
 
 
 public class GameBoard {
@@ -53,6 +51,42 @@ public class GameBoard {
         return true;
     }
 
+    private final Map<Position, Stone> positions = new HashMap<>();
+
+    public boolean moveStone(Position start, Position goal, Player player) {
+        //check for startingposistion is available and owned by player
+        if (!isPositionValid(start) || !isPositionOccupied(start)) return false;
+        Stone stone = stones.get(start);
+        if (!stone.getOwner().equals(player)) return false;
+
+        //check for goalpsosition
+        if(!isPositionValid(goal) || isPositionOccupied(goal)) return false;
+
+        //calc required vector for reaching goal position from start position
+        int dx = goal.x - start.x;
+        int dy = goal.y - start.y;
+
+        //check for legal/illegal move
+        if(!isValidVector(dx, dy)) return false;
+        //Position position = new Position(start.x, start.y); //nicht ds checke was das heißen soll
+
+        //init movement
+        stones.remove(start);
+        stone.setPosition(goal);
+        stones.put(start, stone);
+        return true;
+    }
+
+    private boolean isValidVector(int dx, int dy) {
+        //max traversable distance (for nor) = 1 length of unit | lu
+        //is changable later on
+        for (MoveVector vector : MoveVector.values()) {
+            if (vector.dx == dx && vector.dy == dy) {
+                return true;
+            }
+        }
+        return false;
+    }
 
 
 }
