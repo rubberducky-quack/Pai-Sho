@@ -4,22 +4,48 @@ test
 
 # Readme
 
-hey leude, Gianni hier,  
+moin guys, changing to english keeping it more coherent language wise 
  
 have fun :)
 
-
+***
 
 ## ISSUES/TO DO:
 
-Hier findet/erstellt ihr neue Aufgaben/Erweiterungen
+<p>
 
-> [Was gibt es zu erledigen?](https://gitlab.reutlingen-university.de/code-avengers/code-avengers-sose25-info-2-prakti/-/issues)
+The place to check/ for new TO-DO's or creating your own issues/ ticking off resolved issues/ etc.
 
-## Regelwerk Pai Sho
+</p>
 
-> [Regeln](https://de.wikihow.com/Pai-Sho-spielen)
+> [TO DO...do doo](https://gitlab.reutlingen-university.de/code-avengers/code-avengers-sose25-info-2-prakti/-/issues)
+
+***
+
+## Ruleset for Pai Sho
+
+<p>
+
+Everything regarding Rules
+
+</p>
+
+> [Wiki Rules Source](https://de.wikihow.com/Pai-Sho-spielen)
 > Einschränkungen:
-> - keine Gärten
-> - keine Spezialsteine (erstmal)
+> - no Gardens
+> - basic stones ONLY (for now)
 > - 
+
+***
+
+## Further Recources regarding code 
+
+<p>
+
+Books/Videos etc. you find helpful:
+
+</p>
+
+***
+
+add things later maybe/restructure/cut excess
