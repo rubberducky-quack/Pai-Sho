@@ -5,27 +5,21 @@ test
 # Readme
 
 hey leude, Gianni hier,  
-hier können wir gemeinsam besser planen, denke ich.  
+ 
 have fun :)
 
-> Offene To Do's einfach reinschreiben – work in progress ('//' davor).  
-> Vollständig bearbeitete Sachen einfach rauslöschen.  
-> Gerne etwas hinzufügen.
-
-## TO DO
-
-- Win-check, evtl. noch alle/weitere rulings, aber ich schaue noch
-- player-class
-- stone-class, erstmal einfach halten
-- konsolenfrontend (hätte ich auch noch Lust zu, tbh)
-
----
 
 
+## ISSUES/TO DO:
 
-Hier kommen Kurzbeschreibungen von Erweiterungen etc. hin.
+Hier findet/erstellt ihr neue Aufgaben/Erweiterungen
 
-## IDEEN:
+> [Was gibt es zu erledigen?](https://gitlab.reutlingen-university.de/code-avengers/code-avengers-sose25-info-2-prakti/-/issues)
 
-- beispielidee
+## Regelwerk Pai Sho
 
+> [Regeln](https://de.wikihow.com/Pai-Sho-spielen)
+> Einschränkungen:
+> - keine Gärten
+> - keine Spezialsteine (erstmal)
+> - 
