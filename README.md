@@ -31,7 +31,8 @@ Everything regarding Rules
 </p>
 
 > [Wiki Rules Source](https://de.wikihow.com/Pai-Sho-spielen)
-> Einschränkungen:
+> <br>
+> Game Limitations
 > - no Gardens
 > - basic stones ONLY (for now)
 > - 
