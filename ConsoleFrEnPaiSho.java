@@ -1,22 +1,8 @@
 public class ConsoleFrEnPaiSho {
-    private static String[] buildInfoRows(Player currentPlayer, int p1Tiles, int p2Tiles,
-                                          int p1Captured, int p2Captured) {
-        return new String[] {
-                "╔═══════════════╗",
-                "║ Game Status   ║",
-                "╟───────────────╢",
-                currentPlayer == Player.ONE ? "║ Current: RED  ║" : "║ Current: BLUE ║",
-                "╟───────────────╢",
-                "║ RED Player    ║",
-                "║ Tiles: " + ANSI_RED + p1Tiles + "    " + ANSI_RESET + "║",
-                "║ Captured: " + ANSI_BLUE + p1Captured + " " + ANSI_RESET + "║",
-                "╟───────────────╢",
-                "║ BLUE Player   ║",
-                "║ Tiles: " + ANSI_BLUE + p2Tiles + "    " + ANSI_RESET + "║",
-                "║ Captured: " + ANSI_RED + p2Captured + " " + ANSI_RESET + "║",
-                "╚═══════════════╝"
-        };
-    }
-
+    //left side should contain info about current player, how many stones left, harmonies won
+    //right side contains and updates the actual gameboard
+    //add/highlight a box where move can be input/read
+    //if move failed reset gameboard to las legal state but prior to allowing player input,
+    //display a (3 sec/ or press x to continue) console error output
 
 }
