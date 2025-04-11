@@ -4,5 +4,4 @@ public class ConsoleFrEnPaiSho {
     //add/highlight a box where move can be input/read
     //if move failed reset gameboard to las legal state but prior to allowing player input,
     //display a (3 sec/ or press x to continue) console error output
-
 }
