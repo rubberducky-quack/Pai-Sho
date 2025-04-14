@@ -1,13 +1,37 @@
 public class Stone {
-    //feld array kann als identifier für position sein
-    //player id/ owner
-    //placed bool     //deck bool
-    //stonetype enum(ADDITION ONLY focus on core mechanics first!)
-    boolean placed = false;
-    boolean win = false;
-    //Player Owner = Player.ID
+    private Position position;
+    private final Player owner;
+    private boolean placed;
+    private boolean win;
 
+    public Stone(Player owner) {
+        this.owner = owner;
+        this.placed = false;
+        this.win = false;
+    }
 
+    public Position getPosition() {
+        return position;
+    }
 
+    public void setPosition(Position position) {
+        this.position = position;
+        this.placed = true;
+    }
 
+    public Player getOwner() {
+        return owner;
+    }
+
+    public boolean isPlaced() {
+        return placed;
+    }
+
+    public boolean isWin() {
+        return win;
+    }
+
+    public void setWin(boolean win) {
+        this.win = win;
+    }
 }
