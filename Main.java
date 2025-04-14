@@ -18,6 +18,7 @@ public class Main {
         }
 
         System.out.println("Is center occupied? " + board.isPositionOccupied(center)); // true
+
     }
 }
 
