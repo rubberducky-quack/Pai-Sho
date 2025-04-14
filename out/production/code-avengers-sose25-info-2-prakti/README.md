@@ -43,10 +43,11 @@ Everything regarding Rules
 
 <p>
 
-Books/Videos etc. you find helpful:
+Books/Videos etc. you find helpful:  <br>
 
 </p>
 
 ***
 
-add things later maybe/restructure/cut excess
+add things later maybe/restructure/cut excess <br>
+
