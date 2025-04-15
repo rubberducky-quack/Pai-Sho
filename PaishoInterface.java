@@ -3,22 +3,13 @@ import game_board_movement.Position;
 import player_package.Player;
 
 public interface PaishoInterface {
-    /**
-     * Returns the primary player or the current player.
-     * Depending on your game you might have one "main" player (human vs. AI)
-     * or multiple players. Adjust the contract as needed.
-     */
+
     Player getCurrentPlayer();
 
-    /**
-     * Returns the game board currently in play.
-     */
+
     GameBoard getGameBoard();
 
-    /**
-     * Starts the game, including initialization of all components,
-     * and enters the main game loop.
-     */
+
     void startGame();
 
     /**
