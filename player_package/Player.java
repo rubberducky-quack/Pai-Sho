@@ -1,9 +1,11 @@
+package player_package;
+
 public class Player {
     private String name;
     private String color;  // e.g. "Red", "Blue", etc.
     // other fields like score, ID, etc.
 
-    // Constructor for Player
+    // Constructor for player_package.Player
     public Player(String name, String color) {
         this.name = name;
         this.color = color;

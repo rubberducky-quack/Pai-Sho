@@ -1,3 +1,5 @@
+package game_board_movement;
+
 import java.util.Objects;
 
 public class Position {

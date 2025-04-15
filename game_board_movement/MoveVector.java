@@ -1,3 +1,5 @@
+package game_board_movement;
+
 public enum MoveVector {
     //all directions in respects to center of coordinate system
     NORTH(0, -1),

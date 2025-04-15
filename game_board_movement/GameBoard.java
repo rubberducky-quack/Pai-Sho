@@ -1,7 +1,11 @@
+package game_board_movement;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.HashMap;
 import java.util.Map;
+import player_package.Player;
+import SteineCenk.*;
+import game_board_movement.Position;
 
 public class GameBoard {
 
@@ -11,7 +15,7 @@ public class GameBoard {
     private final Set<Position> playableArea = new HashSet<>();
 
     // This map keeps track of stones on the board according to their positions.
-    private final Map<Position, Stone> positions = new HashMap<>();
+    private final Map<Position, defaultStone> positions = new HashMap<>();
 
     public GameBoard(int sizeX, int sizeY) {
         this.sizeX = sizeX;
@@ -44,12 +48,12 @@ public class GameBoard {
         return occupiedPositions.contains(position);
     }
 
-    public boolean placeStone(Position position, Stone stone) {
+    public boolean placeStone(Position position, defaultStone stone) {
         if (!isPositionValid(position) || isPositionOccupied(position)) {
             return false;
         }
         occupiedPositions.add(position);
-        stone.setPosition(position);
+        stone.moveStone(position);
         positions.put(position, stone);
         return true;
     }

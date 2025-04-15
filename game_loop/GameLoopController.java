@@ -1,5 +1,9 @@
-
-    //assigned dev, pls look at ConsoleFrontEnd, for error messages regarding illegal moves
+package game_loop;
+//assigned dev, pls look at ConsoleFrontEnd, for error messages regarding illegal moves
+import player_package.Player;
+import game_board_movement.GameBoard;
+import game_board_movement.Position;
+import SteineCenk.defaultStone;
 
 import java.util.Scanner;
 
@@ -11,7 +15,7 @@ public class GameLoopController {
     private final Scanner scanner;
 
     /**
-     * Constructs the GameLoopController.
+     * Constructs the game_loop.GameLoopController.
      *
      * @param player1    First player (assumed to have chosen name and color)
      * @param player2    Second player (name entered; color assigned automatically)
@@ -87,7 +91,7 @@ public class GameLoopController {
 
         Position position = new Position(x, y);
         // Create a new stone for the current player.
-        Stone newStone = new Stone(currentPlayer);
+        defaultStone newStone = new defaultStone(player1.getName(), player1.getColor());
 
         boolean placed = gameBoard.placeStone(position, newStone);
         if (placed) {
@@ -147,15 +151,15 @@ public class GameLoopController {
         // In a full application, gather this input dynamically.
         Scanner inputScanner = new Scanner(System.in);
 
-        // Player 1: dynamic input (name and color)
-        System.out.print("Player 1, enter your name: ");
+        // player_package.Player 1: dynamic input (name and color)
+        System.out.print("player_package.Player 1, enter your name: ");
         String name1 = inputScanner.nextLine();
-        System.out.print("Player 1, choose your color: ");
+        System.out.print("player_package.Player 1, choose your color: ");
         String color1 = inputScanner.nextLine();
         Player player1 = new Player(name1, color1);
 
-        // Player 2: dynamic input (name only; auto assign color)
-        System.out.print("Player 2, enter your name: ");
+        // player_package.Player 2: dynamic input (name only; auto assign color)
+        System.out.print("player_package.Player 2, enter your name: ");
         String name2 = inputScanner.nextLine();
         // Auto assign a color (or use your own logic to avoid conflicts)
         String color2 = "Blue";

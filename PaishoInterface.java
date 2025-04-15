@@ -1,3 +1,7 @@
+import game_board_movement.GameBoard;
+import game_board_movement.Position;
+import player_package.Player;
+
 public interface PaishoInterface {
     /**
      * Returns the primary player or the current player.
