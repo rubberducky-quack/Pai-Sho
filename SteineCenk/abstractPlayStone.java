@@ -1,8 +1,11 @@
 package SteineCenk;
 
-public class abstractPlayStone implements playStoneMove {
+import game_board_movement.Position;
+
+public abstract class abstractPlayStone implements playStoneMove {
     private String steinName;
     private String farbe;
+    private Position position;
 
     public abstractPlayStone(String steinName, String farbe) {
         this.steinName = steinName;
@@ -25,9 +28,16 @@ public class abstractPlayStone implements playStoneMove {
         System.out.println("Stein " + steinName + " farbe: " + farbe);
     }
 
+
     @Override
-    public void moveStone() {
+ public void moveStone(Position newPosition) {
+ this.position = newPosition;
+ }
 
-
-    }
+ public Position getPosition() {
+ return position;
+ }
 }
+
+
+
