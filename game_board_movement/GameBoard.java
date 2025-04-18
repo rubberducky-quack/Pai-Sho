@@ -8,161 +8,111 @@ import SteineCenk.*;
 import game_board_movement.Position;
 
 public class GameBoard {
+    public static class Tile {
+        private final int x;
+        private final int y;
+        //private final Player owner;
+        private boolean playable;
+        private Stone stone;
 
-    private final int sizeX;
-    private final int sizeY;
-    private final Set<Position> occupiedPositions = new HashSet<>();
-    private final Set<Position> playableArea = new HashSet<>();
-
-    // This map keeps track of stones on the board according to their positions.
-    private final Map<Position, defaultStone> positions = new HashMap<>();
-
-    public GameBoard(int sizeX, int sizeY) {
-        this.sizeX = sizeX;
-        this.sizeY = sizeY;
-        initializePlayableArea();
+        public Tile(int x, int y, boolean playable) {
+            this.x = x;
+            this.y = y;
+            this.playable = playable;
+            //this.owner = owner;
+        }
+        public int getX() {
+            return x;
+        }
+        public int getY() {
+            return y;
+        }
+        public boolean isPlayable() {
+            return playable;
+        }
+        public void setPlayable(boolean playable) {
+            this.playable = playable;
+        }
+        public Stone getStone() {
+            return stone;
+        }
+        public void setStone(Stone stone) {
+            this.stone = stone;
+        }
+        public boolean isOccupied() {
+            return stone != null;
+        }
+        /**
+         * Returns the display symbol according to these rules:
+         * - non-playable tiles: "#"
+         * - playable tiles with no stone: "U"
+         * - playable tiles with a stone from player 1: "1"
+         * - playable tiles with a stone from player 2: "2"
+         */
+        @Override
+        public String toString() {
+            if (!playable) {
+                return "#";
+            }
+            if (stone == null) {
+                return "U";
+            }
+            int owner = stone.getOwner();
+            return owner == 1 ? "1" : owner == 2 ? "2" : "U";
+        }
     }
+    private final Tile[][] board;
 
-    private void initializePlayableArea() {
-        // For a “round” field, we mark positions within a certain radius as playable.
-        int centerX = sizeX / 2;
-        int centerY = sizeY / 2;
-        double radius = Math.min(sizeX, sizeY);  // You could change this to adjust the playable region.
-        for (int x = 0; x < sizeX; x++) {
-            for (int y = 0; y < sizeY; y++) {
-                double dx = x - centerX;
-                double dy = y - centerY;
-                double distance = Math.sqrt(dx * dx + dy * dy);
-                if (distance <= radius) {
-                    playableArea.add(new Position(x, y));
-                }
+    /**
+     * constructs a 17x17 board. By default, all tiles are playable.
+     * @param width = 17
+     * @param height = 17
+     */
+    
+    public GameBoard(int width, int height) {
+        board = new Tile[width][height];
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                board[x][y] = new Tile(x, y, true);
             }
         }
     }
 
-    public boolean isPositionValid(Position position) {
-        return playableArea.contains(position);
+    public Tile getTile(int x, int y) {
+        if (x < 0 || x >= board.length || y < 0 || y >= board[0].length) {
+            throw new IndexOutOfBoundsException("Invalid coordinates: (" + x + ", " + y + ")");
+        }
+        return board[x][y];
     }
 
-    public boolean isPositionOccupied(Position position) {
-        return occupiedPositions.contains(position);
-    }
+    /**
+     * Places a stone on the tile at (x, y) if the tile is playable and unoccupied.
+     */
 
-    public boolean placeStone(Position position, defaultStone stone) {
-        if (!isPositionValid(position) || isPositionOccupied(position)) {
+    public boolean placeStone(Position position, Stone stone) {
+        Tile tile = getTile(position.x, position.y);
+        if (!tile.isPlayable() || tile.isOccupied()) {
+            System.out.println("Tile (" + position.x + ", " + position.y + ") is not playable or already occupied.");
             return false;
         }
-        occupiedPositions.add(position);
-        stone.moveStone(position);
-        positions.put(position, stone);
+        tile.setStone(stone);
+        System.out.println("Stone placed at (" + position.x + ", " + position.y + ").");
         return true;
     }
 
     /**
-     * Attempts to move a stone from a starting position to the goal.
-     * This movement uses “square” logic: if the move is not purely horizontal or vertical,
-     * then the move will first proceed horizontally (from start.x to goal.x at the start.y level)
-     * and then vertically (from the intermediate position to the goal.y).
-     *
-     * @param start  the starting position of the stone
-     * @param goal   the target position
-     * @param player the player who is moving the stone
-     * @return true if the move is legal and executed; false otherwise
+     * Updates display in a grid format by printing required symbols to the console for each tile.
      */
-    public boolean moveStone(Position start, Position goal, Player player) {
-        // Check that the starting position is valid and occupied.
-        if (!isPositionValid(start) || !isPositionOccupied(start)) {
-            return false;
-        }
 
-        Stone stone = positions.get(start);
-        // Check that the stone at 'start' belongs to the moving player.
-        if (!stone.getOwner().equals(player)) {
-            return false;
-        }
-
-        // Check that the goal is within playable area and not already occupied.
-        if (!isPositionValid(goal) || isPositionOccupied(goal)) {
-            return false;
-        }
-
-        // Determine the move path.
-        // If moving strictly horizontally or vertically, the path is a straight line.
-        // Otherwise, break the move into two segments:
-        //   1. Horizontal movement from start to intermediate.
-        //   2. Vertical movement from intermediate to goal.
-        if (start.x != goal.x && start.y != goal.y) {
-            // Composite move: horizontal leg then vertical leg.
-            Position intermediate = new Position(goal.x, start.y);
-
-            // Check that the intermediate cell is valid.
-            if (!isPositionValid(intermediate)) {
-                return false;
+    public void printBoardState() {
+        System.out.println("=== Game Board ===");
+        for (int y = board[0].length - 1; y >= 0; y--) {
+            for (int x = 0; x < board.length; x++) {
+                System.out.print(board[x][y].toString() + " ");
             }
-
-            // Check that the horizontal leg (start -> intermediate) is clear.
-            if (!isPathClear(start, intermediate, true)) {
-                return false;
-            }
-
-            // Check that the vertical leg (intermediate -> goal) is clear.
-            if (!isPathClear(intermediate, goal, false)) {
-                return false;
-            }
-        } else {
-            // Straight-line move: either horizontal or vertical.
-            if (start.x == goal.x) { // vertical move
-                if (!isPathClear(start, goal, false)) {
-                    return false;
-                }
-            } else { // horizontal move
-                if (!isPathClear(start, goal, true)) {
-                    return false;
-                }
-            }
+            System.out.println();
         }
-
-        // Remove stone from the old position.
-        positions.remove(start);
-        occupiedPositions.remove(start);
-
-        // Update stone’s position.
-        stone.setPosition(goal);
-        // Place stone at the new position.
-        positions.put(goal, stone);
-        occupiedPositions.add(goal);
-
-        return true;
+        System.out.println();
     }
 
-    /**
-     * Checks that all intermediate positions between start and end (exclusive) in a straight line are clear.
-     *
-     * @param start      the starting position (included)
-     * @param end        the ending position (excluded)
-     * @param horizontal if true, we check along the x-axis; if false, along the y-axis.
-     * @return true if every intermediate position is within playable area and unoccupied.
-     */
-    private boolean isPathClear(Position start, Position end, boolean horizontal) {
-        if (horizontal) {
-            int step = (end.x > start.x) ? 1 : -1;
-            for (int x = start.x + step; x != end.x; x += step) {
-                Position p = new Position(x, start.y);
-                if (!isPositionValid(p) || isPositionOccupied(p)) {
-                    return false;
-                }
-            }
-        } else {
-            int step = (end.y > start.y) ? 1 : -1;
-            for (int y = start.y + step; y != end.y; y += step) {
-                Position p = new Position(start.x, y);
-                if (!isPositionValid(p) || isPositionOccupied(p)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    // The old isValidVector method is no longer necessary since the composite path-check replaces it.
 }
