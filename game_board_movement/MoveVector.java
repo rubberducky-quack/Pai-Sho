@@ -1,23 +1,42 @@
 package game_board_movement;
 
-public enum MoveVector {
-    //all directions in respects to center of coordinate system
-    NORTH(0, -1),
-    NORTHEAST(1, -1),
-    EAST(1,0),
-    SOUTHEAST(1, 1),
-    SOUTH(0, 1),
-    WEST(-1, 0),
-    NORTHWEST(-1, -1);
+//changed from enum to class because it was easier to implement
+//represents a vector between two coordinates
 
-    //value storing move values in x/y direction each
-    public final int dx;
-    public final int dy;
-
-    //assigning vals for directional movement
-    MoveVector(int dx, int dy) {
-        this.dx = dx;
-        this.dy = dy;
+public class MoveVector {
+    private final Coordinate start;
+    private final Coordinate end;
+    
+    //method initializes new vector between two coordinates
+    public MoveVector(Coordinate start, Coordinate end) {
+        this.start = start;
+        this.end = end;
     }
 
-}
+    //returns horizontal / x-distance between start and end
+    public int getDeltaX() {
+        return end.getX() - start.getX();
+    }  
+
+    //returns vertical / y-distance between start and end
+    public int getDeltaY() {
+        return end.getY() - start.getY();
+    }
+
+    //returns starting coordinate
+    public Coordinate getStart() {
+        return start;
+    }
+
+    //returns ending coordinate
+    public Coordinate getEnd() {
+        return end;
+    }
+
+    //returns string representation of vector
+    @Override
+    public String toString() {
+        return "Vector from " + start + " to " + end + " (" + getDeltaX() + ", " + getDeltaY() + ")";
+    }    
+
+} 
