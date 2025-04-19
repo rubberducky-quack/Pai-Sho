@@ -58,7 +58,7 @@ public class GameBoard {
                 return "U";
             }
             int owner = stone.getOwner();
-            return owner == 1 ? "1" : owner == 2 ? "2" : "U";
+            return String.valueOf(stone.getOwner().getId());
         }
     }
     private final Tile[][] board;

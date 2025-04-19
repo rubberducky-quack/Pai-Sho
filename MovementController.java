@@ -1,5 +1,6 @@
 import player_package.*;
 import game_board_movement.*;
+//for later refactor stone usages done by gianni (me) so they use cenks classes correctly
 public class MovementController {
     /**
      * Moves a stone from start coordinate to end coordinate based on the provided move vector.
@@ -44,7 +45,7 @@ public class MovementController {
         int dy = moveVector.getDeltaY();
 
         // Move the stone from the start tile to the end tile
-        
+
         startTile.setStone(null);
         endTile.setStone(stone);
         System.out.println("Stone moved from (" + start.getX() + ", " + start.getY() + ") to (" + end.getX() + ", " + end.getY() + ").");
