@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import player_package.Player;
 import SteineCenk.*;
-
+import game_board_movement.Position;
 
 public class GameBoard {
 
@@ -48,7 +48,7 @@ public class GameBoard {
         return occupiedPositions.contains(position);
     }
 
-    public boolean placeStone(Position position, Stone stone) {
+    public boolean placeStone(Position position, defaultStone stone) {
         if (!isPositionValid(position) || isPositionOccupied(position)) {
             return false;
         }

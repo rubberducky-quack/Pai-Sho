@@ -1,13 +1,15 @@
 package SteineCenk;
-
+import player_package.*;
 import game_board_movement.Position;
 
 public abstract class abstractPlayStone implements playStoneMove {
     private String steinName;
     private String farbe;
     private Position position;
+    private final Player owner;
 
-    public abstractPlayStone(String steinName, String farbe) {
+    public abstractPlayStone(Player owner,String steinName, String farbe) {
+        this.owner = owner;
         this.steinName = steinName;
         this.farbe = farbe;
     }
@@ -37,7 +39,14 @@ public abstract class abstractPlayStone implements playStoneMove {
  public Position getPosition() {
  return position;
  }
+
+ public Player getOwner() {
+ return owner;
+ }
+
 }
+ 
+
 
 
 
