@@ -1,5 +1,6 @@
 package game.pieces;
 
+import game.player.Player;
 import game.board.Position;
 
 
@@ -9,6 +10,7 @@ public interface StoneInterface {
     String getName();
     void display();
     void moveStone(Position newPosition);
+    Player getOwner();
 
 
 }

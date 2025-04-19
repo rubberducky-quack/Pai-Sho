@@ -3,15 +3,26 @@ import game.player.Player;
 import game.board.Position;
 
 public abstract class AbstractStone implements StoneInterface {
-    private String stoneName;
-    private String color;
+    private final String stoneName;
+    private final String color;
     private Position position;
     private final Player owner;
 
+    /**
+     * Constructs new AbstractStone.
+     * @param owner The player who owns this stome.
+     * @param stoneName Stone's Name/Type
+     * @param color Stone color
+     */
+
     public AbstractStone(Player owner, String stoneName, String color) {
+        if (owner == null) {
+            throw new IllegalArgumentException("Stone owner cannot be null/empty");
+        }
         this.owner = owner;
         this.stoneName = stoneName;
         this.color = color;
+        this.position = null; //not present on the board
     }
 
 
@@ -26,9 +37,17 @@ public abstract class AbstractStone implements StoneInterface {
     }
 
     @Override
-    public void display() {
-        System.out.println("Stone " + stoneName + " color: " + color);
+    public Player getOwner() {
+        return owner;
     }
+
+    @Override
+    public Position getPosition() {
+        return position;
+    }
+
+    @Override
+    public abstract void display();
 
 
     @Override
