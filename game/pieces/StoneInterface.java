@@ -1,13 +1,13 @@
-package SteineCenk;
+package game.pieces;
 
 import game_board_movement.Position;
 
 
-public interface playStoneMove {
+public interface StoneInterface {
 
-    String getfarbe();
+    String getColor();
     String getName();
-    void anzeigen();
+    void display();
     void moveStone(Position newPosition);
 
 

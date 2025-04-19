@@ -1,3 +1,4 @@
+import game.pieces.StandardStone;
 import player_package.*;
 import game_board_movement.*;
 //for later refactor stone usages done by gianni (me) so they use cenks classes correctly
@@ -26,7 +27,7 @@ public class MovementController {
             return false;
         }
         // Check if Stone is owned by current player
-        Stone stone = startTile.getStone();
+        StandardStone stone = startTile.getStone();
         if (stone.getOwner() != currentPlayer.getId()) {
             System.out.println("The current player does not own the stone at the start position.");
             return false;

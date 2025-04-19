@@ -1,9 +1,9 @@
 package game_loop;
 //assigned dev, pls look at ConsoleFrontEnd, for error messages regarding illegal moves
+import game.pieces.StandardStone;
 import player_package.Player;
 import game_board_movement.GameBoard;
 import game_board_movement.Position;
-import SteineCenk.defaultStone;
 
 import java.util.Scanner;
 
@@ -91,7 +91,7 @@ public class GameLoopController {
 
         Position position = new Position(x, y);
         // Create a new stone for the current player.
-        defaultStone newStone = new defaultStone(player1.getName(), player1.getColor());
+        StandardStone newStone = new StandardStone(player1.getName(), player1.getColor());
 
         boolean placed = gameBoard.placeStone(position, newStone);
         if (placed) {
