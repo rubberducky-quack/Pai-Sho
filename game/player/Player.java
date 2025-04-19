@@ -1,4 +1,4 @@
-package player_package;
+package game.player;
 import java.util.Objects;
 
 /**

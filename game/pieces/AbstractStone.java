@@ -1,14 +1,14 @@
 package game.pieces;
-import player_package.*;
-import game_board_movement.Position;
+import game.player.Player;
+import game.board.Position;
 
-public abstract class abstractStone implements StoneInterface {
+public abstract class AbstractStone implements StoneInterface {
     private String stoneName;
     private String color;
     private Position position;
     private final Player owner;
 
-    public abstractStone(Player owner, String stoneName, String color) {
+    public AbstractStone(Player owner, String stoneName, String color) {
         this.owner = owner;
         this.stoneName = stoneName;
         this.color = color;

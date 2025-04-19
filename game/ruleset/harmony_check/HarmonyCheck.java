@@ -1,4 +1,4 @@
-package rule_and_win_check;
+package game.ruleset.harmony_check;
 
 public class HarmonyCheck {
     //check for linear

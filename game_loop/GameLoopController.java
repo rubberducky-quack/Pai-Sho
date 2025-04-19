@@ -1,9 +1,9 @@
 package game_loop;
 //assigned dev, pls look at ConsoleFrontEnd, for error messages regarding illegal moves
 import game.pieces.StandardStone;
-import player_package.Player;
-import game_board_movement.GameBoard;
-import game_board_movement.Position;
+import game.player.Player;
+import game.board.GameBoard;
+import game.board.Position;
 
 import java.util.Scanner;
 
@@ -151,15 +151,15 @@ public class GameLoopController {
         // In a full application, gather this input dynamically.
         Scanner inputScanner = new Scanner(System.in);
 
-        // player_package.Player 1: dynamic input (name and color)
-        System.out.print("player_package.Player 1, enter your name: ");
+        // game.player.Player 1: dynamic input (name and color)
+        System.out.print("game.player.Player 1, enter your name: ");
         String name1 = inputScanner.nextLine();
-        System.out.print("player_package.Player 1, choose your color: ");
+        System.out.print("game.player.Player 1, choose your color: ");
         String color1 = inputScanner.nextLine();
         Player player1 = new Player(name1, color1);
 
-        // player_package.Player 2: dynamic input (name only; auto assign color)
-        System.out.print("player_package.Player 2, enter your name: ");
+        // game.player.Player 2: dynamic input (name only; auto assign color)
+        System.out.print("game.player.Player 2, enter your name: ");
         String name2 = inputScanner.nextLine();
         // Auto assign a color (or use your own logic to avoid conflicts)
         String color2 = "Blue";

@@ -1,7 +1,7 @@
 package game.pieces;
-import game_board_movement.Position;
-import player_package.Player;
-public class StandardStone extends abstractStone {
+import game.board.Position;
+import game.player.Player;
+public class StandardStone extends AbstractStone {
 
     public StandardStone(Player owner, String stoneName, String color) {
         super(owner, stoneName, color);

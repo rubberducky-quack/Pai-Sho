@@ -1,6 +1,6 @@
-import game_board_movement.GameBoard;
-import game_board_movement.Position;
-import player_package.Player;
+import game.board.GameBoard;
+import game.board.Position;
+import game.player.Player;
 
 public interface PaishoInterface {
 

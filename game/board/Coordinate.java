@@ -1,4 +1,4 @@
-package game_board_movement;
+package game.board;
 
 //class for 2D coordinates with x and y values 
 //provides methods for accessing and comparing x and y values

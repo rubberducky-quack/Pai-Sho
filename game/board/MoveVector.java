@@ -1,4 +1,4 @@
-package game_board_movement;
+package game.board;
 
 //changed from enum to class because it was easier to implement
 //represents a vector between two coordinates

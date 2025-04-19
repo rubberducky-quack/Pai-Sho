@@ -1,5 +1,5 @@
-package game_board_movement;
-import player_package.Player;
+package game.board;
+import game.player.Player;
 import game.pieces.*;
 
 public class GameBoard {

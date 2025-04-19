@@ -1,6 +1,6 @@
 package game.pieces;
 
-import game_board_movement.Position;
+import game.board.Position;
 
 
 public interface StoneInterface {

@@ -1,4 +1,4 @@
-package game_board_movement;
+package game.board;
 
 import java.util.Objects;
 
