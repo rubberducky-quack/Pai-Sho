@@ -1,14 +1,18 @@
 package game.board;
+
 import game.player.Player;
-import game.pieces.*;
+import game.pieces.StoneInterface;
+import game.pieces.StandardStone;
+import game.board.Position;
+import java.util.Objects;
 
 public class GameBoard {
+
     public static class Tile {
         private final int x;
         private final int y;
-        //private final Player owner;
         private boolean playable;
-        private StandardStone stone;
+        private StoneInterface stone;
 
         public Tile(int x, int y, boolean playable) {
             this.x = x;
