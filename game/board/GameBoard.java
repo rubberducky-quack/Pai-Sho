@@ -160,7 +160,7 @@ public class GameBoard {
      */
 
     public void printBoardState() {
-        /**TODO: You (Gianni) keep in mind to implement a system to translate Pai-Sho Board (in README) somewhere / maybe in Position
+        /** TODO: You (Gianni) keep in mind to implement a system to translate Pai-Sho Board (in README) somewhere / maybe in Position
          *
          */
 
