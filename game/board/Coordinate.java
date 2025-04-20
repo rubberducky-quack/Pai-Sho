@@ -4,7 +4,7 @@ package game.board;
 //provides methods for accessing and comparing x and y values
 //used in game_board_movement
 
-
+//TODO: Might need to delete MoveVector and Coordinate class as they might serev 0 purpose :(
 
 public class Coordinate {
     private final int x;

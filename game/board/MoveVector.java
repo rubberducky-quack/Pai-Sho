@@ -3,6 +3,8 @@ package game.board;
 //changed from enum to class because it was easier to implement
 //represents a vector between two coordinates
 
+//TODO: Might need to delete MoveVector and Coordinate class as they might serev 0 purpose :(
+
 public class MoveVector {
     private final Coordinate start;
     private final Coordinate end;

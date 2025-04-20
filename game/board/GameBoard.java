@@ -8,6 +8,9 @@ import java.util.Objects;
 
 public class GameBoard {
 
+    public static final int BOARD_WIDTH = 17;
+    public static final int BOARD_HEIGHT = 17;
+
     public static class Tile {
         private final int x;
         private final int y;
@@ -73,34 +76,42 @@ public class GameBoard {
     }// *** End of Tile Class ***
 
     private final Tile[][] board;
-    private final int width;
-    private final int height;
 
 
-    public GameBoard(int width, int height) {
-        board = new Tile[width][height];
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
+
+    public GameBoard() {
+        board = new Tile[BOARD_WIDTH][BOARD_HEIGHT];
+        for (int x = 0; x < BOARD_WIDTH; x++) {
+            for (int y = 0; y < BOARD_HEIGHT; y++) {
                 board[x][y] = new Tile(x, y, true);
             }
         }
     }
 
-    public int getWidth() { return width; }
-    public int getHeight() { return height; }
+    public int getWidth() { return BOARD_WIDTH; }
+    public int getHeight() { return BOARD_HEIGHT; }
 
     public boolean isValidPosition(int x, int y) {
-        return x >= 0 && x < this.width && y >= 0 && y < this.height;
+        return x >= 0 && x < this.BOARD_WIDTH && y >= 0 && y < this.BOARD_HEIGHT;
     }
 
-    public boolean isValidPostion(Position position) {
+    public boolean isValidPosition(Position position) {
         return position != null && isValidPosition(position.x, position.y);
     }
 
 
+    public Tile getTile(int x, int y) {
+        if (!isValidPosition(x, y)) { // Use validation method
+            // Consider specific exception or null return depending on desired behavior
+            throw new IndexOutOfBoundsException("Invalid coordinates: (" + x + ", " + y + "). Board size is " + BOARD_WIDTH + "x" + BOARD_HEIGHT);
+        }
+        return board[x][y];
+    }
+
+    // This method now correctly calls the implemented getTile(int, int)
     public Tile getTile(Position position) {
         Objects.requireNonNull(position, "Position cannot be null");
-        return getTile(position.x, position.y);
+        return getTile(position.x, position.y); // Calls the method above
     }
 
     /**
@@ -149,26 +160,36 @@ public class GameBoard {
      */
 
     public void printBoardState() {
-        System.out.println("\n=== Game Board (" + width + "x" + height + ") ===");
+        /**TODO: You (Gianni) keep in mind to implement a system to translate Pai-Sho Board (in README) somewhere / maybe in Position
+         *
+         */
+
+        System.out.println("\n=== Game Board (" + getWidth() + "x" + getHeight() + ") ==="); // Use getters
         System.out.print("   ");
-        for (int x = 0; x < width; x++) System.out.printf("%-2d", x);
+        // Example header using user-friendly coords if implemented (e.g., A-Q)
+        for (int x = 0; x < getWidth(); x++) {
+            // System.out.printf("%-2s", Position.xToUserChar(x)); // Example
+            System.out.printf("%-2d", x); // Current version
+        }
         System.out.println();
         System.out.print("  +-");
-        for (int x = 0; x < width; x++) System.out.print("--");
+        for (int x = 0; x < getWidth(); x++) System.out.print("--");
         System.out.println("+");
 
-        for (int y = height - 1; y >= 0; y--) {
-            System.out.printf("%-2d| ", y);
-            for (int x = 0; x < width; x++) {
-                System.out.print(board[x][y].toString() + " "); // Tile's toString uses the interface
+        for (int y = getHeight() - 1; y >= 0; y--) {
+            // Example row label using user-friendly coords (e.g., 1-17)
+            // System.out.printf("%-2s| ", Position.yToUserInt(y)); // Example
+            System.out.printf("%-2d| ", y); // Current version
+            for (int x = 0; x < getWidth(); x++) {
+                System.out.print(board[x][y].toString() + " ");
             }
             System.out.println("|");
         }
 
         System.out.print("  +-");
-        for (int x = 0; x < width; x++) System.out.print("--");
+        for (int x = 0; x < getWidth(); x++) System.out.print("--");
         System.out.println("+");
-        System.out.println("Legend: #=Non-Playable, .=Empty, [PlayerID]=Occupied, ?=Unknown");
+        System.out.println("Legend: #=Non-Playable, .=Empty, [PlayerID]=Occupied, ?=Unknown Owner");
         System.out.println();
     }
 

@@ -1,16 +1,16 @@
-// File: game/logic/MovementController.java
-package game.engine; // Changed package
+package game.engine;
 
 import game.board.GameBoard;
-import game.board.Position;   // Use Position
-import game.pieces.*;     // Use Piece interface
-import game.player.Player; // Assuming player_package.Player exists
+import game.board.Position;
+import game.pieces.StoneInterface;
+import game.player.Player;
 
 /**
  * Handles the logic for executing piece movements on the game board.
  * Performs basic validation and updates board and piece states.
  * Does NOT currently validate game-specific movement rules (e.g., allowed move patterns).
  */
+
 public class MovementController {
 
     /**
@@ -44,18 +44,19 @@ public class MovementController {
         // --- Get Tiles and Piece ---
         GameBoard.Tile startTile = board.getTile(startPosition);
         GameBoard.Tile endTile = board.getTile(endPosition);
-        StandardStone pieceToMove = startTile.getStone(); // Use Piece interface
+        StoneInterface StoneToMove = startTile.getStone();
 
         // --- Basic Move Rule Checks ---
+
         // 1. Is there a piece at the start?
-        if (pieceToMove == null) {
+        if (StoneToMove == null) {
             System.out.println("Movement Failed: Start position " + startPosition + " is empty.");
             return false;
         }
 
         // 2. Does the current player own the piece?
-        if (pieceToMove.getOwner() != currentPlayer) { // Compare Player objects
-            System.out.println("Movement Failed: Player " + currentPlayer.getName() + " does not own the piece at " + startPosition + " (Owner: " + pieceToMove.getOwner().getName() + ")");
+        if (StoneToMove.getOwner() != currentPlayer) { // Compare Player objects
+            System.out.println("Movement Failed: Player " + currentPlayer.getName() + " does not own the piece at " + startPosition + " (Owner: " + StoneToMove.getOwner().getName() + ")");
             return false;
         }
 
@@ -70,20 +71,18 @@ public class MovementController {
         }
 
         // --- Execute the Move ---
-        // NOTE: Advanced rule validation (e.g., is this move *pattern* legal
-        // for this piece?) should happen *before* this point.
+        // for later might need to be updated to reflect non-base-stones
 
-        // Update the board state
+        //Interface ref SHOULD update board state, needs to be checked
         startTile.setStone(null);
-        endTile.setStone(pieceToMove);
+        endTile.setStone(StoneToMove);
 
-        // Update the piece's internal state (CRITICAL)
-        pieceToMove.moveStone(endPosition); // Tell the piece its new position
+        // Tell the stone its new position
+        StoneToMove.moveStone(endPosition);
 
-        System.out.println("Success: Piece '" + pieceToMove.getName() + "' moved from " + startPosition + " to " + endPosition + " by Player " + currentPlayer.getName());
+        System.out.println("Success: Piece '" + StoneToMove.getName() + "' moved from " + startPosition + " to " + endPosition + " by Player " + currentPlayer.getName());
         return true;
     }
 
-    // Potential future method for more complex moves (like jumps)
-    // public boolean jumpPiece(...) { ... }
+    // Potential future method for more complex moves (like jumps, for animation (?), type-spec-moves, ...)
 }
