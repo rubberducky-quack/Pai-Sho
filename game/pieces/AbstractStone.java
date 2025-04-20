@@ -56,6 +56,7 @@ public abstract class AbstractStone implements StoneInterface {
         this.position = newPosition;
     }
 
+    //assists while debugging/ returning received inputs
     @Override
     public String toString() {
         return stoneName + " [" + color + ", Owner: " + (owner != null ? owner.getName() : "None/Empty") +", Pos: " + position + "]";
