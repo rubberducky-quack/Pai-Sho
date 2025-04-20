@@ -18,29 +18,40 @@ public class GameBoard {
             this.x = x;
             this.y = y;
             this.playable = playable;
-            //this.owner = owner;
+            this.stone = null;
         }
+
         public int getX() {
             return x;
         }
+
         public int getY() {
             return y;
         }
+
         public boolean isPlayable() {
             return playable;
         }
+
         public void setPlayable(boolean playable) {
             this.playable = playable;
         }
-        public StandardStone getStone() {
+
+        // Gets stone on this specific tile.
+        public StoneInterface getStone() {
             return stone;
         }
-        public void setStone(StandardStone stone) {
+
+        // Sets stone on this speific tile.
+        public void setStone(StoneInterface stone) {
             this.stone = stone;
         }
+
+        // Checks if this specific tile is currently occupied by a different stone.
         public boolean isOccupied() {
             return stone != null;
         }
+
         /**
          * Returns the display symbol according to these rules:
          * - non-playable tiles: "#"
@@ -59,14 +70,12 @@ public class GameBoard {
             Player owner = stone.getOwner();
             return String.valueOf(stone.getOwner().getId());
         }
-    }
-    private final Tile[][] board;
+    }// *** End of Tile Class ***
 
-    /**
-     * constructs a 17x17 board. By default, all tiles are playable.
-     * @param width = 17
-     * @param height = 17
-     */
+    private final Tile[][] board;
+    private final int width;
+    private final int height;
+
 
     public GameBoard(int width, int height) {
         board = new Tile[width][height];
@@ -77,25 +86,61 @@ public class GameBoard {
         }
     }
 
-    public Tile getTile(int x, int y) {
-        if (x < 0 || x >= board.length || y < 0 || y >= board[0].length) {
-            throw new IndexOutOfBoundsException("Invalid coordinates: (" + x + ", " + y + ")");
-        }
-        return board[x][y];
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
+
+    public boolean isValidPosition(int x, int y) {
+        return x >= 0 && x < this.width && y >= 0 && y < this.height;
+    }
+
+    public boolean isValidPostion(Position position) {
+        return position != null && isValidPosition(position.x, position.y);
+    }
+
+
+    public Tile getTile(Position position) {
+        Objects.requireNonNull(position, "Position cannot be null");
+        return getTile(position.x, position.y);
     }
 
     /**
      * Places a stone on the tile at (x, y) if the tile is playable and unoccupied.
+     * Updates the Tile, but assumes stone's internal position
+     * will be set elsewhere (maybe while creating stone)
+     *
+     * @param position The target position
+     * @param stone The stone to be set/placed
+     * @return true if placement was succesful, false if failed
      */
 
-    public boolean placeStone(Position position, StandardStone stone) {
-        Tile tile = getTile(position.x, position.y);
-        if (!tile.isPlayable() || tile.isOccupied()) {
-            System.out.println("Tile (" + position.x + ", " + position.y + ") is not playable or already occupied.");
+    public boolean placeStone(Position position, StoneInterface stone) { // CHANGED: Parameter type
+        if (!isValidPosition(position)) {
+            System.out.println("Placement failed: Position " + position + " is outside the board.");
             return false;
         }
+        if (stone == null) {
+            System.out.println("Placement failed: Cannot place a null stone.");
+            return false;
+        }
+
+        Tile tile = getTile(position);
+        if (!tile.isPlayable()) {
+            System.out.println("Placement failed: Tile " + position + " is not playable.");
+            return false;
+        }
+        if (tile.isOccupied()) {
+            System.out.println("Placement failed: Tile " + position + " is already occupied by " + tile.getStone().getName() + ".");
+            return false;
+        }
+
+        // Set the stone on the tile using the interface reference
         tile.setStone(stone);
-        System.out.println("Stone placed at (" + position.x + ", " + position.y + ").");
+
+        // Log placement (can use interface methods)
+        System.out.println("Board Log: Stone '" + stone.getName() + "' for Player " + stone.getOwner().getId() + " placed at " + position + ".");
+
+        // IMPORTANT: Consider if this method *should* also call stone.move(position). NOTE to SELF/ TEam
+
         return true;
     }
 
@@ -104,13 +149,26 @@ public class GameBoard {
      */
 
     public void printBoardState() {
-        System.out.println("=== Game Board ===");
-        for (int y = board[0].length - 1; y >= 0; y--) {
-            for (int x = 0; x < board.length; x++) {
-                System.out.print(board[x][y].toString() + " ");
+        System.out.println("\n=== Game Board (" + width + "x" + height + ") ===");
+        System.out.print("   ");
+        for (int x = 0; x < width; x++) System.out.printf("%-2d", x);
+        System.out.println();
+        System.out.print("  +-");
+        for (int x = 0; x < width; x++) System.out.print("--");
+        System.out.println("+");
+
+        for (int y = height - 1; y >= 0; y--) {
+            System.out.printf("%-2d| ", y);
+            for (int x = 0; x < width; x++) {
+                System.out.print(board[x][y].toString() + " "); // Tile's toString uses the interface
             }
-            System.out.println();
+            System.out.println("|");
         }
+
+        System.out.print("  +-");
+        for (int x = 0; x < width; x++) System.out.print("--");
+        System.out.println("+");
+        System.out.println("Legend: #=Non-Playable, .=Empty, [PlayerID]=Occupied, ?=Unknown");
         System.out.println();
     }
 
