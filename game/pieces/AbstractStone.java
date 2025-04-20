@@ -51,17 +51,15 @@ public abstract class AbstractStone implements StoneInterface {
 
 
     @Override
- public void moveStone(Position newPosition) {
- this.position = newPosition;
- }
+    public void moveStone(Position newPosition) {
+        System.out.println("Internal: Stone '" + this.stoneName + "' position updated to: " + newPosition);
+        this.position = newPosition;
+    }
 
- public Position getPosition() {
- return position;
- }
-
- public Player getOwner() {
- return owner;
- }
+    @Override
+    public String toString() {
+        return stoneName + " [" + color + ", Owner: " + (owner != null ? owner.getName() : "None/Empty") +", Pos: " + position + "]";
+    }
 
 }
  
