@@ -44,7 +44,7 @@ Everything regarding Rules
 <p>
 
 Books/Videos etc. you find helpful:  <br>
-
+[Pai-Board-MakeUp](Pai-Sho-Board.png)
 
 </p>
 
