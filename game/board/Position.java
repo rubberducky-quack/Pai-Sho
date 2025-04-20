@@ -22,14 +22,38 @@ public class Position {
     /**
      * Creates a Position object using internal array indices.
      * @param x The internal array x-index/direction (0 to GameBoard.BOARD_WIDTH - 1)
-     * @param y The internal array y-index/direction
-     * @return
+     * @param y The internal array y-index/direction (0 to GameBoard.BOARD_HEIGHT - 1)
+     * @return A new Position object storing these array indices.
      */
-    public static Position of(int x, int y) {
+    public static Position fromArrayIndex(int x, int y) {
         return new Position(x, y);
     }
 
-    //makes sense later, is for comparison of positions
+    // --- Getters for Internal Array Indices (as stored in 'x' and 'y') ---
+
+    /**
+     * Gets the Internal array x.index stored in this Position object.
+     * @return The array x-index
+     */
+    public int getX() {
+        return x;
+    }
+
+    /**
+     * Gets the Internal array y-index stored in this Position object.
+     * @return The array y-index
+     */
+    public int getY() {
+        return y;
+    }
+
+    // --- Getters for "logical" Coordinates (calculated from stored 'x' and 'y') ---
+
+    public int getLogicalX() {
+        return this.x - GameBoard.CENTER_OFFSET;
+    }
+
+    // makes sense later, is for comparison of positions
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
