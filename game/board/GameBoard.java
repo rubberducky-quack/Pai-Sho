@@ -141,6 +141,29 @@ public class GameBoard {
     }
 
 
+    // --- Validation based on LOGICAL Coordinates ---
+
+    /**
+     * Checks if the given LOGICAL coordinates (center 0, 0) map to a valid tile on the board
+     * @param logicalX The user-facing x-coordinate (e.g., -8 to 8)
+     * @param logicalY The user-facing y-coordinate (e.g., -8 to 8)
+     * @return true if the logical coordinates are valid, false otherwise
+     */
+    public boolean isValidLogicalPosition(int logicalX, int logicalY) {
+        // Convert logical to potential array indices
+        int x = logicalX + CENTER_OFFSET;
+        int y = logicalY + CENTER_OFFSET;
+        // Check if these calculated array indices are valid
+        return isValidPosition(x, y);
+     }
+
+    /**
+     * Gets the Tile at specified array indices. Primarily for internal use or when directly working with indices
+     * @param x internal array x-index
+     * @param y internal array y-index
+     * @return Tile object
+     * @throws IndexOutOfBoundsException if array indices are out of bounds
+     */
     public Tile getTile(int x, int y) {
         if (!isValidPosition(x, y)) { // Use validation method
             // Consider specific exception or null return depending on desired behavior
@@ -149,11 +172,43 @@ public class GameBoard {
         return board[x][y];
     }
 
-    // This method now correctly calls the implemented getTile(int, int)
+    // --- Get Tile using Position object (holds array indices) ---
+    // TODO: check if the getTile method above can be deleted
+
+    /**
+     * Gets the Tile at location specified by the Position object
+     * @param position the Position object containing the required array indices
+     * @return Tile object
+     * @throws NullPointerException if position is null
+     * @throws IndexOutOfBoundsException if position contains invalid indices
+     */
+
     public Tile getTile(Position position) {
         Objects.requireNonNull(position, "Position cannot be null");
         return getTile(position.x, position.y); // Calls the method above
     }
+
+    // --- Get Tile using LOGICAL coordinates ---
+
+    /**
+     * Gets the Tile at the specified LOGICAL coordinates (center 0, 0)
+     * Useful for user input or specific location references
+     * @param logicalX The user-facing x-coordinate
+     * @param logicalY The user-facing y-coordinate
+     * @return The Tile object, or null if logical coordinates are invalid
+     */
+    public Tile getLogicalTile(int logicalX, int logicalY) {
+        if (!isValidLogicalPosition(logicalX, logicalY)) {
+            //throw new IndexOutOfBoundsException("Invalid logicalX: " + logicalX + " LogicalY: " + logicalY);
+            return null; // TODO check which to use
+        }
+        // Convert valid logical coords to array indices
+        int x = logicalX + CENTER_OFFSET;
+        int y = logicalY + CENTER_OFFSET;
+        return getTile(x, y); //use the array-index based getter TODO again need to check which getTile() should be deleted etc.
+    }
+
+    // --- Set Playa
 
     /**
      * Places a stone on the tile at (x, y) if the tile is playable and unoccupied.
