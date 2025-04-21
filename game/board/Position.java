@@ -49,8 +49,22 @@ public class Position {
 
     // --- Getters for "logical" Coordinates (calculated from stored 'x' and 'y') ---
 
+    /**
+     * Calculates and returns the user-facing logical x-coordinate, Center: (0, 0)
+     * based on the stored array index 'x'
+     * @return Logical/ Coordinatesystem of x-cooordinate part
+     */
     public int getLogicalX() {
         return this.x - GameBoard.CENTER_OFFSET;
+    }
+
+    /**
+     * Calculates and returns the user-facing logical y-coordinate, Center: (0, 0)
+     * based on the stored array index 'y'
+     * @return Logical/ coordinatesystem of y-coordinate part
+     */
+    public int getLogicalY() {
+        return this.y - GameBoard.CENTER_OFFSET;
     }
 
     // makes sense later, is for comparison of positions

@@ -11,6 +11,8 @@ public class GameBoard {
     public static final int BOARD_WIDTH = 17;
     public static final int BOARD_HEIGHT = 17;
 
+    public static final int CENTER_OFFSET = BOARD_WIDTH / 2;
+
     public static class Tile {
         private final int x;
         private final int y;
