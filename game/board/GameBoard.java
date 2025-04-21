@@ -6,6 +6,7 @@ import game.pieces.StandardStone;
 import game.board.Position;
 import java.util.Objects;
 
+
 public class GameBoard {
 
     public static final int BOARD_WIDTH = 17;
@@ -275,8 +276,8 @@ public class GameBoard {
      */
 
     public void printBoardState() {
-        /** TODO: You (Gianni) keep in mind to implement a system to translate Pai-Sho Board (in README) somewhere / maybe in Position
-         *
+        /**
+         * TODO: You (Gianni) keep in mind to implement a system to translate Pai-Sho Board (in README) somewhere / maybe in Position
          */
 
         System.out.println("\n=== Game Board (" + getWidth() + "x" + getHeight() + ") ==="); // Use getters
