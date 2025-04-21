@@ -208,7 +208,26 @@ public class GameBoard {
         return getTile(x, y); //use the array-index based getter TODO again need to check which getTile() should be deleted etc.
     }
 
-    // --- Set Playa
+    // --- Set Playable using LOGICAL Coordinates ---
+    // TODO check/ brainstorm in team which should be used
+    /**
+     * Sets the playability of a tile using its LOGICAL coordinates (center 0, 0)
+     * @param logicalX The user-facing x-coordinate
+     * @param logicalY The user-facing y-coordinate
+     * @param isPlayable true to make the tile playable, false otherwise
+     * @return true if the tile was found and updated, false if coordinates were invalid
+     */
+    public boolean setTilePlayableLogical(int logicalX, int logicalY, boolean isPlayable) {
+        Tile tile = getLogicalTile(logicalX, logicalY); // Use the logical getter
+        if (tile != null) {
+            tile.setPlayable(isPlayable);
+            System.out.println("Board log: Tile at logical position: (" + logicalX + ", " + logicalY + ") playable: " + isPlayable);
+            return true;
+        } else {
+            System.err.println("Could not set playability: Invalid logical position: (" + logicalX + ", " + logicalY + ")");
+            return false;
+        }
+    }
 
     /**
      * Places a stone on the tile at (x, y) if the tile is playable and unoccupied.
