@@ -1,9 +1,12 @@
-package game.engine;
+package game.engine; // TODO maybe create UI package (?)
 
 import game.board.GameBoard;
 import game.board.Position;
 import game.player.Player;
 
+/**
+ * UI to connect front with/ to backend
+ */
 public interface PaishoInterface {
 
     Player getCurrentPlayer();
