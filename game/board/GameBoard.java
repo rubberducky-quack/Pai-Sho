@@ -11,11 +11,16 @@ public class GameBoard {
     public static final int BOARD_WIDTH = 17;
     public static final int BOARD_HEIGHT = 17;
 
+    // Offeset for converting between logical (center 0, 0) and array 0-based coordinates
+    // For a 17x17 board, center is index 8 (0-16). Offset = 8.
     public static final int CENTER_OFFSET = BOARD_WIDTH / 2;
 
+    // --- Tile Class ---
     public static class Tile {
-        private final int x;
-        private final int y;
+        /** internal x-coordinate (array index) of this tile */
+        private final int x; // represents ARRAY INDEX
+        /** The internal y-coordinate (array index) of this tile */
+        private final int y; // represents ARRAY INDEx
         private boolean playable;
         private StoneInterface stone;
 
