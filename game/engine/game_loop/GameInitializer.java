@@ -1,4 +1,4 @@
-package game_loop;
+package game.engine.game_loop;
 import game.board.GameBoard;
 import game.player.Player;
 import java.util.Scanner;

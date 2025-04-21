@@ -1,5 +1,5 @@
-package game_loop;
-//assigned dev, pls look at ConsoleFrontEnd, for error messages regarding illegal moves
+package game.engine.game_loop;
+//assigned dev, pls look at game.engine.ConsoleFrontEnd, for error messages regarding illegal moves
 import game.pieces.StandardStone;
 import game.player.Player;
 import game.board.GameBoard;
@@ -15,7 +15,7 @@ public class GameLoopController {
     private final Scanner scanner;
 
     /**
-     * Constructs the game_loop.GameLoopController.
+     * Constructs the game.engine.game_loop.GameLoopController.
      *
      * @param player1    First player (assumed to have chosen name and color)
      * @param player2    Second player (name entered; color assigned automatically)
