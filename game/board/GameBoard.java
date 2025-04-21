@@ -24,6 +24,7 @@ public class GameBoard {
         private boolean playable;
         private StoneInterface stone;
 
+        // Constructor takes ARRAY indices
         public Tile(int x, int y, boolean playable) {
             this.x = x;
             this.y = y;
@@ -31,13 +32,27 @@ public class GameBoard {
             this.stone = null;
         }
 
+        // Getters for ARRAY indices
+        // Gets stored array index
         public int getX() {
             return x;
         }
 
+        // Gets stored array index
         public int getY() {
             return y;
         }
+
+        // Getters for LOGICAL coordinates (calculated from stored array indices x, y)
+        /** Calculates and returns the logical x-coordinate (center 0, 0) */
+        public int getLogicalX() {
+            return x - CENTER_OFFSET;
+        }
+        /** Calculates and returns the logical y-coordinate (center 0, 0) */
+        public int getLogicalY() {
+            return y - CENTER_OFFSET;
+        }
+
 
         public boolean isPlayable() {
             return playable;
@@ -65,7 +80,7 @@ public class GameBoard {
         /**
          * Returns the display symbol according to these rules:
          * - non-playable tiles: "#"
-         * - playable tiles with no stone: "U"
+         * - playable tiles with no stone: "."
          * - playable tiles with a stone from player 1: "1"
          * - playable tiles with a stone from player 2: "2"
          */
@@ -75,19 +90,19 @@ public class GameBoard {
                 return "#";
             }
             if (stone == null) {
-                return "U";
+                return "."; // changed to "." for visibility when stone is empty
             }
             Player owner = stone.getOwner();
-            return String.valueOf(stone.getOwner().getId());
+            return (owner != null) ? String.valueOf(owner.getId()) : "?";
         }
     }// *** End of Tile Class ***
 
+    // Internal board uses 0-based array indices
     private final Tile[][] board;
 
-
-
+    // Implements all Tiles as playable first, will be turned unplayable later for circular board
     public GameBoard() {
-        board = new Tile[BOARD_WIDTH][BOARD_HEIGHT];
+        board = new Tile[BOARD_WIDTH][BOARD_HEIGHT]; // Tile[17][17]
         for (int x = 0; x < BOARD_WIDTH; x++) {
             for (int y = 0; y < BOARD_HEIGHT; y++) {
                 board[x][y] = new Tile(x, y, true);
@@ -95,14 +110,33 @@ public class GameBoard {
         }
     }
 
+    // --- Getters for board dimensions ---
     public int getWidth() { return BOARD_WIDTH; }
     public int getHeight() { return BOARD_HEIGHT; }
 
+    // --- Validation based on Array Indices ---
+
+    /**
+     * Checks if the given Array indices are within the board boundaries
+     * @param x Internal array x-index (0 to WIDTH - 1)
+     * @param y Internal array y-index (0 to HEIGHT - 1)
+     * @return true if the array indices are valid, false otherwise
+     */
     public boolean isValidPosition(int x, int y) {
         return x >= 0 && x < this.BOARD_WIDTH && y >= 0 && y < this.BOARD_HEIGHT;
     }
 
+
+    // --- Validation based on Position object (which holds ARRAY indices) ---
+
+    /**
+     * Checks if the Position object (containing array indices) corresponds to a valid location
+     * @param position The Position object (must not be null)
+     * @return true if the position's stored indices are valid, false otherwise
+     */
     public boolean isValidPosition(Position position) {
+        // Overloaded method, takes Position
+        // Position's getX() and getY() return stored array indices
         return position != null && isValidPosition(position.x, position.y);
     }
 
