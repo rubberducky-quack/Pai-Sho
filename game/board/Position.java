@@ -73,16 +73,28 @@ public class Position {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
         Position other = (Position) obj;
+        // Comparison is based on the stored array indices (x and y)
         return x == other.x && y == other.y;
     }
 
     @Override
     public int hashCode() {
+        // Hashing is based on the stored array indices (x and y)
         return Objects.hash(x, y);
     }
 
     @Override
     public String toString() {
-        return "(" + x + ", " + y + ")";
+        //Display logical coordinates by default
+        return "(" + getLogicalX() + ", " + getLogicalY() + ")";
     }
+
+    /**
+     * Returns a striing representation using internal array indices of x and y
+     * Format: "[x, y]" array indices representation
+     */
+    public String toArrayString() {
+        return "[" + x + ", " + y + "]";
+    }
+
 }
