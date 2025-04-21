@@ -41,6 +41,7 @@ public abstract class AbstractStone implements StoneInterface {
         return owner;
     }
 
+    // FIXME: red undderlining, needs REVIEW
     @Override
     public Position getPosition() {
         return position;
@@ -57,6 +58,7 @@ public abstract class AbstractStone implements StoneInterface {
     }
 
     //assists while debugging/ returning received inputs
+    // FIXME: check if (owner != null) is needed (or if it's redundant)
     @Override
     public String toString() {
         return stoneName + " [" + color + ", Owner: " + (owner != null ? owner.getName() : "None/Empty") +", Pos: " + position + "]";
