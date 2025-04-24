@@ -9,7 +9,7 @@ public interface StoneInterface {
     String getColor();
     String getName();
 
-    // FIXME: red undderlining, needs REVIEW
+
     Position getPosition();
 
     void display();
