@@ -1,5 +1,5 @@
 package game.engine.game_loop;
-//assigned dev, pls look at game.engine.ConsoleFrontEnd, for error messages regarding illegal moves
+//assigned dev, pls look at game.engine.UI.ConsoleFrontEnd, for error messages regarding illegal moves
 import game.pieces.StandardStone;
 import game.player.Player;
 import game.board.GameBoard;

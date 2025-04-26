@@ -1,4 +1,4 @@
-package game.engine; // TODO maybe create UI package (?)
+package game.engine.UI; // TODO maybe create UI package (?)
 
 import game.board.GameBoard;
 import game.board.Position;

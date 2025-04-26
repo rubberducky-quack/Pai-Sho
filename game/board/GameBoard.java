@@ -276,10 +276,6 @@ public class GameBoard {
      */
 
     public void printBoardState() {
-        /**
-         * TODO: You (Gianni) keep in mind to implement a system to translate Pai-Sho Board (in README) somewhere / maybe in Position
-         */
-
         System.out.println("\n=== Game Board (" + getWidth() + "x" + getHeight() + ") ==="); // Use getters
         System.out.print("   ");
         // Example header using user-friendly coords if implemented (e.g., A-Q)

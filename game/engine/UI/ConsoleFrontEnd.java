@@ -1,17 +1,57 @@
-package game.engine;
+package game.engine.UI;
 
 import game.board.GameBoard;
 import game.board.Position;
 import game.engine.MovementController;
-import game.pieces.StandardStone;
 import game.pieces.StoneInterface;
 import game.player.Player;
 
-import java.util.InputMismatchException;
 import java.util.Scanner;
 
 
-public class ConsoleFrontEnd {
+public class ConsoleFrontEnd implements PaishoInterface{
+    /**
+     * @return
+     */
+    @Override
+    public Player getCurrentPlayer() {
+        return null;
+    }
+
+    /**
+     * @return
+     */
+    @Override
+    public GameBoard getGameBoard() {
+        return null;
+    }
+
+    /**
+     *
+     */
+    @Override
+    public void startGame() {
+
+    }
+
+    /**
+     * @param start       The starting position of the stone.
+     * @param destination The target position for the stone.
+     * @param player      The player making the move.
+     * @return
+     */
+    @Override
+    public boolean makeMove(Position start, Position destination, Player player) {
+        return false;
+    }
+
+    /**
+     *
+     */
+    @Override
+    public void resetGame() {
+
+    }
 
     private final GameBoard gameBoard;
     private final MovementController movementController;
