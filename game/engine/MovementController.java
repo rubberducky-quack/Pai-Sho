@@ -4,7 +4,7 @@ import game.board.GameBoard;
 import game.board.Position;
 import game.pieces.StoneInterface;
 import game.player.Player;
-// xxx test commit to check due to server outage commits which are local are still possible
+
 
 /**
  * Handles the logic for executing piece movements on the game board.

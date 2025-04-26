@@ -41,7 +41,7 @@ public abstract class AbstractStone implements StoneInterface {
         return owner;
     }
 
-    // FIXME: red undderlining, needs REVIEW
+
     @Override
     public Position getPosition() {
         return position;

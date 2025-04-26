@@ -4,7 +4,6 @@ import game.pieces.StandardStone;
 import game.player.Player;
 import game.board.GameBoard;
 import game.board.Position;
-
 import java.util.Scanner;
 
 public class GameLoopController {
