@@ -6,7 +6,7 @@ import game.player.Player;
 
 
 
-public class WinChecker {
+public class WinCheck {
 
     private static final int WIN_LENGTH = 5;
 
@@ -50,4 +50,8 @@ public class WinChecker {
 
         return count;
     }
-}
+
+    //check for linear
+    //check for circular/ square
+    //setHarmonyGoal(); //method
+
