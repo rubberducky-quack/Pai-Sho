@@ -5,54 +5,21 @@ import game.board.Position;
 import game.engine.MovementController;
 import game.pieces.StoneInterface;
 import game.player.Player;
-
+import game.engine.game_loop.GameLoopController;
 import java.util.Scanner;
 
 
 public class ConsoleFrontEnd implements PaishoInterface{
-    /**
-     * @return
+
+    /** NOTE TO SELF:
+     *  implement/ reuse a check for current gamestate
+     *  implement a printScoree() method a bit like tetris scoreboard
+     *  implement a printGameBoard() method visually showing the gameboard, with predef. symbls iirc:
+     *  #-unplayable
+     *  .-unoccupied
+     *  1-player1 occupies this tile
+     *  2-player2 occupies this tile
      */
-    @Override
-    public Player getCurrentPlayer() {
-        return null;
-    }
-
-    /**
-     * @return
-     */
-    @Override
-    public GameBoard getGameBoard() {
-        return null;
-    }
-
-    /**
-     *
-     */
-    @Override
-    public void startGame() {
-
-    }
-
-    /**
-     * @param start       The starting position of the stone.
-     * @param destination The target position for the stone.
-     * @param player      The player making the move.
-     * @return
-     */
-    @Override
-    public boolean makeMove(Position start, Position destination, Player player) {
-        return false;
-    }
-
-    /**
-     *
-     */
-    @Override
-    public void resetGame() {
-
-    }
-
     private final GameBoard gameBoard;
     private final MovementController movementController;
     private final Player player1;
@@ -76,9 +43,9 @@ public class ConsoleFrontEnd implements PaishoInterface{
         currentPlayer = player1;
 
         // Setup initial board state
-        setupInitialBoard();
+       // setupInitialBoard();
     }
-
+/**
     private void setupInitialBoard() {
         // --- TEST BUILD RIGHT NOW ---
         System.out.println("Initializing board...");
@@ -93,7 +60,14 @@ public class ConsoleFrontEnd implements PaishoInterface{
             // consider exiting
         }
         System.out.println("Initial board setup complete");
+    }*/
+
+    @Override
+    public void displayPlayerStats(GameLoopController game) {
+        System.out.println("=== Game Stats ===");
+        for(Player p : game.getCurrentPlayer())
     }
+
     /**
      *
      */

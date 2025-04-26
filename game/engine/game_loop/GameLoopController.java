@@ -171,4 +171,8 @@ public class GameLoopController {
         GameLoopController gameController = new GameLoopController(player1, player2, 10, 10);
         gameController.startGame();
     }
+
+    public Player getCurrentPlayer() {
+        return currentPlayer;
+    }
 }
