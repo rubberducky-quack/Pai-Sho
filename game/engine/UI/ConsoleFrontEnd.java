@@ -65,7 +65,7 @@ public class ConsoleFrontEnd implements PaishoInterface{
     @Override
     public void displayPlayerStats(GameLoopController game) {
         System.out.println("=== Game Stats ===");
-        for(Player p : game.getCurrentPlayer())
+        for(Player p : game.getCurrentPl)
     }
 
     /**

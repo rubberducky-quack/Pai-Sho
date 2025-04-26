@@ -4,14 +4,23 @@ import game.pieces.StandardStone;
 import game.player.Player;
 import game.board.GameBoard;
 import game.board.Position;
-import java.util.Scanner;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+// XXX just a playground for now, will be replaced by game.engine.game_loop.GameLoopControllerVanessa
+//  in the future to test the game loop and the game board
 public class GameLoopController {
     private final GameBoard gameBoard;
     private final Player player1;
     private final Player player2;
     private Player currentPlayer;
     private final Scanner scanner;
+
+    // XXX thought process behind this is/will be init two players @somewhere,
+    //  and then add them to a list of players, and then use that list to,
+    //  updated currentPlayer to the next player in the list (maybe circular list?)
+    List<Player> players = new ArrayList<Player>();
 
     /**
      * Constructs the game.engine.game_loop.GameLoopController.
