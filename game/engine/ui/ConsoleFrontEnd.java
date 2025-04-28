@@ -54,7 +54,7 @@ public class ConsoleFrontEnd implements PaishoInterface{
     public void advanceTurn() {
         GameLoopControllerVanessa nextTurn = new GameLoopControllerVanessa();
         nextTurn.advanceTurn;
-        currentPlayer = currentPlayer.equals(player1) ? player2 : player1;
+        // currentPlayer = currentPlayer.equals(player1) ? player2 : player1;
     }
 
     /**
@@ -62,7 +62,7 @@ public class ConsoleFrontEnd implements PaishoInterface{
      */
     @Override
     public GameBoard getGameBoard() {
-        return null;
+        return gameBoard;
     }
 
     /**
@@ -73,28 +73,11 @@ public class ConsoleFrontEnd implements PaishoInterface{
         // gameloop connection
         GameLoopControllerVanessa gameController = new GameLoopControllerVanessa();
         gameController.startGame();
-        displayBoard(); // Initialboard
+        displayBoard(); // Initialboard after game started
 
     }
 
-    /**
-     * @param start       The starting position of the stone.
-     * @param destination The target position for the stone.
-     * @param player      The player making the move.
-     * @return
-     */
-    @Override
-    public boolean makeMove(Position start, Position destination, Player player) {
-        return false;
-    }
 
-    /**
-     *
-     */
-    @Override
-    public void resetGame() {
-
-    }
 
 
 }
