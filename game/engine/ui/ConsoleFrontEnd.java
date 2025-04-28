@@ -5,7 +5,7 @@ import game.board.Position;
 import game.engine.game_loop.turns.MovementController;
 import game.pieces.StoneInterface;
 import game.player.Player;
-import game.engine.game_loop.GameLoopController;
+import game.engine.game_loop.GameLoopControllerVanessa;
 import java.util.InputMismatchException; // handling input exceptions
 import java.util.Scanner;
 
@@ -25,7 +25,7 @@ public class ConsoleFrontEnd implements PaishoInterface{
     // private final MovementController movementController;
     private final Player player1;
     private final Player player2;
-    private Player currentPlayer; // current player for the game TODO implement a turnmanager(?)
+    private Player currentPlayer; // check with xxx if turnmanager is possible
     private final Scanner scanner;
 
     private static final char UNPLAYABLE = '#';
@@ -45,8 +45,16 @@ public class ConsoleFrontEnd implements PaishoInterface{
     }
 
     @Override
-    public Player getCurrentPlayer() {
+    public Player getCurrentPlayer() { // xxx
         return currentPlayer;
+    }
+
+    // need vanessa's nextTurn()
+    @Override
+    public void advanceTurn() {
+        GameLoopControllerVanessa nextTurn = new GameLoopControllerVanessa();
+        nextTurn.advanceTurn;
+        currentPlayer = currentPlayer.equals(player1) ? player2 : player1;
     }
 
     /**
@@ -63,7 +71,7 @@ public class ConsoleFrontEnd implements PaishoInterface{
     @Override
     public void startGame() {
         // gameloop connection
-        GameLoopController gameController = new GameLoopController(player1, player2, 10, 10);
+        GameLoopControllerVanessa gameController = new GameLoopControllerVanessa();
         gameController.startGame();
         displayBoard(); // Initialboard
 

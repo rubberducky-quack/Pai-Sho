@@ -45,7 +45,7 @@ public class GameLoopControllerVanessa {
 
     private void advanceTurn() {
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
-    }
+    } // FIXME may be set diff to allow usage for FrontEnd
 
     private void log(String message) {
         System.out.println(message);
