@@ -1,11 +1,11 @@
-package game.engine.UI; // TODO maybe create UI package (?)
+package game.engine.ui; // TODO maybe create ui package (?)
 
 import game.board.GameBoard;
 import game.board.Position;
 import game.player.Player;
 
 /**
- * UI to connect front with/ to backend
+ * ui to connect front with/ to backend
  */
 public interface PaishoInterface {
 
@@ -31,4 +31,6 @@ public interface PaishoInterface {
      * Optionally, a method to reset or end the game could be added.
      */
     void resetGame();
+    void displayBoard();
+    void displayPlayerStats(Object gameState); // not sure if it was gamestate/ where it curr is
 }

@@ -1,5 +1,5 @@
 package game.engine.game_loop;
-//assigned dev, pls look at game.engine.UI.ConsoleFrontEnd, for error messages regarding illegal moves
+//assigned dev, pls look at game.engine.ui.ConsoleFrontEnd, for error messages regarding illegal moves
 import game.pieces.StandardStone;
 import game.player.Player;
 import game.board.GameBoard;
@@ -21,6 +21,10 @@ public class GameLoopController {
     //  and then add them to a list of players, and then use that list to,
     //  updated currentPlayer to the next player in the list (maybe circular list?)
     List<Player> players = new ArrayList<Player>();
+    <player> void addPlayer(player player) {
+        // TODO player initiation
+        //
+    }
 
     /**
      * Constructs the game.engine.game_loop.GameLoopController.

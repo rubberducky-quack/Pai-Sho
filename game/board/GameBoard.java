@@ -16,6 +16,19 @@ public class GameBoard {
     // For a 17x17 board, center is index 8 (0-16). Offset = 8.
     public static final int CENTER_OFFSET = BOARD_WIDTH / 2;
 
+    /**
+     * Resets the board to its initial state.
+     * just a "branch idea", for a best of 3
+     */
+    public void reset() {
+        for (int x = 0; x < BOARD_WIDTH; x++) {
+            for (int y = 0; y < BOARD_HEIGHT; y++) {
+                board[x][y] = new Tile(x, y, true);
+                board[x][y].setStone(null);
+            }
+        }
+    }
+
     // --- Tile Class ---
     public static class Tile {
         /** internal x-coordinate (array index) of this tile */
@@ -273,7 +286,7 @@ public class GameBoard {
 
     /**
      * Updates display in a grid format by printing required symbols to the console for each tile.
-     */
+
 
     public void printBoardState() {
         System.out.println("\n=== Game Board (" + getWidth() + "x" + getHeight() + ") ==="); // Use getters
@@ -304,5 +317,8 @@ public class GameBoard {
         System.out.println("Legend: #=Non-Playable, .=Empty, [PlayerID]=Occupied, ?=Unknown Owner");
         System.out.println();
     }
+       FIXME mark for deletion xxx
+     */
+
 
 }
