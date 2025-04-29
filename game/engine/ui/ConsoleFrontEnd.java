@@ -128,10 +128,57 @@ public class ConsoleFrontEnd implements FrontendInterface{
         System.out.println("+");
 
         // print rows from top (highest logicalY) down to bottom
-        for (int y = board.getHeight() - 1; y >= 0; y--) { // check if -1 is needed FIXME
+        for (int y = board.getHeight() - 1; y >= 0; y--) { // check if -1 is needed FIXME -1 is bcs array logic
             int logicalY = y - GameBoard.CENTER_OFFSET;
-            System.out.print(logicalY + "|");
-        }
-    }
+            System.out.print(" | " + logicalY + " | ");
 
+            for (int x = 0; x < board.getWidth(); x++) {
+                GameBoard.Tile tile = board.getTile(x, y);
+                if (!tile.isPlayable()) {
+                    System.out.print(UNPLAYABLE);
+                } else {
+                    AbstractStone stone = tile.getStone();
+                    if (stone == null) {
+                        System.out.println(UNOCCUPIED);
+                    } else {
+                        PlayerCenk owner = stone.getOwner();
+                        if (owner == null) {
+                            System.out.println(UNDEFINED); // just for compl/ test purpose
+                        } else if (owner.equals(player1)) {
+                            // player 1 id for symbols
+                            System.out.printf(P1_STONE_FORMAT, owner.getID());
+                        } else if (owner.equals(player2)) {
+                            // player 2 symbol
+                            System.out.printf(P2_STONE_FORMAT, owner.getID());
+                        } else {
+                            System.out.print(UNDEFINED);
+                        }
+                    }
+                }
+            }
+            System.out.println("|" + logicalY + "|"); // end of row marker + logicalY
+        }
+
+        // Print bottom border
+        System.out.print("   +");
+        for (int x = 0; x < board.getWidth(); x++) {
+            System.out.print("---");
+        }
+        System.out.println("+");
+
+        // Print bottom header (Logical X coordinates again for reference)
+        System.out.print("    "); // Indent for Y labels
+        for (int x = 0; x < board.getWidth(); x++) {
+            int logicalX = x - GameBoard.CENTER_OFFSET;
+            System.out.printf("%3d", logicalX); // Print logical X, formatted to 3 spaces
+        }
+        System.out.println("\n");
+
+        System.out.println("Legend: " + UNPLAYABLE.trim() + "=Non-Playable, " +
+                UNOCCUPIED.trim() + "=Empty, " +
+                String.format(P1_STONE_FORMAT, player1.getID()).trim() + "=" + player1.getPlayername() + ", " +
+                String.format(P2_STONE_FORMAT, player2.getID()).trim() + "=" + player2.getPlayername() + ", " +
+                UNDEFINED.trim() + "=Unknown");
+        System.out.println();
+    }
 }
