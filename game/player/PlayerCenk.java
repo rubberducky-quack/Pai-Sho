@@ -11,6 +11,7 @@ public class PlayerCenk {
     private final String playername;
     private final String color;
     private final List<AbstractStone> stones;
+    private int harmonyCount;
 
     /**
      * Constructs a new Player with 10 StandardStones.
