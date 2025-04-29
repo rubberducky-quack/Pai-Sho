@@ -83,27 +83,6 @@ public class ConsoleFrontEnd implements FrontendInterface{
         System.out.println("-----------");
     }
 
-    /*
-    @Override
-    public void printGameboard(GameBoard board) {
-        if (board == null) {
-            System.out.println("No gameboard available.");
-        } else {
-            for (int y = 0; y < board.getHeight(); y++) {
-                for (int x = 0; x < board.getWidth(); x++) {
-                    GameBoard.Tile tile = board.getTile(new Position(x, y));
-                    if (tile.isPlayable()) {
-                        if (tile.isOccupied()) {
-                            AbstractStone stone = tile.getStone();
-                            if (stone.getOwner().equals(player1)) {}
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-     */
 
     public void printGameBoard(GameBoard board) {
         if (board == null) {
@@ -128,7 +107,7 @@ public class ConsoleFrontEnd implements FrontendInterface{
         System.out.println("+");
 
         // print rows from top (highest logicalY) down to bottom
-        for (int y = board.getHeight() - 1; y >= 0; y--) { // check if -1 is needed FIXME -1 is bcs array logic
+        for (int y = board.getHeight() - 1; y >= 0; y--) {
             int logicalY = y - GameBoard.CENTER_OFFSET;
             System.out.print(" | " + logicalY + " | ");
 
