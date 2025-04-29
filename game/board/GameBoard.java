@@ -2,9 +2,11 @@ package game.board;
 
 import game.pieces.AbstractStone;
 import game.player.Player;
+import game.player.PlayerCenk;
 import game.pieces.StandardStone;
 import game.board.Position;
 import java.util.Objects;
+import game.pieces.AbstractStone;
 
 
 public class GameBoard {
@@ -68,12 +70,12 @@ public class GameBoard {
         }
 
         // Gets stone on this specific tile.
-        public StoneInterface getStone() {
+        public AbstractStone getStone() {
             return stone;
         }
 
         // Sets stone on this speific tile.
-        public void setStone(StoneInterface stone) {
+        public void setStone(AbstractStone stone) {
             this.stone = stone;
         }
 
@@ -97,7 +99,7 @@ public class GameBoard {
             if (stone == null) {
                 return "."; // changed to "." for visibility when stone is empty
             }
-            Player owner = stone.getOwner();
+            PlayerCenk owner = stone.getOwner();
             return (owner != null) ? String.valueOf(owner.getId()) : "?";
         }
     }// *** End of Tile Class ***
@@ -244,7 +246,7 @@ public class GameBoard {
      * @return true if placement was succesful, false if failed
      */
 
-    public boolean placeStone(Position position, StoneInterface stone) { // CHANGED: Parameter type
+    public boolean placeStone(Position position, AbstractStone stone) { // CHANGED: Parameter type
         if (!isValidPosition(position)) {
             System.out.println("Placement failed: Position " + position + " is outside the board.");
             return false;
