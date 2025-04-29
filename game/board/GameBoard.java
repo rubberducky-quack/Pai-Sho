@@ -1,7 +1,7 @@
 package game.board;
 
+import game.pieces.AbstractStone;
 import game.player.Player;
-import game.pieces.StoneInterface;
 import game.pieces.StandardStone;
 import game.board.Position;
 import java.util.Objects;
@@ -16,6 +16,10 @@ public class GameBoard {
     // For a 17x17 board, center is index 8 (0-16). Offset = 8.
     public static final int CENTER_OFFSET = BOARD_WIDTH / 2;
 
+    public boolean isOccupied(Position position) {
+        return false;
+    }
+
     // --- Tile Class ---
     public static class Tile {
         /** internal x-coordinate (array index) of this tile */
@@ -23,7 +27,7 @@ public class GameBoard {
         /** The internal y-coordinate (array index) of this tile */
         private final int y; // represents ARRAY INDEx
         private boolean playable;
-        private StoneInterface stone;
+        private AbstractStone stone;
 
         // Constructor takes ARRAY indices
         public Tile(int x, int y, boolean playable) {
