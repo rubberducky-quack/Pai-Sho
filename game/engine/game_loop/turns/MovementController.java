@@ -1,4 +1,4 @@
-package game.engine;
+package game.engine.game_loop.turns;
 
 import game.board.GameBoard;
 import game.board.Position;
