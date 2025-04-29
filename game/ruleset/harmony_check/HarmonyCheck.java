@@ -50,7 +50,8 @@ public class WinCheck {
 
         return count;
     }
-
+}
+    // set or move
     //check for linear
     //check for circular/ square
     //setHarmonyGoal(); //method

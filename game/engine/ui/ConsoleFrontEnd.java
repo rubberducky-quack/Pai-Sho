@@ -5,16 +5,16 @@ import game.board.Position;
 import game.engine.game_loop.turns.MovementController;
 import game.pieces.StoneInterface;
 import game.player.Player;
-import game.engine.game_loop.GameLoopControllerVanessa;
+import game.engine.game_loop.GameLoopController;
 import java.util.InputMismatchException; // handling input exceptions
 import java.util.Scanner;
 
 
-public class ConsoleFrontEnd implements PaishoInterface{
+public class ConsoleFrontEnd implements FrontendInterface{
 
     /** NOTE TO SELF:
      *  implement/ reuse a check for current gamestate
-     *  implement a printScoree() method a bit like tetris scoreboard
+     *  implement a printScore() method a bit like tetris scoreboard
      *  implement a printGameBoard() method visually showing the gameboard, with predef. symbls iirc:
      *  #-unplayable
      *  .-unoccupied
@@ -34,50 +34,12 @@ public class ConsoleFrontEnd implements PaishoInterface{
     private static final char PLAYER2 = '2';
     private static final char UNDEFINED = '?'; // for DEBUG
 
-    // Constructor for ConsoleFrontEnd
 
-    public ConsoleFrontEnd() {
-        this.gameBoard = new GameBoard();
-        this.scanner = new Scanner(System.in);
-        this.player1 = new Player(1, "Player1");
-        this.player2 = new Player(2, "Player2");
-        this.currentPlayer = player1;
+    public ConsoleFrontEnd(GameBoard gameBoard, Player player1, Player player2, Scanner scanner) {
+        this.gameBoard = gameBoard;
+        this.player1 = player1;
+        this.player2 = player2;
+        this.scanner = scanner;
     }
-
-    @Override
-    public Player getCurrentPlayer() { // xxx
-        return currentPlayer;
-    }
-
-    // need vanessa's nextTurn()
-    @Override
-    public void advanceTurn() {
-        GameLoopControllerVanessa nextTurn = new GameLoopControllerVanessa();
-        nextTurn.advanceTurn;
-        // currentPlayer = currentPlayer.equals(player1) ? player2 : player1;
-    }
-
-    /**
-     * @return
-     */
-    @Override
-    public GameBoard getGameBoard() {
-        return gameBoard;
-    }
-
-    /**
-     *
-     */
-    @Override
-    public void startGame() {
-        // gameloop connection
-        GameLoopControllerVanessa gameController = new GameLoopControllerVanessa();
-        gameController.startGame();
-        displayBoard(); // Initialboard after game started
-
-    }
-
-
-
 
 }
