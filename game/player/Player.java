@@ -80,4 +80,6 @@ public final class Player {
                 '}';
     }
 
+    public void setHarmonyCount(int harmonies) {
+    }
 }
