@@ -1,21 +1,22 @@
-package game.engine.ui; // TODO maybe create ui package (?)
+package game.engine.ui;
 
 import game.board.GameBoard;
-import game.player.Player;
+
+import game.player.PlayerCenk;
 
 /**
- * ui to connect front with/ to backend
+ * ui to connect front with backend
  */
 
 public interface FrontendInterface {
 
     GameBoard getGameBoard();
-    Player getCurrentPlayer();
+    PlayerCenk getCurrentPlayer();
     void advanceTurn();
     void startGame();
 
     //void displayBoard();
-    void displayPlayer(Player player);
+    void displayPlayer(PlayerCenk player);
     void printScore();
     void printGameBoard(GameBoard gameBoard);
 
