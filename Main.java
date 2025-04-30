@@ -1,10 +1,10 @@
-import game.engine.game_loop.GameLoopController;
+import game.engine.game_loop.GameLoopControllerVanessa;
 
 
 public class Main {
     public static void main(String[] args) {
 
-        new GameLoopController().startGame();
+        new GameLoopControllerVanessa().startGame();
         // TODO: THIS
 
     }

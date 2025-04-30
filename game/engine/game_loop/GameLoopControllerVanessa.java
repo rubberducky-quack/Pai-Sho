@@ -6,6 +6,9 @@ import game.pieces.AbstractStone;
 import game.pieces.StandardStone;
 import game.player.PlayerCenk;
 import game.engine.ui.FrontendInterface;
+import game.ruleset.harmony_check.HarmonyChecker;
+import game.ruleset.harmony_check.WinCheck;
+import game.ruleset.harmony_check.HarmonyController;
 
 import java.util.Scanner;
 
@@ -19,11 +22,12 @@ public class GameLoopControllerVanessa {
     private int turnCounter;
     private final FrontendInterface frontend;
 
-    public GameLoopControllerVanessa(PlayerCenk p1, PlayerCenk p2, int harmonyWinCondition) {
-        this.player1 = p1;
-        this.player2 = p2;
+    // FIXME: may need to del p1 p2 harmony win condition
+    public GameLoopControllerVanessa() {
+        this.player1 = new PlayerCenk("hallo", "blau");
+        this.player2 = new PlayerCenk("hallo2", "rot");
         this.gameBoard = new GameBoard(); // Initialize board with custom dimensions
-        this.harmonyWinCondition = harmonyWinCondition;
+        this.harmonyWinCondition = new HarmonyChecker().getHarmonyWinCondition();
         this.currentPlayer = player1;
         this.gameRunning = false;
         this.turnCounter = 0;
@@ -32,6 +36,8 @@ public class GameLoopControllerVanessa {
 
     public void startGame() {
         // frontend.displayMessage(log("Game starts now!")); fixme later maybe like that or in current way to signal starting game xxx frontend.displayMessage("Game starts now!");
+
+
         log("Game starts now!");
         gameRunning = true;
         turnCounter = 1; // currPl/player 1's first turn
@@ -102,8 +108,20 @@ public class GameLoopControllerVanessa {
         frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
     }
 
+    /** Recalculates and updates harmony counts for both players. */
+    private void updateHarmonyCounts() {
+        int p1Harmonies = HarmonyChecker.calculateTotalHarmoniesForPlayer(gameBoard, player1);
+        player1.setHarmonyCount(p1Harmonies);
+        int p2Harmonies = HarmonyChecker.calculateTotalHarmoniesForPlayer(gameBoard, player2);
+        player2.setHarmonyCount(p2Harmonies);
+        // ui.displayScore(); // Display updated score immediately (optional)
+    }
+
+    /*
     int harmonies = gameBoard.calculateHarmonies(currentPlayer); // FIXME here is harmonies int, TODO redo the logic/implementation
             currentPlayer.setHarmonyCount(harmonies);
+
+     */
 
 
             /*
