@@ -1,7 +1,5 @@
 package game.engine.game_loop;
 
-import game.ruleset.harmony_check.WinCheck;
-import game.player.Player;
 import game.board.GameBoard;
 
 

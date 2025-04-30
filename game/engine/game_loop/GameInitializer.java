@@ -1,6 +1,6 @@
 package game.engine.game_loop;
 import game.board.GameBoard;
-import game.player.Player;
+
 import java.util.Scanner;
 
 //player 1 and 2 are adressed seperatly, change code so just player is used

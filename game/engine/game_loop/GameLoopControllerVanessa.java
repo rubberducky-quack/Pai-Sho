@@ -2,7 +2,6 @@ package game.engine.game_loop;
 
 import game.board.GameBoard;
 import game.board.Position;
-import game.player.Player;
 import game.pieces.StoneInterface;
 import game.pieces.StandardStone;
 

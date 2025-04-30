@@ -1,12 +1,9 @@
 package game.board;
 
 import game.pieces.AbstractStone;
-import game.player.Player;
 import game.player.PlayerCenk;
-import game.pieces.StandardStone;
-import game.board.Position;
+
 import java.util.Objects;
-import game.pieces.AbstractStone;
 
 
 public class GameBoard {
