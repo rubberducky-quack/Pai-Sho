@@ -213,6 +213,20 @@ public class GameBoard {
         return getTile(x, y); //use the array-index based getter TODO again need to check which getTile() should be deleted etc.
     }
 
+    // --- Get Playable using Position object (holds array indices) ---
+
+    /**
+     * checks if tile at position is occupied
+     * @param position object containing the required array indices
+     * @return true if tile is a validPosition and is occupied, false otherwise
+     */
+    public boolean isOccupied(Position position) {
+        if (!isValidPosition(position)) {
+            return false;
+        }
+        return getTile(position).isOccupied();
+    }
+
     // --- Set Playable using LOGICAL Coordinates ---
     // TODO check/ brainstorm in team which should be used
     /**
