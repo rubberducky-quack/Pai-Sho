@@ -71,17 +71,47 @@ public class GameLoopControllerVanessa {
             if (playerWon) {
                 // TODO implement harmony tracker/ count / FIXME find it
                 frontend.displayMessage(currentPlayer.getPlayername() + " meditates deeply and wins the game!" + harmonies + " harmpnoes!");
-
+                frontend.displayBoard(this.gameBoard);
+                frontend.displayGameOver(currentPlayer.getPlayername() + " wins the game!");
+                gameRunning = false;
+            } else if (turnCounter >= 100) {
+                frontend.displayMessage("It's a tie...! Been too many turns without a winner.");
+                frontend.displayGameOver("It's a tie...! Been too many turns without a winner."); // TODO later more precise message
+                gameRunning = false;
+            } else {
+                // if no win, advance turn
+                advanceTurn();
+                turnCounter++;
+                /* auto complete TODO check if there's some usefull stuff here
+                frontend.displayBoard(this.gameBoard);
+                frontend.displayCurrentPlayerInfo(currentPlayer);
+                frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
+                frontend.displayScore();
+                // frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!"); // FIXME later remove this
+                // frontend.displayScore(); // FIXME later remove this
+                // frontend.displayCurrentPlayerInfo(currentPlayer); // FIXME later remove this
+                // frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!"); // FIXME later remove this
+                */
             }
+        } // End while(gameRunning)
+        frontend.displayMessage("Game sequence ends here.");
+    }
+
+    private void advanceTurn() {
+        currentPlayer = (currentPlayer == player1) ? player2 : player1;
+        frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
+    }
+
+    int harmonies = gameBoard.calculateHarmonies(currentPlayer);
+            currentPlayer.setHarmonyCount(harmonies);
 
 
             /*
             log("Current player: " + currentPlayer.getName());
             gameBoard.printBoard();  // Print the current board state*/
 
-            int harmonies = gameBoard.calculateHarmonies(currentPlayer);
-            currentPlayer.setHarmonyCount(harmonies);
 
+/*
             if (harmonies >= harmonyWinCondition) {
                 log(currentPlayer.getName() + " wins with " + harmonies + " harmonies!");
                 gameRunning = false;
@@ -120,12 +150,10 @@ public class GameLoopControllerVanessa {
         }
     }
 
-    private void advanceTurn() {
-        currentPlayer = (currentPlayer == player1) ? player2 : player1;
 
-    }
 
     private void log(String message) {
         System.out.println(message);
     }
+    */
 }
