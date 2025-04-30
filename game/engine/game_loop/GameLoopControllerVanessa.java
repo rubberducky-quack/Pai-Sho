@@ -102,7 +102,7 @@ public class GameLoopControllerVanessa {
         frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
     }
 
-    int harmonies = gameBoard.calculateHarmonies(currentPlayer);
+    int harmonies = gameBoard.calculateHarmonies(currentPlayer); // FIXME here is harmonies int, TODO redo the logic/implementation
             currentPlayer.setHarmonyCount(harmonies);
 
 
@@ -151,9 +151,9 @@ public class GameLoopControllerVanessa {
     }
 
 
-
+*/
     private void log(String message) {
         System.out.println(message);
     }
-    */
+
 }
