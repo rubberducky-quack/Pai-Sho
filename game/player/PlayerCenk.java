@@ -6,6 +6,8 @@ import game.pieces.AbstractStone;
 import game.board.Position;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
 
 public class PlayerCenk {
     private final String playername;
@@ -26,6 +28,7 @@ public class PlayerCenk {
         this.color = color;
         this.id = nextID++;
         this.stones = new ArrayList<>();
+        this.harmonyCount = 0;
         initializeStones();
     }
 
@@ -33,7 +36,7 @@ public class PlayerCenk {
         for (int i = 0; i < 10; i++) {
             stones.add(new StandardStone(this, "StandardStone-"+ (i + 1), color));
         }
-        // Add 10 special stones if needed in the future
+        // TODO: Add 10 special stones if needed in the future
     }
 
     public String getPlayername() {
@@ -48,6 +51,19 @@ public class PlayerCenk {
 
     public List<AbstractStone> getStones() {
         return stones;
+    }
+
+    public int getHarmonyCount() {
+        return harmonyCount;
+    }
+
+    public void setHarmonyCount(int harmonyCount) {
+        if (harmonyCount < 0) {
+            this.harmonyCount = harmonyCount;
+        } else {
+            throw new IllegalArgumentException("Harmony count must be non-negative");
+            // or System.err.println("Harmony count must be non-negative");
+        }
     }
 
     public void addStone(AbstractStone stone) {
