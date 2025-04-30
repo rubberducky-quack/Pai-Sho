@@ -2,37 +2,52 @@ package game.engine.game_loop;
 
 import game.board.GameBoard;
 import game.board.Position;
-import game.pieces.StoneInterface;
+import game.pieces.AbstractStone;
 import game.pieces.StandardStone;
+import game.player.PlayerCenk;
+import game.engine.ui.FrontendInterface;
 
 import java.util.Scanner;
 
 public class GameLoopControllerVanessa {
-    private final Player player1;
-    private final Player player2;
-    private Player currentPlayer;
+    private final PlayerCenk player1;
+    private final PlayerCenk player2;
+    private PlayerCenk currentPlayer;
     private final GameBoard gameBoard;
     private final int harmonyWinCondition;
     private boolean gameRunning;
     private int turnCounter;
+    private final FrontendInterface frontend;
 
-    public GameLoopControllerVanessa(Player p1, Player p2, int boardWidth, int boardHeight, int harmonyWinCondition) {
+    public GameLoopControllerVanessa(PlayerCenk p1, PlayerCenk p2, int harmonyWinCondition) {
         this.player1 = p1;
         this.player2 = p2;
-        this.gameBoard = new GameBoard(boardWidth, boardHeight); // Initialize board with custom dimensions
+        this.gameBoard = new GameBoard(); // Initialize board with custom dimensions
         this.harmonyWinCondition = harmonyWinCondition;
         this.currentPlayer = player1;
-        this.gameRunning = true;
+        this.gameRunning = false;
         this.turnCounter = 0;
+        this.frontend = frontend;
     }
 
     public void startGame() {
+        // frontend.displayMessage(log("Game starts now!")); fixme later maybe like that or in current way to signal starting game xxx frontend.displayMessage("Game starts now!");
         log("Game starts now!");
+        gameRunning = true;
+        turnCounter = 1; // currPl/player 1's first turn
+
         Scanner scanner = new Scanner(System.in);
 
         while (gameRunning) {
+            // --- Display the current game state ---
+            frontend.displayBoard(this.gameBoard);
+            // Player's harmony count
+            frontend.displayScore();
+            frontend.displayCurrentPlayerInfo(currentPlayer);
+            frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
+            /*
             log("Current player: " + currentPlayer.getName());
-            gameBoard.printBoard();  // Print the current board state
+            gameBoard.printBoard();  // Print the current board state*/
 
             int harmonies = gameBoard.calculateHarmonies(currentPlayer);
             currentPlayer.setHarmonyCount(harmonies);
@@ -66,9 +81,9 @@ public class GameLoopControllerVanessa {
         // Check if the move is valid and if the tile is playable
         if (gameBoard.isValidPosition(position) && gameBoard.isPlayable(position)) {
             // Place the stone manually on the board
-            StoneInterface stone = new StandardStone(currentPlayer);  // Assuming StandardStone implements StoneInterface
+            AbstractStone stone = new StandardStone(currentPlayer);  // Assuming StandardStone implements StoneInterface
             gameBoard.getTile(position).setStone(stone);
-            log(currentPlayer.getName() + " placed a stone at (" + row + ", " + col + ")");
+            log(currentPlayer.getPlayername() + " placed a stone at (" + row + ", " + col + ")");
         } else {
             log("Invalid move! Try again.");
             playerMove(scanner);  // Recursively prompt for a valid move
@@ -77,6 +92,7 @@ public class GameLoopControllerVanessa {
 
     private void advanceTurn() {
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
+
     }
 
     private void log(String message) {
