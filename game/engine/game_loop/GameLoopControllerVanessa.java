@@ -32,6 +32,8 @@ public class GameLoopControllerVanessa {
 
     public void startGame() {
         // frontend.displayMessage(log("Game starts now!")); fixme later maybe like that or in current way to signal starting game xxx frontend.displayMessage("Game starts now!");
+
+
         log("Game starts now!");
         gameRunning = true;
         turnCounter = 1; // currPl/player 1's first turn
@@ -102,8 +104,20 @@ public class GameLoopControllerVanessa {
         frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
     }
 
+    /** Recalculates and updates harmony counts for both players. */
+    private void updateHarmonyCounts() {
+        int p1Harmonies = HarmonyChecker.calculateTotalHarmoniesForPlayer(gameBoard, player1);
+        player1.setHarmonyCount(p1Harmonies);
+        int p2Harmonies = HarmonyChecker.calculateTotalHarmoniesForPlayer(gameBoard, player2);
+        player2.setHarmonyCount(p2Harmonies);
+        // ui.displayScore(); // Display updated score immediately (optional)
+    }
+
+    /*
     int harmonies = gameBoard.calculateHarmonies(currentPlayer); // FIXME here is harmonies int, TODO redo the logic/implementation
             currentPlayer.setHarmonyCount(harmonies);
+
+     */
 
 
             /*
