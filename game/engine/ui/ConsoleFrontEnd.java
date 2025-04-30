@@ -77,7 +77,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
             }
         }
         // exiting loop means either move or place was successful
-        return true; // Signal to backend that a game turn action was completed
+        return true; // Signals backend that a game-turn-action was completed
     }
 
 
@@ -89,19 +89,25 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
     @Override
     public void displayScore() {
-        // Use the existing printScore logic, just rename the call if needed
-        printScoreInternal();
+        System.out.println("\n--- Scoreboard ---");
+        System.out.println(player1.getPlayername() + " (ID " + player1.getID() + "): " + player1.getHarmonyCount() + " Harmonies");
+        System.out.println(player2.getPlayername() + " (ID " + player2.getID() + "): " + player2.getHarmonyCount() + " Harmonies");
+        System.out.println("------------------");
     }
 
     @Override
     public void displayCurrentPlayerInfo(PlayerCenk player) {
-        // Use the existing displayPlayer logic, just rename the call if needed
-        displayPlayerInternal(player);
+        if (player != null) {
+            // Just displaying basic info, detailed stones shown via 'stones' command
+            System.out.println("Current Player: " + player.getPlayername() + " (ID: " + player.getID() + ", Color: " + player.getColor() + ")");
+        } else {
+            System.out.println("Player information unavailable.");
+        }
     }
 
     @Override
     public void displayMessage(String message) {
-        System.out.println(">>> " + message); // Add prefix for clarity
+        System.out.println(">>> " + message);
     }
 
     @Override
@@ -154,9 +160,9 @@ public class ConsoleFrontEnd implements FrontendInterface {
                         if (owner == null) {
                             System.out.print(UNDEFINED);
                         } else if (owner.equals(player1)) {
-                            System.out.printf(P1_STONE_FORMAT, owner.getId());
+                            System.out.printf(P1_STONE_FORMAT, owner.getID());
                         } else if (owner.equals(player2)) {
-                            System.out.printf(P2_STONE_FORMAT, owner.getId());
+                            System.out.printf(P2_STONE_FORMAT, owner.getID());
                         } else {
                             System.out.print(UNDEFINED);
                         }
@@ -185,24 +191,6 @@ public class ConsoleFrontEnd implements FrontendInterface {
                 String.format(P2_STONE_FORMAT, player2.getID()).trim() + "=" + player2.getPlayername() + ", " +
                 UNDEFINED.trim() + "=Unknown");
         System.out.println();
-    }
-
-    private void printScoreInternal() {
-        System.out.println("\n--- Scoreboard ---");
-        // Assuming harmony count is the score for now
-        System.out.println(player1.getPlayername() + " (ID " + player1.getID() + "): " + player1.getHarmonyCount() + " Harmonies");
-        System.out.println(player2.getPlayername() + " (ID " + player2.getID() + "): " + player2.getHarmonyCount() + " Harmonies");
-        System.out.println("------------------");
-    }
-
-    private void displayPlayerInternal(PlayerCenk player) {
-        if (player != null) {
-            // Just displaying basic info, detailed stones shown via 'stones' command
-            System.out.println("Current Player: " + player.getPlayername() + " (ID: " + player.getId() + ", Color: " + player.getColor() + ")");
-        } else {
-            System.out.println("Player information unavailable.");
-        }
-        // NOTE, might be deleted
     }
 
 
@@ -234,7 +222,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
             System.out.print(promptMessage + " (enter logical x y, e.g., '0 8'): ");
             try {
                 String line = scanner.nextLine().trim();
-                String[] parts = line.split("\\s+");
+                String[] parts = line.split("\\s+"); // Matches one or more whitespace characters (spaces, tabs, line breaks).
                 if (parts.length != 2) {
                     throw new InputMismatchException("Expected two numbers separated by space.");
                 }
