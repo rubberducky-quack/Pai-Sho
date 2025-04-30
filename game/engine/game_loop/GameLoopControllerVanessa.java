@@ -45,6 +45,36 @@ public class GameLoopControllerVanessa {
             frontend.displayScore();
             frontend.displayCurrentPlayerInfo(currentPlayer);
             frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
+
+            // --- Handle the player's move ---
+            boolean actionAttempted = frontend.requestPlayerAction(currentPlayer);
+            if (!actionAttempted) {
+                log("Player " + currentPlayer.getPlayername() + " requested to quit.");
+                gameRunning = false;
+                break;
+            }
+
+            // Check Game State after each turn/ move
+            // TODO check on everything regarding harmony logic
+
+            // TODO: Ensure WinCheck class is updated to use PlayerCenk
+            boolean playerWon = false;
+            try {
+
+                // playerWon = WinCheck.checkWin(gameBoard, currentPlayer);
+            } catch (Exception e) {
+                // This catch block is temporary until WinCheck is implemented properly
+                System.err.println("Warning: WinCheck execution failed or is not ready. " + e.getMessage());
+                playerWon = false; // Assume no win if check fails
+            }
+
+            if (playerWon) {
+                // TODO implement harmony tracker/ count / FIXME find it
+                frontend.displayMessage(currentPlayer.getPlayername() + " meditates deeply and wins the game!" + harmonies + " harmpnoes!");
+
+            }
+
+
             /*
             log("Current player: " + currentPlayer.getName());
             gameBoard.printBoard();  // Print the current board state*/
