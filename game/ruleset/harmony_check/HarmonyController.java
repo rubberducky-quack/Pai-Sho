@@ -2,8 +2,8 @@ package game.ruleset.harmony_check;
 
 import game.board.GameBoard;
 import game.board.Position;
-import game.pieces.StoneInterface;
-import game.player.Player;
+import game.pieces.AbstractStone;
+import game.player.PlayerCenk;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +37,7 @@ public class HarmonyController {
      * Scans all stones owned by the player and checks for harmony pairs.
      * Increases harmony points if harmony is found.
      */
-    public boolean checkForNewHarmony(GameBoard board, Player player) {
+    public boolean checkForNewHarmony(GameBoard board, PlayerCenk player) {
         List<Position> ownedStones = getAllPositionsOfPlayer(board, player);
         boolean harmonyFound = false;
 
@@ -70,14 +70,14 @@ public class HarmonyController {
     /**
      * Finds all board positions where the given player has stones.
      */
-    private List<Position> getAllPositionsOfPlayer(GameBoard board, Player player) {
+    private List<Position> getAllPositionsOfPlayer(GameBoard board, PlayerCenk player) {
         List<Position> result = new ArrayList<>();
 
         for (int x = 0; x < board.getWidth(); x++) {
             for (int y = 0; y < board.getHeight(); y++) {
                 Position pos = new Position(x, y);
                 if (board.isValidPosition(pos)) {
-                    StoneInterface stone = board.getTile(pos).getStone();
+                    AbstractStone stone = board.getTile(pos).getStone();
                     if (stone != null && stone.getOwner().equals(player)) {
                         result.add(pos);
                     }
@@ -99,7 +99,7 @@ public class HarmonyController {
      * Checks if a group of 4 stones from the player form a rectangular shape.
      * If true, a "Harmony Circle" is considered completed.
      */
-    public boolean checkHarmonyCircle(GameBoard board, Player player) {
+    public boolean checkHarmonyCircle(GameBoard board, PlayerCenk player) {
         List<Position> owned = getAllPositionsOfPlayer(board, player);
 
         for (Position a : owned) {
