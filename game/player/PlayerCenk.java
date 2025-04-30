@@ -10,7 +10,10 @@ import java.util.List;
 public class PlayerCenk {
     private final String playername;
     private final String color;
+    private final int id;
     private final List<AbstractStone> stones;
+    private int harmonyCount;
+    private static int nextID = 1;
 
     /**
      * Constructs a new Player with 10 StandardStones.
@@ -21,6 +24,7 @@ public class PlayerCenk {
     public PlayerCenk(String playername, String color) {
         this.playername = playername;
         this.color = color;
+        this.id = nextID++;
         this.stones = new ArrayList<>();
         initializeStones();
     }
@@ -39,6 +43,8 @@ public class PlayerCenk {
     public String getColor() {
         return color;
     }
+
+    public int getID() { return id; }
 
     public List<AbstractStone> getStones() {
         return stones;

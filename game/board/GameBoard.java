@@ -1,12 +1,9 @@
 package game.board;
 
 import game.pieces.AbstractStone;
-import game.player.Player;
 import game.player.PlayerCenk;
-import game.pieces.StandardStone;
-import game.board.Position;
+
 import java.util.Objects;
-import game.pieces.AbstractStone;
 
 
 public class GameBoard {
@@ -14,7 +11,7 @@ public class GameBoard {
     public static final int BOARD_WIDTH = 17;
     public static final int BOARD_HEIGHT = 17;
 
-    // Offeset for converting between logical (center 0, 0) and array 0-based coordinates
+    // Offset for converting between logical (center 0, 0) and array 0-based coordinates
     // For a 17x17 board, center is index 8 (0-16). Offset = 8.
     public static final int CENTER_OFFSET = BOARD_WIDTH / 2;
 

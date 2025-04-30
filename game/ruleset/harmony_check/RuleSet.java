@@ -2,7 +2,6 @@ package game.ruleset.harmony_check;
 import game.board.GameBoard;
 import game.board.Position;
 import game.pieces.StoneInterface;
-import game.player.Player;
 
 public class RuleSet {
 
