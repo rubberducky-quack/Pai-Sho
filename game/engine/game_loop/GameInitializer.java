@@ -3,6 +3,7 @@ import game.board.GameBoard;
 
 import java.util.Scanner;
 
+// Fixme this may need to be deleted, needs to be investigated if it is still needed
 //player 1 and 2 are adressed seperatly, change code so just player is used
 
 public class GameInitializer {

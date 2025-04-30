@@ -15,9 +15,10 @@ public class GameBoard {
     // For a 17x17 board, center is index 8 (0-16). Offset = 8.
     public static final int CENTER_OFFSET = BOARD_WIDTH / 2;
 
+    /*
     public boolean isOccupied(Position position) {
         return false;
-    }
+    }*/
 
     // --- Tile Class ---
     public static class Tile {
@@ -97,7 +98,7 @@ public class GameBoard {
                 return "."; // changed to "." for visibility when stone is empty
             }
             PlayerCenk owner = stone.getOwner();
-            return (owner != null) ? String.valueOf(owner.getId()) : "?";
+            return (owner != null) ? String.valueOf(owner.getID()) : "?";
         }
     }// *** End of Tile Class ***
 
@@ -267,45 +268,12 @@ public class GameBoard {
         tile.setStone(stone);
 
         // Log placement (can use interface methods)
-        System.out.println("Board Log: Stone '" + stone.getName() + "' for Player " + stone.getOwner().getId() + " placed at " + position + ".");
+        System.out.println("Board Log: Stone '" + stone.getName() + "' for Player " + stone.getOwner().getID() + " placed at " + position + ".");
 
-        // IMPORTANT: Consider if this method *should* also call stone.move(position). NOTE to SELF/ TEam
+        // IMPORTANT: Consider if this method *should* also call stone.move(position).
 
         return true;
     }
 
-    /**
-     * Updates display in a grid format by printing required symbols to the console for each tile.
-     */
-
-    public void printBoardState() {
-        System.out.println("\n=== Game Board (" + getWidth() + "x" + getHeight() + ") ==="); // Use getters
-        System.out.print("   ");
-        // Example header using user-friendly coords if implemented (e.g., A-Q)
-        for (int x = 0; x < getWidth(); x++) {
-            // System.out.printf("%-2s", Position.xToUserChar(x)); // Example
-            System.out.printf("%-2d", x); // Current version
-        }
-        System.out.println();
-        System.out.print("  +-");
-        for (int x = 0; x < getWidth(); x++) System.out.print("--");
-        System.out.println("+");
-
-        for (int y = getHeight() - 1; y >= 0; y--) {
-            // Example row label using user-friendly coords (e.g., 1-17)
-            // System.out.printf("%-2s| ", Position.yToUserInt(y)); // Example
-            System.out.printf("%-2d| ", y); // Current version
-            for (int x = 0; x < getWidth(); x++) {
-                System.out.print(board[x][y].toString() + " ");
-            }
-            System.out.println("|");
-        }
-
-        System.out.print("  +-");
-        for (int x = 0; x < getWidth(); x++) System.out.print("--");
-        System.out.println("+");
-        System.out.println("Legend: #=Non-Playable, .=Empty, [PlayerID]=Occupied, ?=Unknown Owner");
-        System.out.println();
-    }
 
 }
