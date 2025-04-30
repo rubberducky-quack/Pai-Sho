@@ -252,6 +252,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
     // Pass currentPlayer to these handlers
     // TODO implement getFirstUnplacedStone() method in PlayerCenk class
     //  implement placeStoneOnBoard() method in PlayerCenk class
+    // DEBUG talk sess w cenk standard
     private boolean handlePlaceAction(PlayerCenk currentPlayer) {
         AbstractStone stoneToPlace = currentPlayer.getFirstUnplacedStone();
         if (stoneToPlace == null) {

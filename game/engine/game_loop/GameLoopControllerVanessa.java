@@ -6,6 +6,9 @@ import game.pieces.AbstractStone;
 import game.pieces.StandardStone;
 import game.player.PlayerCenk;
 import game.engine.ui.FrontendInterface;
+import game.ruleset.harmony_check.HarmonyChecker;
+import game.ruleset.harmony_check.WinCheck;
+import game.ruleset.harmony_check.HarmonyController;
 
 import java.util.Scanner;
 
@@ -19,11 +22,12 @@ public class GameLoopControllerVanessa {
     private int turnCounter;
     private final FrontendInterface frontend;
 
-    public GameLoopControllerVanessa(PlayerCenk p1, PlayerCenk p2, int harmonyWinCondition) {
-        this.player1 = p1;
-        this.player2 = p2;
+    // FIXME: may need to del p1 p2 harmony win condition
+    public GameLoopControllerVanessa() {
+        this.player1 = new PlayerCenk("hallo", "blau");
+        this.player2 = new PlayerCenk("hallo2", "rot");
         this.gameBoard = new GameBoard(); // Initialize board with custom dimensions
-        this.harmonyWinCondition = harmonyWinCondition;
+        this.harmonyWinCondition = new HarmonyChecker().getHarmonyWinCondition();
         this.currentPlayer = player1;
         this.gameRunning = false;
         this.turnCounter = 0;

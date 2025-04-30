@@ -1,14 +1,15 @@
 package game.ruleset.harmony_check;
 import game.board.GameBoard;
 import game.board.Position;
-import game.pieces.StoneInterface;
+import game.pieces.AbstractStone;
+import game.player.PlayerCenk;
 
 public class RuleSet {
 
         /**
          * Validates if a move from start to destination is legal (simple rule: one tile in horizontal/vertical direction).
          */
-        public static boolean isValidMove(GameBoard board, Position start, Position destination, Player player) {
+        public static boolean isValidMove(GameBoard board, Position start, Position destination, PlayerCenk player) {
             if (!board.isValidPosition(start) || !board.isValidPosition(destination)) return false;
 
             int dx = Math.abs(destination.getX() - start.getX());

@@ -2,7 +2,19 @@ package game.engine.game_loop.turns;
 
 import game.board.GameBoard;
 import game.board.Position;
+import game.pieces.AbstractStone;
+import game.player.PlayerCenk;
 
+// FIXME - This class is not used anywhere in the code. It should be removed if not needed.
+//         - If it is needed, it should be refactored to be more readable and follow a more OOP approach.
+//         - It should be tested.
+//         - It should be documented.
+//         - It should be moved to a more appropriate location.
+//         - It should be renamed to something more appropriate.
+//         - It should be made private.
+//         - It should be made final.
+//         - It should be made static.
+//         - It should be made immutable.
 
 /**
  * Handles the logic for executing piece movements on the game board.
@@ -23,7 +35,7 @@ public class MovementController {
      * @param currentPlayer The player attempting the move.
      * @return true if the move was successfully executed, false otherwise.
      */
-    public boolean movePiece(GameBoard board, Position startPosition, Position endPosition, Player currentPlayer) {
+    public boolean movePiece(GameBoard board, Position startPosition, Position endPosition, PlayerCenk currentPlayer) {
 
         // --- Input Validation ---
         if (board == null || startPosition == null || endPosition == null || currentPlayer == null) {
@@ -43,7 +55,7 @@ public class MovementController {
         // --- Get Tiles and Piece ---
         GameBoard.Tile startTile = board.getTile(startPosition);
         GameBoard.Tile endTile = board.getTile(endPosition);
-        StoneInterface StoneToMove = startTile.getStone();
+        AbstractStone StoneToMove = startTile.getStone();
 
         // --- Basic Move Rule Checks ---
 
@@ -55,7 +67,7 @@ public class MovementController {
 
         // 2. Does the current player own the piece?
         if (StoneToMove.getOwner() != currentPlayer) { // Compare Player objects
-            System.out.println("Movement Failed: Player " + currentPlayer.getName() + " does not own the piece at " + startPosition + " (Owner: " + StoneToMove.getOwner().getName() + ")");
+            System.out.println("Movement Failed: Player " + currentPlayer.getPlayername() + " does not own the piece at " + startPosition + " (Owner: " + StoneToMove.getOwner().getName() + ")");
             return false;
         }
 

@@ -70,6 +70,7 @@ public class PlayerCenk {
         stones.add(stone);
     }
 
+    // uses new stone for board
     public void placeStone(AbstractStone stone, Position position, GameBoard board) {
         if (!stones.contains(stone)) {
             throw new IllegalArgumentException("Stone does not belong to this player.");
@@ -89,6 +90,7 @@ public class PlayerCenk {
      * @param newPosition The target position.
      * @throws IllegalArgumentException if the move is invalid.
      */
+    // moves existing stone on board
     public void moveStone(AbstractStone stone, Position newPosition) {
         // Prüfe, ob der Stein dem Spieler gehört
         if (!stones.contains(stone)) {
