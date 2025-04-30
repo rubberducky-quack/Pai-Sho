@@ -15,10 +15,6 @@ public class GameBoard {
     // For a 17x17 board, center is index 8 (0-16). Offset = 8.
     public static final int CENTER_OFFSET = BOARD_WIDTH / 2;
 
-    /*
-    public boolean isOccupied(Position position) {
-        return false;
-    }*/
 
     // --- Tile Class ---
     public static class Tile {

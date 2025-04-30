@@ -9,7 +9,7 @@ import game.board.Position;
  * Performs basic validation and updates board and piece states.
  * Does NOT currently validate game-specific movement rules (e.g., allowed move patterns).
  */
-
+/*
 public class MovementController {
 
     /**
@@ -22,7 +22,7 @@ public class MovementController {
      * @param endPosition   The target position to move the piece to.
      * @param currentPlayer The player attempting the move.
      * @return true if the move was successfully executed, false otherwise.
-     */
+     *//*
     public boolean movePiece(GameBoard board, Position startPosition, Position endPosition, Player currentPlayer) {
 
         // --- Input Validation ---
@@ -85,3 +85,4 @@ public class MovementController {
 
     // Potential future method for more complex moves (like jumps, for animation (?), type-spec-moves, ...)
 }
+*/

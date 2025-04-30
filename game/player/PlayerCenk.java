@@ -122,6 +122,7 @@ public class PlayerCenk {
      * @param to   Target position.
      * @return true if the move is valid.
      */
+
     private boolean isValidPaiShoMove(Position from, Position to) {
         int dx = Math.abs(from.getX() - to.getX());
         int dy = Math.abs(from.getY() - to.getY());
