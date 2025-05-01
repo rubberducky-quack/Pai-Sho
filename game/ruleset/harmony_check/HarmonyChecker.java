@@ -59,12 +59,26 @@ public class HarmonyChecker {
         return harmonyCount;
     }
 
+    /**
+     *
+     * @param a
+     * @param b
+     * @return
+     */
+
     private static boolean isInHarmony(Position a, Position b) {
         // todo check where this logic is best to be used, as it appears in multiple classes separately
         int dx = Math.abs(a.getX() - b.getX());
         int dy = Math.abs(a.getY() - b.getY());
         return (dx + dy == HARMONY_DISTANCE);
     }
+
+    /**
+     *
+     * @param gameBoard
+     * @param player
+     * @return
+     */
 
     private static List<Position> getAllPositionsOfPlayer(GameBoard gameBoard, PlayerCenk player) {
         List<Position> result = new ArrayList<>();
@@ -84,6 +98,13 @@ public class HarmonyChecker {
         return result;
     }
 
+    /**
+     *
+     * @param board
+     * @param player
+     * @return
+     */
+
     public static boolean checkHarmonyCircle(GameBoard board, PlayerCenk player) {
         List<Position> owned = getAllPositionsOfPlayer(board, player);
         if (owned.size() < 4) return false;
@@ -101,7 +122,40 @@ public class HarmonyChecker {
                 }
             }
         }
+        return false; // no circle found
     }
+
+    private static boolean formsRectangle(Position a, Position b, Position c, Position d) {
+
+        // using Set to easily check for 4 corners later
+        Set<Position> points = new HashSet<>(Arrays.asList(a, b, c, d));
+        if (points.size() != 4) return false; // is for distinct points
+
+        // get array indices for calcilation
+        int[] xs = {a.getX(), b.getX(), c.getX(), d.getX()};
+        int[] ys = {a.getY(), b.getY(), c.getY(), d.getY()};
+
+        // find bounding box
+        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
+        int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
+        for (int x : xs) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+        for (int y : ys) { minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+
+        // check for faulty circle
+        if (minX == maxX || minY == maxY) { return false; }
+
+        // check if 4 corners are present
+        // Check if the 4 expected corner positions exist in the input set
+        Position corner1 = Position.fromArrayIndex(minX, minY);
+        Position corner2 = Position.fromArrayIndex(maxX, minY);
+        Position corner3 = Position.fromArrayIndex(minX, maxY);
+        Position corner4 = Position.fromArrayIndex(maxX, maxY);
+
+        return points.contains(corner1) && points.contains(corner2) &&
+                points.contains(corner3) && points.contains(corner4);
+
+    }
+
 
     private static int createPairHash(Position a, Position b) {
         return Math.min(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY())) * 100000000 +
