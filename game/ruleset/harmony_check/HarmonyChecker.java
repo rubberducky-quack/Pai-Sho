@@ -29,7 +29,7 @@ public class HarmonyChecker {
      * @param player whose harmonies will be counted/ tracked
      * @return
      */
-    public static int calculateHarmoniesForPlayer(GameBoard gameBoard, PlayerCenk player) {
+    public static int calculateCurrentSimpleHarmonies(GameBoard gameBoard, PlayerCenk player) {
         List<Position> ownedStones = getAllPositionsOfPlayer(gameBoard, player);
         int harmonyCount = 0;
 
@@ -46,7 +46,7 @@ public class HarmonyChecker {
                 // Creates unique pair ID, where order doesn't matter
                 int pairHash = createPairHash(posA, posB);
 
-                if (!countedPairs.contains(pairHash) && isInHarmony(posA, posB)) {
+                if (!countedPairs.contains(pairHash) && isSimpleHarmonyPair(posA, posB)) {
                     harmonyCount++;
                     countedPairs.add(pairHash);
                     // is for DEBUG only
@@ -66,7 +66,7 @@ public class HarmonyChecker {
      * @return
      */
 
-    private static boolean isInHarmony(Position a, Position b) {
+    private static boolean isSimpleHarmonyPair(Position a, Position b) {
         // todo check where this logic is best to be used, as it appears in multiple classes separately
         int dx = Math.abs(a.getX() - b.getX());
         int dy = Math.abs(a.getY() - b.getY());

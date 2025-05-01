@@ -6,6 +6,9 @@ import game.pieces.AbstractStone;
 import game.board.Position;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
+import game.engine.game_loop.turns.MovementController;
 
 
 public class PlayerCenk {
@@ -23,8 +26,14 @@ public class PlayerCenk {
      * @param color The color of the player's stones.
      */
     public PlayerCenk(String playername, String color) {
-        this.playername = playername;
-        this.color = color;
+        if (playername == null || playername.trim().isEmpty()) {
+            throw new IllegalArgumentException("Player name cannot be null or empty.");
+        }
+        if (color == null || color.trim().isEmpty()) {
+            throw new IllegalArgumentException("Player color cannot be null or empty.");
+        }
+        this.playername = playername.trim();
+        this.color = color.trim();
         this.id = nextID++;
         this.stones = new ArrayList<>();
         this.harmonyCount = 0;
@@ -69,53 +78,87 @@ public class PlayerCenk {
         stones.add(stone);
     }
 
-    // xxx changed placeStone to be boolean
-    // uses new stone for board
-    public boolean placeStone(AbstractStone stone, Position position, GameBoard board) {
-        if (!stones.contains(stone)) {
-            throw new IllegalArgumentException("Stone does not belong to this player.");
+    // fixme is for easier consolefrend implementation may be deleted if a better move/placestones exist
+    public AbstractStone getFirstUnplacedStone() {
+        for (AbstractStone stone : stones) {
+            if (!stone.isPlacedOnBoard()) {
+                return stone;
+            }
         }
-
-        if (board.isOccupied(position)) {
-            throw new IllegalArgumentException("Position bereits belegt");
-        }
-        stone.setPosition(position);
-        //board.placeStone(stone, position); // Falls Board die Positionen verwaltet
-        return false;
+        return null;
     }
 
     /**
-     * Moves a stone to a new position following Pai Sho rules.
-     *
-     * @param stone       The stone to move.
-     * @param newPosition The target position.
-     * @throws IllegalArgumentException if the move is invalid.
+     * Places a stone on the board via the GameBoard.
+     * This method assumes the stone belongs to the player and is unplaced.
+     * GameBoard handles tile validity checks.
      */
-    // moves existing stone on board
-    public void moveStone(AbstractStone stone, Position newPosition) {
-        // Prüfe, ob der Stein dem Spieler gehört
-        if (!stones.contains(stone)) {
-            throw new IllegalArgumentException("Stone does not belong to this player.");
+    public boolean placeStoneOnBoard(AbstractStone stone, Position position, GameBoard board) {
+        Objects.requireNonNull(stone, "Stone cannot be null for placement.");
+        Objects.requireNonNull(position, "Position cannot be null for placement.");
+        Objects.requireNonNull(board, "GameBoard cannot be null for placement.");
+
+        // Check ownership (redundant if called correctly, but safe)
+        if (!this.stones.contains(stone) || !stone.getOwner().equals(this)) {
+            System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " does not belong to " + this.playername);
+            return false;
+        }
+        if (stone.isPlacedOnBoard()) {
+            System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " is already placed.");
+            return false;
         }
 
-        // Prüfe, ob der Stein bereits platziert ist
-        Position currentPosition = stone.getPosition();
-        if (currentPosition == null) {
-            throw new IllegalArgumentException("Stone is not placed on the board.");
+        // Delegate actual placement and board update to GameBoard
+        return board.placeStone(position, stone);
+    }
+
+    /**
+     * Moves a stone on the board via the MovementController.
+     * Performs initial check for stone ownership.
+     * MovementController handles detailed validation and board updates.
+     */
+    public boolean moveStoneWithController(Position startPosition, Position endPosition, GameBoard board, MovementController movementController) {
+        Objects.requireNonNull(startPosition, "Start position cannot be null for move.");
+        Objects.requireNonNull(endPosition, "End position cannot be null for move.");
+        Objects.requireNonNull(board, "GameBoard cannot be null for move.");
+        Objects.requireNonNull(movementController, "MovementController cannot be null for move.");
+
+        // Verify ownership *before* calling the controller
+        if (!board.isValidPosition(startPosition)) {
+            System.err.println("Move Error (PlayerCenk): Invalid start position " + startPosition);
+            return false;
+        }
+        AbstractStone stoneToMove = board.getTile(startPosition).getStone();
+        if (stoneToMove == null) {
+            System.err.println("Move Error (PlayerCenk): No stone at start position " + startPosition);
+            return false;
+        }
+        if (!stoneToMove.getOwner().equals(this)) {
+            System.err.println("Move Error (PlayerCenk): Player " + playername + " does not own stone at " + startPosition);
+            return false;
         }
 
+        // Delegate move execution to the controller
+        return movementController.movePiece(board, startPosition, endPosition, this);
+    }
 
-        if (currentPosition.equals(newPosition)) {
-            throw new IllegalArgumentException("Stein kann nicht auf seine aktuelle Position bewegt werden");
-        }
+    // --- Overrides ---
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        PlayerCenk that = (PlayerCenk) o;
+        return id == that.id; // ID is the defining factor
+    }
 
-        // Prüfe Pai-Sho-Bewegungsregeln: Nur 1 Feld orthogonal
-        if (!isValidPaiShoMove(currentPosition, newPosition)) {
-            throw new IllegalArgumentException("Invalid move: Stones can only move 1 field orthogonally.");
-        }
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
 
-        // Bewegung durchführen
-        stone.setPosition(newPosition);
+    @Override
+    public String toString() {
+        return String.format("Player %d [%s, %s, Harmonies: %d]", id, playername, color, harmonyCount);
     }
 
     /**
@@ -134,13 +177,5 @@ public class PlayerCenk {
         return (dx == 1 && dy == 0) || (dx == 0 && dy == 1);
     }
 
-    // fixme is for easier consolefrend implementation may be deleted if a better move/placestones exist
-    public AbstractStone getFirstUnplacedStone() {
-        for (AbstractStone stone : stones) {
-            if (!stone.isPlacedOnBoard()) {
-                return stone;
-            }
-        }
-        return null;
-    }
+
 }
