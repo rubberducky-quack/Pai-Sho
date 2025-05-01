@@ -254,7 +254,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
     //  implement placeStoneOnBoard() method in PlayerCenk class
     // DEBUG talk sess w cenk standard
     private boolean handlePlaceAction(PlayerCenk currentPlayer) {
-        AbstractStone stoneToPlace = currentPlayer.placeStone();
+        AbstractStone stoneToPlace = currentPlayer.getFirstUnplacedStone();
         if (stoneToPlace == null) {
             displayMessage("No unplaced stones available for Player " + currentPlayer.getPlayername());
             return false;
@@ -264,8 +264,8 @@ public class ConsoleFrontEnd implements FrontendInterface {
         Position targetPosition = promptForPosition("Enter target position for placement");
 
         // PlayerCenk's method interacts with the board and returns success/failure
-        // todo look where fitting method exists
-        boolean success = currentPlayer.placeStoneOnBoard(stoneToPlace, targetPosition, gameBoard);
+        // todo look where fitting method exists, check return type
+        boolean success = currentPlayer.placeStone(stoneToPlace, targetPosition, gameBoard);
         if (!success) {
             displayMessage("Placement failed. Check if the tile is valid, playable, and unoccupied.");
         }
@@ -279,7 +279,8 @@ public class ConsoleFrontEnd implements FrontendInterface {
         Position endPosition = promptForPosition("Enter target position to move to");
 
         // PlayerCenk's method delegates to MovementController
-        boolean success = currentPlayer.moveStoneWithController(startPosition, endPosition, gameBoard, movementController);
+        // todo check for correct method implementation
+        boolean success = currentPlayer.moveStoneWithController(startPosition, endPosition, gameBoard);
         if (!success) {
             displayMessage("Move failed. Check ownership, positions, and rules.");
         }
@@ -335,10 +336,9 @@ public class ConsoleFrontEnd implements FrontendInterface {
         // Create the Backend Game Loop Controller, passing players, board, and the UI instance
         // Define a win condition (e.g., 5 harmonies)
         int winConditionHarmonies = 5; // Example value
-        GameLoopControllerVanessa gameController = new GameLoopControllerVanessa(player1, player2, board, consoleUI, winConditionHarmonies);
 
         // Start the game loop using the backend controller
-        gameController.startGame();
+
 
         System.out.println("Exiting application.");
     }

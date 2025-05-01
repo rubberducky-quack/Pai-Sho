@@ -132,4 +132,14 @@ public class PlayerCenk {
         // Bewegung nur horizontal/vertikal und genau 1 Feld
         return (dx == 1 && dy == 0) || (dx == 0 && dy == 1);
     }
+
+    // fixme is for easier consolefrend implementation may be deleted if a better move/placestones exist
+    public AbstractStone getFirstUnplacedStone() {
+        for (AbstractStone stone : stones) {
+            if (!stone.isPlacedOnBoard()) {
+                return stone;
+            }
+        }
+        return null;
+    }
 }
