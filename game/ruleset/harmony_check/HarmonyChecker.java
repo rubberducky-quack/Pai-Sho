@@ -60,7 +60,7 @@ public class HarmonyChecker {
     }
 
     /**
-     *
+     * checks if two pos form harmony pair todo if a harmony requires more stones in line allignment, this needs to be changed
      * @param a
      * @param b
      * @return
@@ -75,9 +75,9 @@ public class HarmonyChecker {
 
     /**
      *
-     * @param gameBoard
-     * @param player
-     * @return
+     * @param gameBoard gameboard
+     * @param player player in question
+     * @return a list of position objects where the player has stones
      */
 
     private static List<Position> getAllPositionsOfPlayer(GameBoard gameBoard, PlayerCenk player) {
@@ -99,10 +99,10 @@ public class HarmonyChecker {
     }
 
     /**
-     *
-     * @param board
-     * @param player
-     * @return
+     * checks if group of 4 stones of player form a square/ circle
+     * @param board gameboard
+     * @param player player to chck for circle-point
+     * @return is true if any of players stones form circle, false otherwise
      */
 
     public static boolean checkHarmonyCircle(GameBoard board, PlayerCenk player) {
@@ -125,6 +125,17 @@ public class HarmonyChecker {
         return false; // no circle found
     }
 
+    /**
+     * Checks if 4 positions form a rectangle aligned with the axes.
+     * Assumes positions are distinct.
+     * Logic: Find min/max x/y. Check if all 4 points are corners of the bounding box.
+     * Ensure width and height are non-zero.
+     * @param a posistion 1
+     * @param b position 2
+     * @param c position 3
+     * @param d posotion 4
+     * @return true if a circle is formed
+     */
     private static boolean formsRectangle(Position a, Position b, Position c, Position d) {
 
         // using Set to easily check for 4 corners later
@@ -157,8 +168,22 @@ public class HarmonyChecker {
     }
 
 
-    private static int createPairHash(Position a, Position b) {
-        return Math.min(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY())) * 100000000 +
-                Math.max(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()));
+    /**
+     *
+     * creates hash code for a pair of positions, order doesn't matter
+     *
+     * @param p1 first position
+     * @param p2 second posiiton
+     * @return inteeger hash code representing a pair
+     */
+    private static int createPairHash(Position p1, Position p2) {
+        // Ensures consistent order for hashing
+        if (p1.hashCode() > p2.hashCode()) {
+            Position temp = p1;
+            p1 = p2;
+            p2 = temp;
+        }
+        // Combine the hash codes
+        return Objects.hash(p1, p2);
     }
 }

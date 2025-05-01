@@ -76,7 +76,7 @@ public class GameLoopControllerVanessa {
 
             if (playerWon) {
                 // TODO implement harmony tracker/ count / FIXME find it
-                frontend.displayMessage(currentPlayer.getPlayername() + " meditates deeply and wins the game!" + harmonies + " harmpnoes!");
+                frontend.displayMessage(currentPlayer.getPlayername() + " meditates deeply and wins the game!" /* + harmonies */ + " harmpnoes!");
                 frontend.displayBoard(this.gameBoard);
                 frontend.displayGameOver(currentPlayer.getPlayername() + " wins the game!");
                 gameRunning = false;
