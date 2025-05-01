@@ -280,7 +280,16 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
         // PlayerCenk's method delegates to MovementController
         // todo check for correct method implementation
-        boolean success = currentPlayer.moveStoneWithController(startPosition, endPosition, gameBoard);
+        AbstractStone stoneToMove = gameBoard.getTile(startPosition).getStone();
+        boolean success = false;
+        if (stoneToMove != null) {
+            try {
+                currentPlayer.moveStone(stoneToMove, endPosition);
+                success = true;
+            } catch (IllegalArgumentException e) {
+                success = false;
+            }
+        }
         if (!success) {
             displayMessage("Move failed. Check ownership, positions, and rules.");
         }

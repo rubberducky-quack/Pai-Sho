@@ -8,8 +8,103 @@ import game.player.PlayerCenk;
 
 import java.util.*; // Import Set and HashSet
 
+/**
+ * The HarmonyChecker class provides functionality to determine harmony between pieces
+ * on a GameBoard for a specific player. Harmony is defined based on certain rules
+ * such as distance, adjacency, or other game mechanics.
+ *
+ * This class is responsible for calculating the harmony count for a player's stones
+ * on the board and checking specific harmony-related conditions.
+ */
 public class HarmonyChecker {
 
-   // --- Config of Harmony Rules ---
+    // --- Config of Harmony Rules ---
+    // xxx for now harm_distance random nr of 2
+    //  simple rule for base (line) harmony
     private static final int HARMONY_DISTANCE = 2;
+
+    /**
+     *
+     * @param gameBoard state
+     * @param player whose harmonies will be counted/ tracked
+     * @return
+     */
+    public static int calculateHarmoniesForPlayer(GameBoard gameBoard, PlayerCenk player) {
+        List<Position> ownedStones = getAllPositionsOfPlayer(gameBoard, player);
+        int harmonyCount = 0;
+
+        // Set to store pairs already counted (avoids double counting, A-B = B-A)
+        // store as hash code of sorted pair
+        Set<Integer> countedPairs = new HashSet<>();
+
+        // xxx size = 10 as of now iirc
+        for (int i = 0; i < ownedStones.size(); i++) {
+            for (int j = i + 1; j < ownedStones.size(); j++) {
+                Position posA = ownedStones.get(i);
+                Position posB = ownedStones.get(j);
+
+                // Creates unique pair ID, where order doesn't matter
+                int pairHash = createPairHash(posA, posB);
+
+                if (!countedPairs.contains(pairHash) && isInHarmony(posA, posB)) {
+                    harmonyCount++;
+                    countedPairs.add(pairHash);
+                    // is for DEBUG only
+                    System.out.println("HarmonyChecker Log: Harmony detected between " + posA + " and " + posB + " for " + player.getPlayername());
+                }
+            }
+        }
+        // TODO: check albine's work to implement better lin- check and whole circ check
+        boolean hasCircle = checkHarmonyCircle(gameBoard, player);
+        return harmonyCount;
+    }
+
+    private static boolean isInHarmony(Position a, Position b) {
+        // todo check where this logic is best to be used, as it appears in multiple classes separately
+        int dx = Math.abs(a.getX() - b.getX());
+        int dy = Math.abs(a.getY() - b.getY());
+        return (dx + dy == HARMONY_DISTANCE);
+    }
+
+    private static List<Position> getAllPositionsOfPlayer(GameBoard gameBoard, PlayerCenk player) {
+        List<Position> result = new ArrayList<>();
+        for (int x = 0; x < gameBoard.getWidth(); x++) {
+            for (int y = 0; y < gameBoard.getHeight(); y++) {
+                // create current position using array indices
+                Position currentPos = new Position(x, y);
+                if (gameBoard.isValidPosition(currentPos)) {
+                    // getTile handles in/out bounds check
+                    AbstractStone stone = gameBoard.getTile(currentPos).getStone();
+                    if (stone != null && stone.getOwner().equals(player)) {
+                        result.add(currentPos);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    public static boolean checkHarmonyCircle(GameBoard board, PlayerCenk player) {
+        List<Position> owned = getAllPositionsOfPlayer(board, player);
+        if (owned.size() < 4) return false;
+
+        // Check all combinations of 4 stones
+        for (int i = 0; i < owned.size(); i++) {
+            for (int j = i + 1; j < owned.size(); j++) {
+                for (int k = j + 1; k < owned.size(); k++) {
+                    for (int l = k + 1; l < owned.size(); l++) {
+                        if (formsRectangle(owned.get(i), owned.get(j), owned.get(k), owned.get(l))) {
+                            System.out.println("Harmony Circle detected! Stones: " + owned.get(i) + ", " + owned.get(j) + ", " + owned.get(k) + ", " + owned.get(l) + " for " + player.getPlayername());
+                            return true; // circle detected
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static int createPairHash(Position a, Position b) {
+        return Math.min(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY())) * 100000000 +
+                Math.max(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()));
+    }
 }

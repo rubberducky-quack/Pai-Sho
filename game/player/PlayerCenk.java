@@ -6,7 +6,6 @@ import game.pieces.AbstractStone;
 import game.board.Position;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 
 public class PlayerCenk {
@@ -70,8 +69,9 @@ public class PlayerCenk {
         stones.add(stone);
     }
 
+    // xxx changed placeStone to be boolean
     // uses new stone for board
-    public void placeStone(AbstractStone stone, Position position, GameBoard board) {
+    public boolean placeStone(AbstractStone stone, Position position, GameBoard board) {
         if (!stones.contains(stone)) {
             throw new IllegalArgumentException("Stone does not belong to this player.");
         }
@@ -81,6 +81,7 @@ public class PlayerCenk {
         }
         stone.setPosition(position);
         //board.placeStone(stone, position); // Falls Board die Positionen verwaltet
+        return false;
     }
 
     /**
