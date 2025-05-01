@@ -1,11 +1,11 @@
-import game.engine.game_loop.GameLoopControllerVanessa;
+import game.engine.game_loop.GameLoopController;
 
 
 public class Main {
     public static void main(String[] args) {
 
-        new GameLoopControllerVanessa().startGame();
-        // TODO: THIS
+        new GameLoopController().startGame();
+        // FIXME Game starts but breaks instantly, need to check why
 
     }
 }

@@ -3,7 +3,7 @@ package game.engine.ui;
 import game.board.GameBoard;
 import game.board.Position;
 import game.engine.game_loop.GameLoopController;
-//import game.engine.game_loop.turns.MovementController;
+import game.engine.game_loop.turns.MovementController;
 import game.pieces.AbstractStone;
 import game.player.PlayerCenk;
 
@@ -16,7 +16,7 @@ import java.util.Scanner;
 public class ConsoleFrontEnd implements FrontendInterface {
 
     private final GameBoard gameBoard;
-    private final MovementController movementController;
+    private MovementController movementController;
     private final PlayerCenk player1;
     private final PlayerCenk player2;
     private final Scanner scanner;
@@ -34,7 +34,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
         this.player1 = player1;
         this.player2 = player2;
         this.scanner = scanner;
-       // this.movementController = new MovementController();
+        this.movementController = new MovementController();
     }
 
     // --- Interface Implementation ---

@@ -1,4 +1,3 @@
-// src/game/engine/game_loop/turns/MovementController.java
 package game.engine.game_loop.turns;
 
 import game.board.GameBoard;

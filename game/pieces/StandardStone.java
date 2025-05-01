@@ -1,46 +1,70 @@
+// src/game/pieces/StandardStone.java
 package game.pieces;
+
 import game.board.Position;
 import game.player.PlayerCenk;
+import java.util.Objects; // For null check in isValidMove
 
 /**
- * Standard/ basic game stone
- * Log/ Logging refers to providing information to record it and/or make debugging mor informative [for teammembers -Gianni]
+ * Represents a standard game stone with basic movement capabilities.
+ * Moves one step orthogonally.
  */
 public class StandardStone extends AbstractStone {
 
     /**
-     * Constructs StandardStone class.
-     * @param owner owner of a particular stone.
-     * @param stoneName Name of current stone, for now something like "bscStone" -> later if new stonetypes are added "flower" etc.
-     * @param color color of particular stone, one stone-color per player -> double unique ID (Player-ID/Stone-Color) redundant?
+     * Constructs a StandardStone.
+     *
+     * @param owner     The player owner.
+     * @param stoneName A unique name for this stone (e.g., "Std-1").
+     * @param color     The stone's color.
      */
     public StandardStone(PlayerCenk owner, String stoneName, String color) {
         super(owner, stoneName, color);
     }
 
+    /**
+     * Validates if a move to `newPosition` is legal for a StandardStone.
+     * Rule: Must move exactly one step orthogonally (up, down, left, or right).
+     * Assumes the stone is currently placed on the board.
+     * Does NOT check board state (occupancy, playability).
+     *
+     * @param newPosition The potential target position. Must not be null.
+     * @return true if the move pattern is valid, false otherwise.
+     */
     @Override
     public boolean isValidMove(Position newPosition) {
-        // Check if stone is placed and not moving to current position
-        if (!isPlacedOnBoard() || getPosition().equals(newPosition)) {
+        Objects.requireNonNull(newPosition, "New position cannot be null for isValidMove check.");
+
+        // 1. Must be on the board to move
+        if (!isPlacedOnBoard()) {
+            // System.err.println("isValidMove (StandardStone): Stone '" + getName() + "' is not on the board.");
             return false;
         }
 
-        // Standard Pai Sho movement: Exactly 1 field orthogonally
-        int dx = Math.abs(getPosition().getX() - newPosition.getX());
-        int dy = Math.abs(getPosition().getY() - newPosition.getY());
+        // 2. Cannot move to the same position
+        // getPosition() is guaranteed non-null if isPlacedOnBoard() is true
+        if (getPosition().equals(newPosition)) {
+            // System.err.println("isValidMove (StandardStone): Cannot move to the same position (" + newPosition + ").");
+            return false;
+        }
 
-        return (dx == 1 && dy == 0) || (dx == 0 && dy == 1); // Horizontal/vertical only
+        // 3. Use the helper method from AbstractStone for the core movement rule
+        return isOneStepOrthogonalMove(newPosition);
     }
 
+    /**
+     * Provides a specific string representation for StandardStone (optional).
+     * Can rely on AbstractStone's toString if sufficient.
+     */
     @Override
     public String toString() {
-        return String.format("%s %s (%s)",
-                getName(), getColor(),
-                isPlacedOnBoard() ? getPosition() : "unplaced");
+        // Example: Customize slightly or just call super
+        // return "Standard" + super.toString();
+        return super.toString(); // Use the representation from AbstractStone
     }
+
+    // Inherits equals() and hashCode() from AbstractStone. No need to override
+    // unless StandardStone introduces fields relevant to equality.
 }
-
-
-
 
 
