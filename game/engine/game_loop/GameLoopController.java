@@ -7,7 +7,6 @@ import game.player.PlayerCenk;
 import game.ruleset.harmony_check.HarmonyChecker;
 import game.ruleset.harmony_check.WinCheck;
 
-import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class GameLoopController { // Renamed class
