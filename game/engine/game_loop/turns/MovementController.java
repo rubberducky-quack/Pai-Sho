@@ -36,7 +36,7 @@ public class MovementController {
      * @return true if the move was successfully executed, false otherwise.
      *//*
     public boolean movePiece(GameBoard board, Position startPosition, Position endPosition, Player currentPlayer) {
-     */
+
     public boolean movePiece(GameBoard board, Position startPosition, Position endPosition, PlayerCenk currentPlayer) {
 
         // --- Input Validation ---
