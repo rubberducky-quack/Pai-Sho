@@ -65,13 +65,12 @@ public class PlayerCenk {
         return harmonyCount;
     }
 
+    // now doesn't throw faulty IllegalArgExc
     public void setHarmonyCount(int harmonyCount) {
         if (harmonyCount < 0) {
-            this.harmonyCount = harmonyCount;
-        } else {
             throw new IllegalArgumentException("Harmony count must be non-negative");
-            // or System.err.println("Harmony count must be non-negative");
         }
+        this.harmonyCount = harmonyCount;
     }
 
     public void addStone(AbstractStone stone) {
