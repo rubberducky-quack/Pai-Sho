@@ -6,6 +6,8 @@ import game.player.Player;
 import game.pieces.StoneInterface;
 import game.pieces.StandardStone;
 
+
+
 import java.util.Scanner;
 
 public class GameLoopControllerVanessa {
@@ -20,7 +22,7 @@ public class GameLoopControllerVanessa {
     public GameLoopControllerVanessa(Player p1, Player p2, int boardWidth, int boardHeight, int harmonyWinCondition) {
         this.player1 = p1;
         this.player2 = p2;
-        this.gameBoard = new GameBoard(boardWidth, boardHeight); // Initialize board with custom dimensions
+        this.gameBoard = new GameBoard(); // to be implemented next
         this.harmonyWinCondition = harmonyWinCondition;
         this.currentPlayer = player1;
         this.gameRunning = true;
@@ -31,52 +33,71 @@ public class GameLoopControllerVanessa {
         log("Game starts now!");
         Scanner scanner = new Scanner(System.in);
 
-        while (gameRunning) {
-            log("Current player: " + currentPlayer.getName());
-            gameBoard.printBoard();  // Print the current board state
+        try {
+            while (gameRunning) {
+                log("Current player: " + currentPlayer.getName());
+                gameBoard.printBoardState();  // to be implemented
 
-            int harmonies = gameBoard.calculateHarmonies(currentPlayer);
-            currentPlayer.setHarmonyCount(harmonies);
+                int harmonies = gameBoard.calculateHarmonies(currentPlayer);  // to be implemented
+                currentPlayer.setHarmonyCount(harmonies);
 
-            if (harmonies >= harmonyWinCondition) {
-                log(currentPlayer.getName() + " wins with " + harmonies + " harmonies!");
-                gameRunning = false;
-            } else {
-                playerMove(scanner);  // Handle the player's move
-                turnCounter++;
-
-                if (turnCounter > 100) {
-                    log("It's a tie...! Been too many turns already without a winner.");
+                if (harmonies >= harmonyWinCondition) {
+                    log(currentPlayer.getName() + " wins with " + harmonies + " harmonies!");
                     gameRunning = false;
                 } else {
-                    advanceTurn();
+                    handlePlayerMove(scanner);
+                    turnCounter++;
+
+                    if (turnCounter > 100) {
+                        log("It's a tie! Too many turns without a winner.");
+                        gameRunning = false;
+                    } else {
+                        switchTurn();
+                    }
                 }
             }
-        }
-        log("Game over... Maybe next time!");
-    }
-
-    private void playerMove(Scanner scanner) {
-        System.out.println("Enter your move (row and column) for " + currentPlayer.getName() + ": ");
-        int row = scanner.nextInt();
-        int col = scanner.nextInt();
-
-        // Convert the coordinates into a Position object
-        Position position = new Position(col, row);
-
-        // Check if the move is valid and if the tile is playable
-        if (gameBoard.isValidPosition(position) && gameBoard.isPlayable(position)) {
-            // Place the stone manually on the board
-            StoneInterface stone = new StandardStone(currentPlayer);  // Assuming StandardStone implements StoneInterface
-            gameBoard.getTile(position).setStone(stone);
-            log(currentPlayer.getName() + " placed a stone at (" + row + ", " + col + ")");
-        } else {
-            log("Invalid move! Try again.");
-            playerMove(scanner);  // Recursively prompt for a valid move
+        } finally {
+            scanner.close();
+            log("Game over... Maybe next time!");
         }
     }
 
-    private void advanceTurn() {
+    private void handlePlayerMove(Scanner scanner) {
+        boolean validMove = false;
+
+        while (!validMove) {
+            System.out.println("Enter your move (row and column) for " + currentPlayer.getName() + ":");
+
+            int row = readInt(scanner, "Row: ");
+            int col = readInt(scanner, "Column: ");
+
+            Position position = new Position(col, row);
+
+            if (gameBoard.isValidPosition(position) && gameBoard.isPlayable(position)) {
+                StoneInterface stone = new StandardStone(currentPlayer, "bscStone", currentPlayer.getColor());
+                // assumes constructor exists
+                gameBoard.getTile(position).setStone(stone);
+                log(currentPlayer.getName() + " placed a stone at (" + row + ", " + col + ")");
+                validMove = true;
+            } else {
+                log("Invalid move! That tile is not playable.");
+            }
+        }
+    }
+
+    private int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (scanner.hasNextInt()) {
+                return scanner.nextInt();
+            } else {
+                System.out.println("Please enter a valid number.");
+                scanner.next(); // discard invalid input
+            }
+        }
+    }
+
+    private void switchTurn() {
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
     }
 

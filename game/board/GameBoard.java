@@ -308,5 +308,17 @@ public class GameBoard {
         System.out.println("Legend: #=Non-Playable, .=Empty, [PlayerID]=Occupied, ?=Unknown Owner");
         System.out.println();
     }
+    public int calculateHarmonies(Player player) {
+        // TODO: Implement real harmony logic
+        return 0;
+    }
+    /**
+     * Returns true if the given Position refers to a playable tile.
+     */
+    public boolean isPlayable(Position position) {
+        if (!isValidPosition(position)) return false;
+        Tile tile = getTile(position);
+        return tile.isPlayable();
+    }
 
 }
