@@ -2,7 +2,7 @@ package game.engine.ui;
 
 import game.board.GameBoard;
 import game.board.Position;
-import game.engine.game_loop.GameLoopControllerVanessa;
+import game.engine.game_loop.GameLoopController;
 //import game.engine.game_loop.turns.MovementController;
 import game.pieces.AbstractStone;
 import game.player.PlayerCenk;
@@ -16,7 +16,7 @@ import java.util.Scanner;
 public class ConsoleFrontEnd implements FrontendInterface {
 
     private final GameBoard gameBoard;
-   // private final MovementController movementController;
+    private final MovementController movementController;
     private final PlayerCenk player1;
     private final PlayerCenk player2;
     private final Scanner scanner;
@@ -249,50 +249,24 @@ public class ConsoleFrontEnd implements FrontendInterface {
         return position;
     }
 
-    // Pass currentPlayer to these handlers
-    // TODO implement getFirstUnplacedStone() method in PlayerCenk class
-    //  implement placeStoneOnBoard() method in PlayerCenk class
-    // DEBUG talk sess w cenk standard
     private boolean handlePlaceAction(PlayerCenk currentPlayer) {
         AbstractStone stoneToPlace = currentPlayer.getFirstUnplacedStone();
         if (stoneToPlace == null) {
-            displayMessage("No unplaced stones available for Player " + currentPlayer.getPlayername());
-            return false;
-        }
-        displayMessage("Selected stone to place: " + stoneToPlace.getName());
-
-        Position targetPosition = promptForPosition("Enter target position for placement");
-
-        // PlayerCenk's method interacts with the board and returns success/failure
-        // todo look where fitting method exists, check return type
-        boolean success = currentPlayer.placeStone(stoneToPlace, targetPosition, gameBoard);
-        if (!success) {
-            displayMessage("Placement failed. Check if the tile is valid, playable, and unoccupied.");
-        }
+            displayMessage("No unplaced stones left."); return false; }
+        displayMessage("Placing stone: " + stoneToPlace.getName());
+        Position targetPosition = promptForPosition("Enter target position");
+        // Use the correct player method
+        boolean success = currentPlayer.placeStoneOnBoard(stoneToPlace, targetPosition, gameBoard);
+        // Error messages handled within placeStoneOnBoard/GameBoard
         return success;
     }
 
-    // Pass currentPlayer to these handlers
-    // TODO implement moveStoneWithController() method in PlayerCenk class/ check if move stone exists
     private boolean handleMoveAction(PlayerCenk currentPlayer) {
-        Position startPosition = promptForPosition("Enter starting position of the stone to move");
-        Position endPosition = promptForPosition("Enter target position to move to");
-
-        // PlayerCenk's method delegates to MovementController
-        // todo check for correct method implementation
-        AbstractStone stoneToMove = gameBoard.getTile(startPosition).getStone();
-        boolean success = false;
-        if (stoneToMove != null) {
-            try {
-                currentPlayer.moveStone(stoneToMove, endPosition);
-                success = true;
-            } catch (IllegalArgumentException e) {
-                success = false;
-            }
-        }
-        if (!success) {
-            displayMessage("Move failed. Check ownership, positions, and rules.");
-        }
+        Position startPosition = promptForPosition("Enter start position");
+        Position endPosition = promptForPosition("Enter end position");
+        // Use the correct player method, passing the controller instance
+        boolean success = currentPlayer.moveStoneWithController(startPosition, endPosition, gameBoard, this.movementController);
+        // Error messages handled within moveStoneWithController/MovementController
         return success;
     }
 
@@ -311,44 +285,5 @@ public class ConsoleFrontEnd implements FrontendInterface {
             System.out.println("Total Unplaced: " + unplacedCount);
         }
         System.out.println("--------------------------");
-    }
-
-
-
-
-    // --- Main Method for Tests
-    public static void main(String[] args) {
-        Scanner inputScanner = new Scanner(System.in);
-
-        System.out.println("Welcome to Console Pai Sho Setup!");
-        System.out.print("Enter Player 1 Name: ");
-        String p1Name = inputScanner.nextLine();
-        System.out.print("Enter Player 1 Color: ");
-        String p1Color = inputScanner.nextLine();
-        PlayerCenk player1 = new PlayerCenk(p1Name, p1Color);
-
-        System.out.print("Enter Player 2 Name: ");
-        String p2Name = inputScanner.nextLine();
-        String p2Color = p1Color.equalsIgnoreCase("White") ? "Black" : "White";
-        System.out.println("Assigning Player 2 Color: " + p2Color);
-        PlayerCenk player2 = new PlayerCenk(p2Name, p2Color);
-
-
-        GameBoard board = new GameBoard(); // Shared board instance
-
-        // Create the Frontend (UI)
-        ConsoleFrontEnd consoleUI = new ConsoleFrontEnd(board, player1, player2, inputScanner);
-
-        // Initialize board shape via the UI instance
-        consoleUI.initializeBoardShape();
-
-        // Create the Backend Game Loop Controller, passing players, board, and the UI instance
-        // Define a win condition (e.g., 5 harmonies)
-        int winConditionHarmonies = 5; // Example value
-
-        // Start the game loop using the backend controller
-
-
-        System.out.println("Exiting application.");
     }
 }

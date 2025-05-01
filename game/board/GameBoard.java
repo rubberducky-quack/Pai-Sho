@@ -255,6 +255,9 @@ public class GameBoard {
      */
 
     public boolean placeStone(Position position, AbstractStone stone) { // CHANGED: Parameter type
+        Objects.requireNonNull(position, "Position cannot be null for placeStone");
+        Objects.requireNonNull(stone, "Stone cannot be null for placeStone");
+
         if (!isValidPosition(position)) {
             System.out.println("Placement failed: Position " + position + " is outside the board.");
             return false;
@@ -276,6 +279,7 @@ public class GameBoard {
 
         // Set the stone on the tile using the interface reference
         tile.setStone(stone);
+        stone.setPosition(position);
 
         // Log placement (can use interface methods)
         System.out.println("Board Log: Stone '" + stone.getName() + "' for Player " + stone.getOwner().getID() + " placed at " + position + ".");
