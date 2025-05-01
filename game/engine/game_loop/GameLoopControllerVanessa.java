@@ -1,177 +1,156 @@
 package game.engine.game_loop;
 
 import game.board.GameBoard;
-import game.board.Position;
-import game.pieces.AbstractStone;
-import game.pieces.StandardStone;
-import game.player.PlayerCenk;
+import game.engine.ui.ConsoleFrontEnd;
 import game.engine.ui.FrontendInterface;
+import game.player.PlayerCenk;
 import game.ruleset.harmony_check.HarmonyChecker;
 import game.ruleset.harmony_check.WinCheck;
-import game.ruleset.harmony_check.HarmonyController;
 
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
-public class GameLoopControllerVanessa {
+public class GameLoopController { // Renamed class
     private final PlayerCenk player1;
     private final PlayerCenk player2;
     private PlayerCenk currentPlayer;
     private final GameBoard gameBoard;
-    private final int harmonyWinCondition;
+    private final int harmonyWinGoal;
     private boolean gameRunning;
     private int turnCounter;
     private final FrontendInterface frontend;
+    private final Scanner scanner;
 
-    // FIXME: may need to del p1 p2 harmony win condition
-    public GameLoopControllerVanessa() {
-        this.player1 = new PlayerCenk("hallo", "blau");
-        this.player2 = new PlayerCenk("hallo2", "rot");
-        this.gameBoard = new GameBoard(); // Initialize board with custom dimensions
-        this.harmonyWinCondition = new HarmonyChecker().getHarmonyWinCondition();
+    /**
+     * Parameterless constructor: Handles all game setup internally.
+     */
+    public GameLoopController() {
+        // 1. Initialize Scanner for setup
+        this.scanner = new Scanner(System.in); // Manage scanner here
+
+        // 2. Setup Players Interactively
+        System.out.println("==============================");
+        System.out.println("    Pai Sho Game Setup");
+        System.out.println("==============================");
+        this.player1 = setupPlayerInternal(scanner, 1, null);
+        this.player2 = setupPlayerInternal(scanner, 2, player1.getColor());
+
+        // 3. Setup Game Rules
+        this.harmonyWinGoal = getHarmonyGoalInternal(scanner);
+
+        // 4. Create Game Objects
+        this.gameBoard = new GameBoard();
+
+        // 5. Create Frontend
+
+        ConsoleFrontEnd consoleUI = new ConsoleFrontEnd(this.gameBoard, this.player1, this.player2, this.scanner);
+        this.frontend = consoleUI; // Assign to interface field
+
+        // 6. Initialize Board Shape via UI
+        consoleUI.initializeBoardShape(); // Call method on concrete instance
+
+        // 7. Initialize Game State
         this.currentPlayer = player1;
-        this.gameRunning = false;
+        this.gameRunning = false; // startGame will set it true
         this.turnCounter = 0;
-        this.frontend = frontend;
+
+        System.out.println("\nSetup Complete. Starting Game...");
     }
 
+    /** Starts and manages the main game loop. */
     public void startGame() {
-        // frontend.displayMessage(log("Game starts now!")); fixme later maybe like that or in current way to signal starting game xxx frontend.displayMessage("Game starts now!");
-
-
-        log("Game starts now!");
+        if (gameRunning) {
+            frontend.displayMessage("Warning: Game already running.");
+            return;
+        }
+        frontend.displayMessage("Game starts now! Win by Line of 5 or " + harmonyWinGoal + " Harmonies.");
         gameRunning = true;
-        turnCounter = 1; // currPl/player 1's first turn
+        turnCounter = 1;
 
-        Scanner scanner = new Scanner(System.in);
+        // Initial harmony calculation
+        updateHarmonyCounts();
 
         while (gameRunning) {
-            // --- Display the current game state ---
+            // --- Display Phase ---
             frontend.displayBoard(this.gameBoard);
-            // Player's harmony count
             frontend.displayScore();
             frontend.displayCurrentPlayerInfo(currentPlayer);
-            frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
+            frontend.displayMessage("Turn " + turnCounter + ": " + currentPlayer.getPlayername() + "'s move.");
 
-            // --- Handle the player's move ---
-            boolean actionAttempted = frontend.requestPlayerAction(currentPlayer);
-            if (!actionAttempted) {
-                log("Player " + currentPlayer.getPlayername() + " requested to quit.");
+            // --- Action Phase ---
+            boolean actionTaken = frontend.requestPlayerAction(currentPlayer);
+
+            if (!actionTaken) { // Player quit
+                frontend.displayMessage(currentPlayer.getPlayername() + " quit the game.");
                 gameRunning = false;
                 break;
             }
 
-            // Check Game State after each turn/ move
-            // TODO check on everything regarding harmony logic
+            // --- State Update & Check Phase ---
+            updateHarmonyCounts(); // Recalculate after move
 
-            // TODO: Ensure WinCheck class is updated to use PlayerCenk
-            boolean playerWon = false;
-            try {
+            boolean lineWin = WinCheck.checkLineWin(gameBoard, currentPlayer);
+            boolean harmonyWin = currentPlayer.getHarmonyCount() >= harmonyWinGoal;
+            // boolean circleWin = HarmonyChecker.checkHarmonyCircle(gameBoard, currentPlayer); // Optional
 
-                // playerWon = WinCheck.checkWin(gameBoard, currentPlayer);
-            } catch (Exception e) {
-                // This catch block is temporary until WinCheck is implemented properly
-                System.err.println("Warning: WinCheck execution failed or is not ready. " + e.getMessage());
-                playerWon = false; // Assume no win if check fails
+            String winMessage = null;
+            if (lineWin) {
+                winMessage = currentPlayer.getPlayername() + " wins by forming a line!";
+            } else if (harmonyWin) {
+                winMessage = currentPlayer.getPlayername() + " wins with " + currentPlayer.getHarmonyCount() + " harmonies (Goal: " + harmonyWinGoal + ")!";
+                // } else if (circleWin) {
+                //     winMessage = currentPlayer.getPlayername() + " wins by forming a Harmony Circle!";
             }
 
-            if (playerWon) {
-                // TODO implement harmony tracker/ count / FIXME find it
-                frontend.displayMessage(currentPlayer.getPlayername() + " meditates deeply and wins the game!" /* + harmonies */ + " harmpnoes!");
-                frontend.displayBoard(this.gameBoard);
-                frontend.displayGameOver(currentPlayer.getPlayername() + " wins the game!");
+            if (winMessage != null) {
+                frontend.displayBoard(this.gameBoard); // Show final board
+                frontend.displayGameOver(winMessage);
                 gameRunning = false;
-            } else if (turnCounter >= 100) {
-                frontend.displayMessage("It's a tie...! Been too many turns without a winner.");
-                frontend.displayGameOver("It's a tie...! Been too many turns without a winner."); // TODO later more precise message
+            } else if (turnCounter >= 100) { // Tie condition
+                frontend.displayBoard(this.gameBoard);
+                frontend.displayGameOver("It's a tie! Max turns (100) reached.");
                 gameRunning = false;
             } else {
-                // if no win, advance turn
+                // Continue game
                 advanceTurn();
                 turnCounter++;
-                /* auto complete TODO check if there's some usefull stuff here
-                frontend.displayBoard(this.gameBoard);
-                frontend.displayCurrentPlayerInfo(currentPlayer);
-                frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
-                frontend.displayScore();
-                // frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!"); // FIXME later remove this
-                // frontend.displayScore(); // FIXME later remove this
-                // frontend.displayCurrentPlayerInfo(currentPlayer); // FIXME later remove this
-                // frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!"); // FIXME later remove this
-                */
             }
         } // End while(gameRunning)
-        frontend.displayMessage("Game sequence ends here.");
+
+        frontend.displayMessage("Game sequence finished.");
+        // Scanner is left open as it's System.in
     }
 
+    /** Switches the current player. */
     private void advanceTurn() {
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
-        frontend.displayMessage("Turn " + turnCounter + ": Player " + currentPlayer.getPlayername() + "'s move!");
     }
 
     /** Recalculates and updates harmony counts for both players. */
     private void updateHarmonyCounts() {
-        int p1Harmonies = HarmonyChecker.calculateTotalHarmoniesForPlayer(gameBoard, player1);
+        // Use the renamed method from HarmonyChecker
+        int p1Harmonies = HarmonyChecker.calculateCurrentSimpleHarmonies(gameBoard, player1);
         player1.setHarmonyCount(p1Harmonies);
-        int p2Harmonies = HarmonyChecker.calculateTotalHarmoniesForPlayer(gameBoard, player2);
+        int p2Harmonies = HarmonyChecker.calculateCurrentSimpleHarmonies(gameBoard, player2);
         player2.setHarmonyCount(p2Harmonies);
-        // ui.displayScore(); // Display updated score immediately (optional)
     }
 
-    /*
-    int harmonies = gameBoard.calculateHarmonies(currentPlayer); // FIXME here is harmonies int, TODO redo the logic/implementation
-            currentPlayer.setHarmonyCount(harmonies);
+    // --- Helper methods for setup ---
 
-     */
-
-
-            /*
-            log("Current player: " + currentPlayer.getName());
-            gameBoard.printBoard();  // Print the current board state*/
-
-
-/*
-            if (harmonies >= harmonyWinCondition) {
-                log(currentPlayer.getName() + " wins with " + harmonies + " harmonies!");
-                gameRunning = false;
-            } else {
-                playerMove(scanner);  // Handle the player's move
-                turnCounter++;
-
-                if (turnCounter > 100) {
-                    log("It's a tie...! Been too many turns already without a winner.");
-                    gameRunning = false;
-                } else {
-                    advanceTurn();
-                }
-            }
-        }
-        log("Game over... Maybe next time!");
+    private PlayerCenk setupPlayerInternal(Scanner scanner, int playerNumber, String otherPlayerColor) {
+        String name; String color = ""; boolean colorOk = false;
+        System.out.println("\n--- Player " + playerNumber + " Setup ---");
+        while(true){System.out.print("Enter name: "); name=scanner.nextLine().trim(); if(!name.isEmpty())break; System.out.println("Name empty.");}
+        while(!colorOk){System.out.print("Enter color: "); color=scanner.nextLine().trim(); if(color.isEmpty()) System.out.println("Color empty."); else if(otherPlayerColor!=null&&color.equalsIgnoreCase(otherPlayerColor)) System.out.println("Color must be different."); else colorOk=true;}
+        System.out.println("Player " + playerNumber + ": " + name + " (" + color + ")");
+        return new PlayerCenk(name, color);
     }
 
-    private void playerMove(Scanner scanner) {
-        System.out.println("Enter your move (row and column) for " + currentPlayer.getName() + ": ");
-        int row = scanner.nextInt();
-        int col = scanner.nextInt();
-
-        // Convert the coordinates into a Position object
-        Position position = new Position(col, row);
-
-        // Check if the move is valid and if the tile is playable
-        if (gameBoard.isValidPosition(position) && gameBoard.isPlayable(position)) {
-            // Place the stone manually on the board
-            AbstractStone stone = new StandardStone(currentPlayer);  // Assuming StandardStone implements StoneInterface
-            gameBoard.getTile(position).setStone(stone);
-            log(currentPlayer.getPlayername() + " placed a stone at (" + row + ", " + col + ")");
-        } else {
-            log("Invalid move! Try again.");
-            playerMove(scanner);  // Recursively prompt for a valid move
-        }
-    }
-
-
-*/
-    private void log(String message) {
-        System.out.println(message);
+    private int getHarmonyGoalInternal(Scanner scanner) {
+        int goal = 0; System.out.println("\n--- Game Rules ---");
+        while(goal<=0){ System.out.print("Harmonies to win? (e.g., 5): "); try{goal=Integer.parseInt(scanner.nextLine().trim()); if(goal<=0) System.out.println("Positive num needed."); } catch(NumberFormatException e){ System.out.println("Invalid number."); } }
+        System.out.println("Harmony goal: " + goal);
+        return goal;
     }
 
 }
