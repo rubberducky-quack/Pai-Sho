@@ -196,7 +196,8 @@ public class ConsoleFrontEnd implements FrontendInterface {
     /** Placeholder to setup the board shape (e.g., make non-corner tiles unplayable) */
     public void initializeBoardShape() {
         displayMessage("Initializing board shape...");
-        int radiusSquared = (GameBoard.BOARD_WIDTH / 2) * (GameBoard.BOARD_WIDTH / 2) + 2;
+       // int radiusSquared = (GameBoard.BOARD_WIDTH / 2) * (GameBoard.BOARD_WIDTH / 2) + 2;
+        int radiusSquared = (2 * 3 * 13) + 1 ; // = 79, changed to 79 to reflect excel prototype and written as "Primfaktorzerlegung" (+1 but still) just for fun :D
         for (int x = 0; x < gameBoard.getWidth(); x++) {
             for (int y = 0; y < gameBoard.getHeight(); y++) {
                 int logicalX = x - GameBoard.CENTER_OFFSET;

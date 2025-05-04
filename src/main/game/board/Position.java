@@ -9,7 +9,7 @@ public class Position {
      */
     public final int x;
     public final int y;
-
+    
     // Private constructor to enforce creation via factory methods.
     // !!! TAKES ARRAY INDICES !!!
     public Position(int x, int y) {

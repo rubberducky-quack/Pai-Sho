@@ -1,4 +1,3 @@
-// src/src.main.game/ruleset/harmony_check/WinCheck.java
 package src.main.game.ruleset.harmony_check;
 
 import src.main.game.board.GameBoard;
@@ -69,8 +68,10 @@ public class WinCheck {
         int[][] directions = {
                 {1, 0},  // Horizontal (Right)
                 {0, 1},  // Vertical (Up)
-                {1, 1},  // Diagonal (Up-Right)
-                {-1, 1}  // Diagonal (Up-Left) - Check from right-most tile in potential line
+                {-1, 0}, // Horizontal (Left)
+                {0, -1} // Vertical (Down)
+                //{1, 1},  // Diagonal (Up-Right)
+                //{-1, 1}  // Diagonal (Up-Left) - Check from right-most tile in potential line
                 // Alternative: {1, -1} but need care not to double check diagonals
         };
 
