@@ -82,7 +82,6 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
     @Override
     public void displayBoard(GameBoard board) {
-        // Use the existing printGameBoard logic, just rename the call if needed
         printGameBoardInternal(board);
     }
 
