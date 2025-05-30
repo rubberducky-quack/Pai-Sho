@@ -1,2 +1,1 @@
-src/test/java/ConsoleFrontEndTest.class
-src/test/java/GameBoardTest.class
+test/GameBoardTest.class
