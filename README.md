@@ -61,7 +61,7 @@ Everything regarding Rules
 <p>
 
 Books/Videos etc. you find helpful:  <br>
-[Pai-Board-MakeUp](src/Pai-Sho-Board.png)
+[Pai-Board-MakeUp](src/resources/Pai-Sho-Board.png)
 
 </p>
 
