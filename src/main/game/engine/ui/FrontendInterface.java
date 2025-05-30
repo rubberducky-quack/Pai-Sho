@@ -1,56 +1,78 @@
 package src.main.game.engine.ui;
 
 import src.main.game.board.GameBoard;
+import src.main.game.board.Position;
 import src.main.game.player.PlayerCenk;
 
 /**
- * Defines interface for interacting with the src.main.game's frontend (UI).
- * Connects the UI implementation (e.g., ConsoleFrontEnd) with the backend logic.
+ * Defines interface for interacting with the game's frontend (UI).
+ * Connects the UI implementation with the backend logic via callback pattern.
  */
-
 public interface FrontendInterface {
 
-    // --- Methods for Backend to Get Info/Actions ---
-
+    // --- Player Action Data Classes ---
+    
+    class PlayerActionRequest {
+        public enum ActionType { PLACE, MOVE, SHOW_STONES, QUIT }
+        
+        private final ActionType actionType;
+        private final Position startPosition;
+        private final Position endPosition;
+        
+        private PlayerActionRequest(ActionType actionType, Position startPosition, Position endPosition) {
+            this.actionType = actionType;
+            this.startPosition = startPosition;
+            this.endPosition = endPosition;
+        }
+        
+        public static PlayerActionRequest place(Position position) {
+            return new PlayerActionRequest(ActionType.PLACE, null, position);
+        }
+        
+        public static PlayerActionRequest move(Position start, Position end) {
+            return new PlayerActionRequest(ActionType.MOVE, start, end);
+        }
+        
+        public static PlayerActionRequest showStones() {
+            return new PlayerActionRequest(ActionType.SHOW_STONES, null, null);
+        }
+        
+        public static PlayerActionRequest quit() {
+            return new PlayerActionRequest(ActionType.QUIT, null, null);
+        }
+        
+        // Getters
+        public ActionType getActionType() { return actionType; }
+        public Position getStartPosition() { return startPosition; }
+        public Position getEndPosition() { return endPosition; }
+    }
+    
+    // --- Backend Callback Interface ---
+    
+    interface BackendCallback {
+        boolean executePlace(PlayerCenk player, Position position);
+        boolean executeMove(PlayerCenk player, Position start, Position end);
+        // Board initialization is now completely backend responsibility
+        // No board-related methods in callback - backend handles it internally
+    }
+    
+    // --- Frontend Methods ---
+    
     /**
-     * Prompts the current player for their action (e.g., place, move)
-     * and attempts to execute it using the UI's internal logic
-     * (like MovementController).
-     *
-     * @param currentPlayer The player whose turn it is.
-     * @return true if a valid src.main.game action (place/move) was attempted (even if it failed due to rules),
-     *         false if the player chose an action that should end the src.main.game (like 'quit') or input was invalid action type.
+     * Requests player action and returns the action data.
+     * Backend should handle the actual execution.
      */
-    boolean requestPlayerAction(PlayerCenk currentPlayer);
-
-
-    // --- Methods for Backend to Control UI Display ---
-
+    PlayerActionRequest requestPlayerAction(PlayerCenk currentPlayer);
+    
     /**
-     * Tells the UI to display the current state of the src.main.game board.
-     * @param gameBoard The GameBoard to display.
+     * Sets the backend callback for executing game logic
      */
+    void setBackendCallback(BackendCallback callback);
+    
+    // --- Display Methods ---
     void displayBoard(GameBoard gameBoard);
-    /**
-     * Tells the UI to display the current scores or harmony counts.
-     */
     void displayScore();
-
-    /**
-     * Tells the UI to display information about the current player.
-     * @param player The player to display.
-     */
     void displayCurrentPlayerInfo(PlayerCenk player);
-
-    /**
-     * Tells the UI to display a general message (e.g., feedback, errors).
-     * @param message The message to display.
-     */
     void displayMessage(String message);
-
-    /**
-     * Tells the UI to display the src.main.game over message.
-     * @param message The final src.main.game result message.
-     */
     void displayGameOver(String message);
 }
