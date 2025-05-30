@@ -29,7 +29,7 @@ class ConsoleFrontEndTest {
     }
 
     @Test
-    void displayCurrentPlayerInfo() {
+     void displayCurrentPlayerInfo() {
     }
 
     @Test

@@ -32,7 +32,7 @@ public class GameInitializer {
         System.out.println("src.main.game.player.Player 1: " + player1.getName() + " - Color: " + player1.getColor());
         System.out.println("src.main.game.player.Player 2: " + player2.getName() + " - Color: " + player2.getColor());
 
-        // Now that players are set up, you can initialize the src.main.game.board.GameBoard and start your src.main.game.
+        // Now that players are set up, you can initialize the board.game.main.GameBoard and start your src.main.game.
         GameBoard gameBoard = new GameBoard(10, 10);  // example dimensions
         // Continue with further src.main.game initialization as required...
 
