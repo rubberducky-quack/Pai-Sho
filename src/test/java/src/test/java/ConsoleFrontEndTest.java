@@ -5,8 +5,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import src.main.game.board.GameBoard;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class ConsoleFrontEndTest {
 
     @BeforeEach
