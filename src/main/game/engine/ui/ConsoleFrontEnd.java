@@ -8,6 +8,7 @@ import src.main.game.player.PlayerCenk;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
+import java.util.stream.IntStream;
 
 public class ConsoleFrontEnd implements FrontendInterface {
 
@@ -113,10 +114,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
         // Print top header (Logical X coordinates)
         System.out.print("    ");
-        for (int x = 0; x < board.getWidth(); x++) {
-            int logicalX = x - GameBoard.CENTER_OFFSET;
-            System.out.printf("%3d", logicalX);
-        }
+        IntStream.range(0, board.getWidth()).map(x -> x - GameBoard.CENTER_OFFSET).forEach(logicalX -> System.out.printf("%3d", logicalX));
         System.out.println();
 
         // Print top border
