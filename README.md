@@ -1,7 +1,4 @@
-test
-
----
-
+![Pai-Sho Board](src/resources/Pai-Sho-Board.png)
 # Readme
 
 moin guys, changing to english keeping it more coherent language wise 
@@ -68,4 +65,3 @@ Books/Videos etc. you find helpful:  <br>
 ***
 
 add things later maybe/restructure/cut excess <br>
-
