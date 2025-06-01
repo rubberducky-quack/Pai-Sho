@@ -1,0 +1,227 @@
+package game.engine.game_loop;
+
+import game.board.GameBoard;
+import game.engine.ui.ConsoleFrontEnd;
+import game.engine.ui.FrontendInterface;
+import game.engine.game_loop.turns.MovementController;
+import game.player.PlayerCenk;
+import game.pieces.AbstractStone;
+import game.board.Position;
+import game.ruleset.harmony_check.HarmonyChecker;
+import game.ruleset.harmony_check.WinCheck;
+
+import java.util.Scanner;
+
+public class GameLoopController implements FrontendInterface.BackendCallback {
+    private final PlayerCenk player1;
+    private final PlayerCenk player2;
+    private PlayerCenk currentPlayer;
+    private final GameBoard gameBoard;
+    private final int harmonyWinGoal;
+    private boolean gameRunning;
+    private int turnCounter;
+    private final FrontendInterface frontend;
+    private final Scanner scanner;
+    private final MovementController movementController;
+
+    public GameLoopController() {
+        this.scanner = new Scanner(System.in);
+        this.movementController = new MovementController();
+
+        // Setup players
+        System.out.println("==============================");
+        System.out.println("    Pai Sho Game Setup");
+        System.out.println("==============================");
+        this.player1 = setupPlayerInternal(scanner, 1, null);
+        this.player2 = setupPlayerInternal(scanner, 2, player1.getColor());
+
+        // Setup game rules
+        this.harmonyWinGoal = getHarmonyGoalInternal(scanner);
+
+        // Create game objects - ALL IN BACKEND
+        this.gameBoard = new GameBoard();
+        
+        // Initialize board shape - BACKEND RESPONSIBILITY
+        initializeBoardShape();
+
+        // Create frontend with NO board reference
+        ConsoleFrontEnd consoleUI = new ConsoleFrontEnd(this.player1, this.player2, this.scanner);
+        consoleUI.setBackendCallback(this); // Set this controller as the backend callback
+        this.frontend = consoleUI;
+
+        // Initialize game state
+        this.currentPlayer = player1;
+        this.gameRunning = false;
+        this.turnCounter = 0;
+
+        System.out.println("\nSetup Complete. Starting Game...");
+    }
+
+    // --- Backend Callback Implementation ---
+
+    @Override
+    public boolean executePlace(PlayerCenk player, Position position) {
+        AbstractStone stoneToPlace = player.getFirstUnplacedStone();
+        if (stoneToPlace == null) {
+            frontend.displayMessage("No unplaced stones left.");
+            return false;
+        }
+        
+        frontend.displayMessage("Placing stone: " + stoneToPlace.getName());
+        boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard);
+        
+        if (!success) {
+            frontend.displayMessage("Placement failed. Please try again.");
+        }
+        
+        return success;
+    }
+
+    @Override
+    public boolean executeMove(PlayerCenk player, Position start, Position end) {
+        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController);
+        
+        if (!success) {
+            frontend.displayMessage("Move failed. Please try again.");
+        }
+        
+        return success;
+    }
+
+    // --- Board Initialization (BACKEND ONLY) ---
+    
+    /**
+     * Initializes the board shape. This is now purely a backend operation.
+     * Frontend has no knowledge of or access to board structure.
+     */
+    private void initializeBoardShape() {
+        System.out.println(">>> Initializing board shape...");
+        
+        // Board shape logic - circular board with radius calculation
+        int radiusSquared = (2 * 3 * 13) + 1; // = 79, matches your formula
+        
+        for (int x = 0; x < gameBoard.getWidth(); x++) {
+            for (int y = 0; y < gameBoard.getHeight(); y++) {
+                int logicalX = x - GameBoard.CENTER_OFFSET;
+                int logicalY = y - GameBoard.CENTER_OFFSET;
+                
+                // Make tiles outside the circular boundary unplayable
+                if (logicalX * logicalX + logicalY * logicalY > radiusSquared) {
+                    gameBoard.getTile(x, y).setPlayable(false);
+                }
+            }
+        }
+        
+        System.out.println(">>> Board shape initialized with circular boundary (radius² = " + radiusSquared + ")");
+    }
+
+    // --- Game Loop ---
+
+    public void startGame() {
+        if (gameRunning) {
+            frontend.displayMessage("Warning: Game already running.");
+            return;
+        }
+        
+        frontend.displayMessage("Game starts now! Win by Line of 5 or " + harmonyWinGoal + " Harmonies.");
+        gameRunning = true;
+        turnCounter = 1;
+
+        updateHarmonyCounts();
+
+        while (gameRunning) {
+            // Display phase
+            frontend.displayBoard(this.gameBoard); // Backend provides board to frontend
+            frontend.displayScore();
+            frontend.displayCurrentPlayerInfo(currentPlayer);
+            frontend.displayMessage("Turn " + turnCounter + ": " + currentPlayer.getPlayername() + "'s move.");
+
+            // Action phase - get action from frontend
+            FrontendInterface.PlayerActionRequest actionRequest = frontend.requestPlayerAction(currentPlayer);
+            
+            boolean turnCompleted = false;
+            
+            switch (actionRequest.getActionType()) {
+                case PLACE:
+                    turnCompleted = executePlace(currentPlayer, actionRequest.getEndPosition());
+                    break;
+                    
+                case MOVE:
+                    turnCompleted = executeMove(currentPlayer, actionRequest.getStartPosition(), actionRequest.getEndPosition());
+                    break;
+                    
+                case QUIT:
+                    frontend.displayMessage(currentPlayer.getPlayername() + " quit the game.");
+                    gameRunning = false;
+                    continue;
+                    
+                case SHOW_STONES:
+                    // This case should not reach here as it's handled in the frontend
+                    frontend.displayMessage("Stones already displayed.");
+                    continue;
+            }
+
+            if (!turnCompleted) {
+                continue; // Retry the turn
+            }
+
+            // State update and win check
+            updateHarmonyCounts();
+
+            boolean lineWin = WinCheck.checkLineWin(gameBoard, currentPlayer);
+            boolean harmonyWin = currentPlayer.getHarmonyCount() >= harmonyWinGoal;
+
+            String winMessage = null;
+            if (lineWin) {
+                winMessage = currentPlayer.getPlayername() + " wins by forming a line!";
+            } else if (harmonyWin) {
+                winMessage = currentPlayer.getPlayername() + " wins with " + 
+                    currentPlayer.getHarmonyCount() + " harmonies (Goal: " + harmonyWinGoal + ")!";
+            }
+
+            if (winMessage != null) {
+                frontend.displayBoard(this.gameBoard);
+                frontend.displayGameOver(winMessage);
+                gameRunning = false;
+            } else if (turnCounter >= 100) {
+                frontend.displayBoard(this.gameBoard);
+                frontend.displayGameOver("It's a tie! Max turns (100) reached.");
+                gameRunning = false;
+            } else {
+                advanceTurn();
+                turnCounter++;
+            }
+        }
+
+        frontend.displayMessage("Game sequence finished.");
+    }
+
+    // --- Helper methods ---
+    
+    private void advanceTurn() {
+        currentPlayer = (currentPlayer == player1) ? player2 : player1;
+    }
+
+    private void updateHarmonyCounts() {
+        int p1Harmonies = HarmonyChecker.calculateCurrentSimpleHarmonies(gameBoard, player1);
+        player1.setHarmonyCount(p1Harmonies);
+        int p2Harmonies = HarmonyChecker.calculateCurrentSimpleHarmonies(gameBoard, player2);
+        player2.setHarmonyCount(p2Harmonies);
+    }
+
+    private PlayerCenk setupPlayerInternal(Scanner scanner, int playerNumber, String otherPlayerColor) {
+        String name; String color = ""; boolean colorOk = false;
+        System.out.println("\n--- Player " + playerNumber + " Setup ---");
+        while(true){System.out.print("Enter name: "); name=scanner.nextLine().trim(); if(!name.isEmpty())break; System.out.println("Name empty.");}
+        while(!colorOk){System.out.print("Enter color: "); color=scanner.nextLine().trim(); if(color.isEmpty()) System.out.println("Color empty."); else if(otherPlayerColor!=null&&color.equalsIgnoreCase(otherPlayerColor)) System.out.println("Color must be different."); else colorOk=true;}
+        System.out.println("Player " + playerNumber + ": " + name + " (" + color + ")");
+        return new PlayerCenk(name, color);
+    }
+
+    private int getHarmonyGoalInternal(Scanner scanner) {
+        int goal = 0; System.out.println("\n--- Game Rules ---");
+        while(goal<=0){ System.out.print("Harmonies to win? (e.g., 5): "); try{goal=Integer.parseInt(scanner.nextLine().trim()); if(goal<=0) System.out.println("Positive num needed."); } catch(NumberFormatException e){ System.out.println("Invalid number."); } }
+        System.out.println("Harmony goal: " + goal);
+        return goal;
+    }
+}
