@@ -26,17 +26,17 @@ class GameBoardTest {
     }
 
     @Test
-    void shouldReturnCorrectWidth() {
+    void getWidth() {
         assertEquals(17, gameBoard.getWidth());
     }
 
     @Test
-    void shouldReturnCorrectHeight() {
+    void getHeight() {
         assertEquals(17, gameBoard.getHeight());
     }
 
     @Test
-    void shouldValidatePositionCorrectly() {
+    void isValidPosition() {
         // Valid positions (array indices 0-16)
         assertTrue(gameBoard.isValidPosition(0, 0));
         assertTrue(gameBoard.isValidPosition(8, 8)); // Center
