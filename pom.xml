@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.src</groupId>
-    <artifactId>game-engine</artifactId>
+    <artifactId>game</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
@@ -21,6 +21,8 @@
     </properties>
 
     <dependencies>
+        <!-- Codebase Dependencies-->
+
         <!-- Testing Dependencies -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
