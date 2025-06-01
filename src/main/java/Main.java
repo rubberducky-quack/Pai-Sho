@@ -16,6 +16,7 @@ public class Main {
             System.out.println("\nGame terminated unexpectedly. Please report this error.");
         }
         // XXX IT WORKS XXX
+        // halihalo
 
     }
 
