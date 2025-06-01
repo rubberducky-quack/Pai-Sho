@@ -18,6 +18,7 @@ public class Main {
         // XXX IT WORKS XXX
         // halihalo
 
+        // moin
     }
 
 }
