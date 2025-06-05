@@ -66,6 +66,8 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
             frontend.displayMessage("No unplaced stones left.");
             return false;
         }
+
+
         
         frontend.displayMessage("Placing stone: " + stoneToPlace.getName());
         boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard);

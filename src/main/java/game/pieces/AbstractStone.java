@@ -9,6 +9,7 @@ import java.util.Objects; // For null checks and hashing
  * Stores common properties like owner, name, color, and position.
  * Defines the contract for piece-specific movement validation.
  */
+@SuppressWarnings("JvmLinesOfCodeInspection")
 public abstract class AbstractStone {
 
     private final String stoneName;
