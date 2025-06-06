@@ -12,7 +12,9 @@ maven_build:
   stage: build
   image: maven:3.9.9-openjdk23.0.2
   script:
-    - mvn clean package
+    - mvn clean
+    - mvn package
+    - mvn compile
   artifacts:
     paths:
       - target/
