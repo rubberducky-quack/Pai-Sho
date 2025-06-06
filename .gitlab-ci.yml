@@ -1,49 +1,65 @@
-stages:          # List of stages for jobs, and their order of execution
+
+stages:
   - build
   - test
   - quality
   - deploy
 
-
+# ——————————————————————————————————————————
+#  1) Build the project with Maven
+# ——————————————————————————————————————————
 maven_build:
   stage: build
   image: maven:3.9.9-openjdk23.0.2
   script:
-    -mvn clean package -DskipTests
+    - mvn clean package -DskipTests
   artifacts:
     paths:
-      - target/ # TODO check was hir hinzukann
+      - target/
 
-# jUnit Tests w maven
+# ——————————————————————————————————————————
+#  2) Run jUnit Tests with Maven
+# ——————————————————————————————————————————
 maven_test:
   stage: test
   image: maven:3.9.9-openjdk23.0.2
   script:
-    -mvn test
+    - mvn test
   artifacts:
+    when: always
     reports:
       junit:
         - target/surefire-reports/TEST-*.xml
 
-# Qodana-Jobs
+# ——————————————————————————————————————————
+#  3) Qodana code‐quality scan (produces SARIF)
+# ——————————————————————————————————————————
 qodana_scan:
   stage: quality
-  image:
-    name: jetbrains/qodana-jvm-community:latest
-    entrypoint: [""]
+  image: jetbrains/qodana-jvm:2024.2      # ← use a versioned Qodana image
   variables:
     QODANA_TOKEN: $QODANA_CLOUD_PROJECT_TOKEN
   script:
-    - qodana --show-report --results-dir=$CI_PROJECT_dir/qodana-results
+    - qodana --show-report --results-dir=$CI_PROJECT_DIR/qodana-results
   artifacts:
     paths:
       - $CI_PROJECT_DIR/qodana-results/
     reports:
-       codequality: $CI_PROJECT_DIR/qodana-results/qodana.sarif.json
-    expose_as: 'Qodana Scan Report'
+      codequality: $CI_PROJECT_DIR/qodana-results/qodana.sarif.json
+    expose_as: "Qodana Scan Report"
     when: always
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" # on merge request
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH     # Run on pushes to the default branch
-    - if: $CI_PIPELINE_SOURCE == "schedule" # For nightly scans, for goodnight reprots:))
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "schedule"
 
+# ——————————————————————————————————————————
+#  4) (Optional) Deploy step
+# ——————————————————————————————————————————
+deploy_production:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - echo "Deploying to production..."
+  only:
+    - main
