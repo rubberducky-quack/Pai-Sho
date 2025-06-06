@@ -1,25 +1,62 @@
+
 #-------------------------------------------------------------------------------#
 #               Qodana analysis is configured by qodana.yaml file               #
 #             https://www.jetbrains.com/help/qodana/qodana-yaml.html            #
 #-------------------------------------------------------------------------------#
-# Qodana Example File from Website
 version: '1.0'
-#Specify inspection profile for code analysis
+
+# Use a more comprehensive inspection profile for better coverage
 profile:
-  name: qodana.starter
-#Enable inspections
-#include:
-#  - name: <SomeEnabledInspectionId>
-#Disable inspections
-#exclude:
-#  - name: <SomeDisabledInspectionId>
-#    paths:
-#      - <path/where/not/run/inspection>
-projectJDK: '23' #(Applied in CI/CD pipeline)
-#Execute shell command before Qodana execution (Applied in CI/CD pipeline)
-#bootstrap: sh ./prepare-qodana.sh
-#Install IDE plugins before Qodana execution (Applied in CI/CD pipeline)
-#plugins:
-#  - id: <plugin.id> #(plugin id can be found at https://plugins.jetbrains.com)
-#Specify Qodana linter for analysis (Applied in CI/CD pipeline)
+  name: qodana.recommended
+
+# Enable additional inspections for better coverage
+include:
+  - name: ALL
+
+# Disable only specific problematic inspections
+exclude:
+  - name: VulnerableLibrariesLocal
+  - name: CheckDtdRefs
+  - name: Annotator
+  - name: HttpUrlsUsage
+    paths:
+      - "**/*.md"
+  - name: SpellCheckingInspection
+    paths:
+      - "**/*.properties"
+
+projectJDK: '23'
+
+# Bootstrap to ensure Maven dependencies are available
+bootstrap: |
+  mvn dependency:resolve
+  mvn dependency:resolve-sources
+
+# Install useful plugins for Java/Maven projects
+plugins:
+  - id: org.jetbrains.plugins.gradle
+  - id: com.intellij.java
+  - id: org.jetbrains.idea.maven
+
+# Use the latest JVM linter
 linter: 'jetbrains/qodana-jvm:2025.1'
+
+# Configure fail threshold for quality gates
+failThreshold: 50
+
+# Include test sources in analysis
+includeAbsent: false
+
+# Specify source roots explicitly
+sourceDirs:
+  - src/main/java
+  - src/test/java
+
+# Configure IDE settings for better analysis
+ide:
+  args:
+    - "-Didea.headless.statistics.device.id=qodana"
+    - "-Didea.application.info.value=Qodana"
+
+# Generate detailed reports
+reportDir: qodana-results
