@@ -241,17 +241,39 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
     }
 
     private PlayerCenk setupPlayerInternal(Scanner scanner, int playerNumber, String otherPlayerColor) {
-        String name; String color = ""; boolean colorOk = false;
+        String name;
+        String color = "";
+        boolean colorOk = false;
+
         System.out.println("\n--- Player " + playerNumber + " Setup ---");
-        while(true){System.out.print("Enter name: "); name=scanner.nextLine().trim(); if(!name.isEmpty())break; System.out.println("Name empty.");}
-        while(!colorOk){System.out.print("Enter color: "); color=scanner.nextLine().trim(); if(color.isEmpty()) System.out.println("Color empty."); else if(otherPlayerColor!=null&&color.equalsIgnoreCase(otherPlayerColor)) System.out.println("Color must be different."); else colorOk=true;}
+
+        while(true){System.out.print("Enter name: ");
+            name=scanner.nextLine().trim();
+            if(!name.isEmpty())break;
+            System.out.println("Name empty.");
+        }
+        while(!colorOk){System.out.print("Enter color: ");
+            color=scanner.nextLine().trim();
+            if(color.isEmpty()) System.out.println("Color empty.");
+            else if(color.equalsIgnoreCase(otherPlayerColor))
+                System.out.println("Color must be different.");
+            else colorOk=true;
+        }
         System.out.println("Player " + playerNumber + ": " + name + " (" + color + ")");
         return new PlayerCenk(name, color);
     }
 
     private int getHarmonyGoalInternal(Scanner scanner) {
-        int goal = 0; System.out.println("\n--- Game Rules ---");
-        while(goal<=0){ System.out.print("Harmonies to win? (e.g., 5): "); try{goal=Integer.parseInt(scanner.nextLine().trim()); if(goal<=0) System.out.println("Positive num needed."); } catch(NumberFormatException e){ System.out.println("Invalid number."); } }
+        int goal = 0;
+        System.out.println("\n--- Game Rules ---");
+        while(goal<=0){
+            System.out.print("Harmonies to win? (e.g., 5): ");
+            try{goal=Integer.parseInt(scanner.nextLine().trim());
+                if(goal<=0) System.out.println("Positive num needed.");
+            } catch(NumberFormatException e){
+                System.out.println("Invalid number.");
+            }
+        }
         System.out.println("Harmony goal: " + goal);
         return goal;
     }
