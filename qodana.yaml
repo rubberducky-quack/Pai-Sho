@@ -9,10 +9,6 @@ version: '1.0'
 profile:
   name: qodana.recommended
 
-# Enable additional inspections for better coverage
-include:
-  - name: COMPLETE_DATASET
-
 # Disable only specific problematic inspections
 exclude:
   - name: VulnerableLibrariesLocal

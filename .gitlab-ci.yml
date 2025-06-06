@@ -18,9 +18,12 @@ maven_build:
 maven_test:
   stage: test
   image: maven:3.9.9-openjdk23.0.2
+  dependencies:
+    - mvn_build
   script:
     - mvn test
   artifacts:
+    when: always
     reports:
       junit:
         - target/surefire-reports/TEST-*.xml
@@ -28,7 +31,7 @@ maven_test:
 # Qodana-Jobs
 qodana_scan:
   stage: quality
-  image: jetbrains/qodana-jvm-community:latest
+  image: jetbrains/qodana-jvm:2024.2
   variables:
     QODANA_TOKEN: $QODANA_CLOUD_PROJECT_TOKEN
   script:
