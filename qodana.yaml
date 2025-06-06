@@ -11,7 +11,7 @@ profile:
 
 # Enable additional inspections for better coverage
 include:
-  - name: ALL
+  - name: COMPLETE_DATASET
 
 # Disable only specific problematic inspections
 exclude:
