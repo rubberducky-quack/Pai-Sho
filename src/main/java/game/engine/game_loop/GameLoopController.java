@@ -23,9 +23,11 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
     private final FrontendInterface frontend;
     private final Scanner scanner;
     private final MovementController movementController;
+    private GameMode gameMode;
 
     public GameLoopController() {
         this.scanner = new Scanner(System.in);
+        this.gameMode = getGameModeInternal(scanner);
         this.movementController = new MovementController();
 
         // Setup players
@@ -55,6 +57,33 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
         this.turnCounter = 0;
 
         System.out.println("\nSetup Complete. Starting Game...");
+    }
+
+     private GameMode getGameModeInternal(Scanner scanner) {
+        System.out.println("\n--- SELECT GAME MODE ---");
+        System.out.println("1) NORMAL (only standard stones; win by line-of-five or "
+                           + "harmonies).");
+        System.out.println("2) SPECIAL_STONES (7 standard stones + 3 random special stones per player).");
+        System.out.println("3) BLITZ (standard stones only; max 15 turns; highest score wins).");
+        while (true) {
+            System.out.print("Enter 1, 2, or 3 for your mode: ");
+            String input = scanner.nextLine().trim();
+            switch (input) {
+                case "1" -> {
+                    System.out.println("You chose NORMAL mode.\n");
+                    return GameMode.NORMAL;
+                }
+                case "2" -> {
+                    System.out.println("You chose SPECIAL_STONES mode.\n");
+                    return GameMode.SPECIAL_STONES; // TODO Cenk mach mal ein enum für deine Stones pls
+                }
+                case "3" -> {
+                    System.out.println("You chose BLITZ mode.\n");
+                    return GameMode.BLITZ;
+                }
+                default -> System.out.println("Invalid selection. Please enter 1, 2, or 3.");
+            }
+        }
     }
 
     // --- Backend Callback Implementation ---
