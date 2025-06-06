@@ -12,7 +12,7 @@ maven_build:
   stage: build
   image: maven:3.9.9-openjdk23.0.2
   script:
-    - mvn clean package -DskipTests
+    - mvn clean package
   artifacts:
     paths:
       - target/
