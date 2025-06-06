@@ -1,0 +1,6 @@
+game/pieces/ChrysanthemumStone.class
+game/pieces/RockStone.class
+game/pieces/LilienStone.class
+game/engine/game_loop/GameMode.class
+game/pieces/RoseStone.class
+game/pieces/JasminStone.class
