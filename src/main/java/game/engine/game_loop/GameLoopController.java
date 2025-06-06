@@ -247,14 +247,18 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
 
         System.out.println("\n--- Player " + playerNumber + " Setup ---");
 
-        while(true){System.out.print("Enter name: ");
+        while (true) {
+            System.out.print("Enter name: ");
             name=scanner.nextLine().trim();
-            if(!name.isEmpty())break;
+            if(!name.isEmpty())
+                break;
             System.out.println("Name empty.");
         }
-        while(!colorOk){System.out.print("Enter color: ");
+        while (!colorOk) {
+            System.out.print("Enter color: ");
             color=scanner.nextLine().trim();
-            if(color.isEmpty()) System.out.println("Color empty.");
+            if(color.isEmpty())
+                System.out.println("Color empty.");
             else if(color.equalsIgnoreCase(otherPlayerColor))
                 System.out.println("Color must be different.");
             else colorOk=true;
@@ -266,7 +270,7 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
     private int getHarmonyGoalInternal(Scanner scanner) {
         int goal = 0;
         System.out.println("\n--- Game Rules ---");
-        while(goal<=0){
+        while (goal<=0) {
             System.out.print("Harmonies to win? (e.g., 5): ");
             try{goal=Integer.parseInt(scanner.nextLine().trim());
                 if(goal<=0) System.out.println("Positive num needed.");
