@@ -126,7 +126,7 @@ public class GameBoard {
      * @return true if the array indices are valid, false otherwise
      */
     public boolean isValidPosition(int x, int y) {
-        return x >= 0 && x < this.BOARD_WIDTH && y >= 0 && y < this.BOARD_HEIGHT;
+        return x >= 0 && x < BOARD_WIDTH && y >= 0 && y < BOARD_HEIGHT;
     }
 
 

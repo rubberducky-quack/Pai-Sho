@@ -75,7 +75,7 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
                 }
                 case "2" -> {
                     System.out.println("You chose SPECIAL_STONES mode.\n");
-                    return GameMode.SPECIAL_STONES; // TODO Cenk mach mal ein enum für deine Stones pls
+                    return GameMode.RANDOM_MODE;
                 }
                 case "3" -> {
                     System.out.println("You chose BLITZ mode.\n");
