@@ -46,3 +46,4 @@ qodana_scan:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" # on merge request
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH     # Run on pushes to the default branch
     - if: $CI_PIPELINE_SOURCE == "schedule" # For nightly scans, for goodnight reprots:))
+

@@ -1,3 +1,25 @@
-version: "1.0"
-profile:
-  name: qodana.starter
+version: 1
+image: jetbrains/qodana-jvm-community:2024.1.1
+
+cache:
+  paths:
+    - ".qodana/cache"
+
+project:
+  name: "game"
+  ignore:
+    - "target/**"
+    - ".git/**"
+    - ".idea/**"
+    - "**/generated/**"
+
+inspection:
+  profile: "Project Default"
+  exclude:
+    - "**/test/**"
+
+report:
+  formats:
+    - sarif
+  sarif:
+    path: "qodana-results/qodana.sarif.json"
