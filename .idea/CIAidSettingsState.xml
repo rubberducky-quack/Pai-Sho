@@ -4,6 +4,7 @@
     <option name="yamlToUserMarkings">
       <map>
         <entry key="$PROJECT_DIR$/.gitlab/workflows/.gitlab-ci.yml" value="false" />
+        <entry key="$PROJECT_DIR$/qodana.yaml" value="false" />
       </map>
     </option>
   </component>
