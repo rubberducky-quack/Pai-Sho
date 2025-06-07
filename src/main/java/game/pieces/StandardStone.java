@@ -22,7 +22,6 @@ public class StandardStone extends AbstractStone {
 
     /**
      * Jackson constructor with annotations for deserialization.
-     * Note: 'owner' might be set later via @JsonBackReference, so null is temporarily tolerated.
      *
      * @param owner     The player who owns this stone (can be null during deserialization).
      * @param stoneName The unique name of the stone.
@@ -35,7 +34,6 @@ public class StandardStone extends AbstractStone {
             @JsonProperty("color") String color) {
         super(owner, stoneName, color);
     }
-
 
     /**
      * Validates if a move to the new position is legal.
@@ -54,27 +52,13 @@ public class StandardStone extends AbstractStone {
         return isOneStepOrthogonalMove(newPosition);
     }
 
-    private boolean isOneStepOrthogonalMove(Position newPosition) {
-        return false;
-    }
-
-    private Object getPosition() {
-        return null;
-    }
-
-    private boolean isPlacedOnBoard() {
-        return false;
-    }
-
     /**
      * Custom string representation.
-     * Delegates to abstractStone.
      */
     @Override
     public String toString() {
         return super.toString();
     }
 
-    // equals() and hashCode() are inherited from abstractStone.
+    // equals() and hashCode() are inherited from AbstractStone.
 }
-
