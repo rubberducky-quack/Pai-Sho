@@ -1,31 +1,53 @@
 package game.player;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import game.board.GameBoard;
 import game.pieces.StandardStone;
 import game.pieces.AbstractStone;
 import game.board.Position;
+import game.engine.game_loop.turns.MovementController;
+
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import game.engine.game_loop.turns.MovementController;
+public class PlayerCenk implements Serializable {
+    private static final long serialVersionUID = 1L;
 
+    private String playername;
+    private String color;
+    private int id;
 
-public class PlayerCenk {
-    private final String playername;
-    private final String color;
-    private final int id;
-    private final List<AbstractStone> stones;
+    @JsonManagedReference
+    private List<AbstractStone> stones;
+
     private int harmonyCount;
     private static int nextID = 1;
 
     /**
+     * Default constructor for Jackson. Sets default values.
+     */
+    public PlayerCenk() {
+        this.playername = "Unnamed";
+        this.color = "None";
+        this.id = nextID++;
+        this.stones = new ArrayList<>();
+        this.harmonyCount = 0;
+    }
+
+    /**
      * Constructs a new Player with 10 StandardStones.
      *
-     * @param playername  The name of the player.
-     * @param color The color of the player's stones.
+     * @param playername The name of the player.
+     * @param color      The color of the player's stones.
      */
-    public PlayerCenk(String playername, String color) {
+    @JsonCreator
+    public PlayerCenk(@JsonProperty("playername") String playername,
+                      @JsonProperty("color") String color) {
         if (playername == null || playername.trim().isEmpty()) {
             throw new IllegalArgumentException("Player name cannot be null or empty.");
         }
@@ -40,9 +62,12 @@ public class PlayerCenk {
         initializeStones();
     }
 
+    /**
+     * Initializes 10 standard stones for the player.
+     */
     private void initializeStones() {
         for (int i = 0; i < 10; i++) {
-            stones.add(new StandardStone(this, "StandardStone-"+ (i + 1), color));
+            stones.add(new StandardStone(this, "StandardStone-" + (i + 1), color));
         }
         // TODO: Add 10 special stones if needed in the future
     }
@@ -55,7 +80,9 @@ public class PlayerCenk {
         return color;
     }
 
-    public int getID() { return id; }
+    public int getID() {
+        return id;
+    }
 
     public List<AbstractStone> getStones() {
         return stones;
@@ -65,7 +92,9 @@ public class PlayerCenk {
         return harmonyCount;
     }
 
-    // now doesn't throw faulty IllegalArgExc
+    /**
+     * Sets the number of harmonies. Must be non-negative.
+     */
     public void setHarmonyCount(int harmonyCount) {
         if (harmonyCount < 0) {
             throw new IllegalArgumentException("Harmony count must be non-negative");
@@ -73,11 +102,17 @@ public class PlayerCenk {
         this.harmonyCount = harmonyCount;
     }
 
+    /**
+     * Adds a stone to the player's collection.
+     */
     public void addStone(AbstractStone stone) {
         stones.add(stone);
     }
 
-    // fixme is for easier consolefrend implementation may be deleted if a better move/placestones exist
+    /**
+     * Returns the first unplaced stone from the player's collection.
+     */
+    @JsonIgnore
     public AbstractStone getFirstUnplacedStone() {
         for (AbstractStone stone : stones) {
             if (!stone.isPlacedOnBoard()) {
@@ -97,7 +132,6 @@ public class PlayerCenk {
         Objects.requireNonNull(position, "Position cannot be null for placement.");
         Objects.requireNonNull(board, "GameBoard cannot be null for placement.");
 
-        // Check ownership (redundant if called correctly, but safe)
         if (!this.stones.contains(stone) || !stone.getOwner().equals(this)) {
             System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " does not belong to " + this.playername);
             return false;
@@ -107,7 +141,6 @@ public class PlayerCenk {
             return false;
         }
 
-        // Delegate actual placement and board update to GameBoard
         return board.placeStone(position, stone);
     }
 
@@ -122,7 +155,6 @@ public class PlayerCenk {
         Objects.requireNonNull(board, "GameBoard cannot be null for move.");
         Objects.requireNonNull(movementController, "MovementController cannot be null for move.");
 
-        // Verify ownership *before* calling the controller
         if (!board.isValidPosition(startPosition)) {
             System.err.println("Move Error (PlayerCenk): Invalid start position " + startPosition);
             return false;
@@ -137,11 +169,11 @@ public class PlayerCenk {
             return false;
         }
 
-        // Delegate move execution to the controller
         return movementController.movePiece(board, startPosition, endPosition, this);
     }
 
     // --- Overrides ---
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -161,20 +193,15 @@ public class PlayerCenk {
     }
 
     /**
-     * Checks if a move is valid in Pai Sho (1 field orthogonally).
+     * Checks if a move is valid in Pai Sho (exactly one step orthogonally).
      *
      * @param from Current position of the stone.
      * @param to   Target position.
      * @return true if the move is valid.
      */
-
     private boolean isValidPaiShoMove(Position from, Position to) {
         int dx = Math.abs(from.getX() - to.getX());
         int dy = Math.abs(from.getY() - to.getY());
-
-        // Bewegung nur horizontal/vertikal und genau 1 Feld
         return (dx == 1 && dy == 0) || (dx == 0 && dy == 1);
     }
-
-
 }

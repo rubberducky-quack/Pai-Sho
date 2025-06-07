@@ -1,0 +1,62 @@
+package game.persistence;
+
+import game.board.GameBoard;
+import game.player.PlayerCenk;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * Represents the full state of an ongoing game.
+ * Used for saving and loading game sessions.
+ */
+public class GameState implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private GameBoard board;
+    private List<PlayerCenk> players;
+    private int currentPlayerIndex;
+
+    /**
+     * No-arg constructor required for Jackson deserialization.
+     */
+    public GameState() {
+    }
+
+    /**
+     * Constructs a GameState with all necessary game components.
+     *
+     * @param board              The game board.
+     * @param players            The list of players.
+     * @param currentPlayerIndex The index of the current player.
+     */
+    public GameState(GameBoard board, List<PlayerCenk> players, int currentPlayerIndex) {
+        this.board = board;
+        this.players = players;
+        this.currentPlayerIndex = currentPlayerIndex;
+    }
+
+    public GameBoard getBoard() {
+        return board;
+    }
+
+    public List<PlayerCenk> getPlayers() {
+        return players;
+    }
+
+    public int getCurrentPlayerIndex() {
+        return currentPlayerIndex;
+    }
+
+    public void setBoard(GameBoard board) {
+        this.board = board;
+    }
+
+    public void setPlayers(List<PlayerCenk> players) {
+        this.players = players;
+    }
+
+    public void setCurrentPlayerIndex(int currentPlayerIndex) {
+        this.currentPlayerIndex = currentPlayerIndex;
+    }
+}

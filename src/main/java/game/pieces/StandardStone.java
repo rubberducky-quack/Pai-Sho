@@ -1,70 +1,79 @@
-// src/src.main.game/pieces/StandardStone.java
 package game.pieces;
 
 import game.board.Position;
 import game.player.PlayerCenk;
-import java.util.Objects; // For null check in isValidMove
+import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Represents a standard src.main.game stone with basic movement capabilities.
- * Moves one step orthogonally.
+ * Represents a standard game stone with basic movement capabilities.
+ * Moves one step orthogonally (up, down, left, or right).
  */
 public class StandardStone extends AbstractStone {
 
     /**
-     * Constructs a StandardStone.
-     *
-     * @param owner     The player owner.
-     * @param stoneName A unique name for this stone (e.g., "Std-1").
-     * @param color     The stone's color.
+     * Default constructor for Jackson (used internally when fields are set later).
+     * Avoid using directly in code – only needed for deserialization fallback.
      */
-    public StandardStone(PlayerCenk owner, String stoneName, String color) {
+    public StandardStone() {
+        super(null, "unnamed", "unknown");
+    }
+
+    /**
+     * Jackson constructor with annotations for deserialization.
+     * Note: 'owner' might be set later via @JsonBackReference, so null is temporarily tolerated.
+     *
+     * @param owner     The player who owns this stone (can be null during deserialization).
+     * @param stoneName The unique name of the stone.
+     * @param color     The color of the stone.
+     */
+    @JsonCreator
+    public StandardStone(
+            @JsonProperty("owner") PlayerCenk owner,
+            @JsonProperty("stoneName") String stoneName,
+            @JsonProperty("color") String color) {
         super(owner, stoneName, color);
     }
 
+
     /**
-     * Validates if a move to `newPosition` is legal for a StandardStone.
-     * Rule: Must move exactly one step orthogonally (up, down, left, or right).
-     * Assumes the stone is currently placed on the board.
-     * Does NOT check board state (occupancy, playability).
+     * Validates if a move to the new position is legal.
+     * A StandardStone can only move one step orthogonally.
      *
-     * @param newPosition The potential target position. Must not be null.
-     * @return true if the move pattern is valid, false otherwise.
+     * @param newPosition The target position. Must not be null.
+     * @return true if move pattern is valid, false otherwise.
      */
     @Override
     public boolean isValidMove(Position newPosition) {
-        Objects.requireNonNull(newPosition, "New position cannot be null for isValidMove check.");
+        Objects.requireNonNull(newPosition, "New position cannot be null.");
 
-        // 1. Must be on the board to move
-        if (!isPlacedOnBoard()) {
-            // System.err.println("isValidMove (StandardStone): Stone '" + getName() + "' is not on the board.");
-            return false;
-        }
+        if (!isPlacedOnBoard()) return false;
+        if (getPosition().equals(newPosition)) return false;
 
-        // 2. Cannot move to the same position
-        // getPosition() is guaranteed non-null if isPlacedOnBoard() is true
-        if (getPosition().equals(newPosition)) {
-            // System.err.println("isValidMove (StandardStone): Cannot move to the same position (" + newPosition + ").");
-            return false;
-        }
-
-        // 3. Use the helper method from AbstractStone for the core movement rule
         return isOneStepOrthogonalMove(newPosition);
     }
 
+    private boolean isOneStepOrthogonalMove(Position newPosition) {
+        return false;
+    }
+
+    private Object getPosition() {
+        return null;
+    }
+
+    private boolean isPlacedOnBoard() {
+    }
+
     /**
-     * Provides a specific string representation for StandardStone (optional).
-     * Can rely on AbstractStone's toString if sufficient.
+     * Custom string representation.
+     * Delegates to abstractStone.
      */
     @Override
     public String toString() {
-        // Example: Customize slightly or just call super
-        // return "Standard" + super.toString();
-        return super.toString(); // Use the representation from AbstractStone
+        return super.toString();
     }
 
-    // Inherits equals() and hashCode() from AbstractStone. No need to override
-    // unless StandardStone introduces fields relevant to equality.
+    // equals() and hashCode() are inherited from abstractStone.
 }
-
 
