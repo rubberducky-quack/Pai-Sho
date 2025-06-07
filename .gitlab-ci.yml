@@ -30,6 +30,23 @@ maven_test:
       junit:
         - target/surefire-reports/TEST-*.xml
 
+qodana:
+  image:
+    name: jetbrains/qodana-jvm:2025.1
+    entrypoint: [""]
+  cache:
+    - key: qodana-2025.1-$CI_DEFAULT_BRANCH-$CI_COMMIT_REF_SLUG
+      fallback_keys:
+        - qodana-2025.1-$CI_DEFAULT_BRANCH-
+        - qodana-2025.1-
+      paths:
+        - .qodana/cache
+  variables:
+    QODANA_TOKEN: $QODANA_TOKEN
+    QODANA_ENDPOINT: "https://qodana.cloud"
+  script:
+    - qodana --cache-dir=$CI_PROJECT_DIR/.qodana/cache
+
 # ——————————————————————————————————————————
 #  3) Qodana code‐quality scan (produces SARIF)
 # ——————————————————————————————————————————
