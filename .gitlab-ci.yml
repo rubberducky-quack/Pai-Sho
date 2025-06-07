@@ -35,11 +35,19 @@ maven_test:
 # ——————————————————————————————————————————
 qodana_scan:
   stage: quality
-  image: jetbrains/qodana-jvm:2024.2      # ← use a versioned Qodana image
+  image: jetbrains/qodana-jvm:2025.1
+  cache:
+    - key: qodana-2025.1-$CI_DEFAULT_BRANCH-$CI_COMMIT_REF_SLUG
+      fallback_keys:
+        - qodana-2025.1-$CI_DEFAULT_BRANCH-
+        - qodana-2025.1-
+      paths:
+        - .qodana/cache
   variables:
-    QODANA_TOKEN: $QODANA_CLOUD_PROJECT_TOKEN
+    QODANA_TOKEN: $QODANA_TOKEN
+    QODANA_ENDPOINT: "https://qodana.cloud"
   script:
-    - qodana --show-report --results-dir=$CI_PROJECT_DIR/qodana-results
+    - qodana --cache-dir=$CI_PROJECT_DIR/.qodana/cache
   artifacts:
     paths:
       - $CI_PROJECT_DIR/qodana-results/

@@ -8,8 +8,6 @@ version: '1.0'
 profile:
   name: qodana.recommended
 
-# (Removed the “include: COMPLETE_DATASET” line because the file did not exist.)
-# If you want to bring in extra rule-sets, place them under qodana/includes/ and reference them here.
 
 # Disable only specific problematic inspections
 exclude:
