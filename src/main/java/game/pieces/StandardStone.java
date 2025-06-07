@@ -63,6 +63,7 @@ public class StandardStone extends AbstractStone {
     }
 
     private boolean isPlacedOnBoard() {
+        return false;
     }
 
     /**
