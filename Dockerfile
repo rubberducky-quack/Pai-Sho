@@ -1,0 +1,11 @@
+FROM ubuntu:latest
+LABEL authors="giannicaputo"
+
+ENTRYPOINT ["top", "-b"]
+
+ARG GITLAB_RUNNER_IMAGE_TYPE
+ARG GITLAB_RUNNER_IMAGE_TAG
+FROM gitlab/${GITLAB_RUNNER_IMAGE_TYPE}:${GITLAB_RUNNER_IMAGE_TAG}
+
+RUN apk update
+RUN apk upgrade
