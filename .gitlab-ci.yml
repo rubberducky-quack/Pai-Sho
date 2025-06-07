@@ -11,6 +11,9 @@ maven_build:
   stage: build
   image: maven:3.9.9-openjdk23.0.2
   script:
+    - mvn clean
+    - mvn package
+    - mvn compile
     - mvn clean package -DskipTests
   artifacts:
     paths:
@@ -60,10 +63,17 @@ qodana_scan:
         - qodana-2025.1-
       paths:
         - .qodana/cache
+# ——————————————————————————————————————————
+#  3) Qodana code‐quality scan (produces SARIF)
+# ——————————————————————————————————————————
+qodana_scan:
+  stage: quality
+  image: jetbrains/qodana-jvm:2024.2      # ← use a versioned Qodana image
   variables:
     QODANA_TOKEN: $QODANA_TOKEN
     QODANA_ENDPOINT: "https://qodana.cloud"
   script:
+    - qodana --show-report --results-dir=$CI_PROJECT_DIR/qodana-results
     - qodana --cache-dir=$CI_PROJECT_DIR/.qodana/cache
   artifacts:
     paths:

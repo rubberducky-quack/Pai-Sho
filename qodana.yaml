@@ -8,6 +8,36 @@ version: '1.0'
 profile:
   name: qodana.recommended
 
+# (Removed the “include: COMPLETE_DATASET” line because the file did not exist.)
+# If you want to bring in extra rule-sets, place them under qodana/includes/ and reference them here.
+
+# Disable only specific problematic inspections
+exclude:
+  - name: VulnerableLibrariesLocal
+  - name: CheckDtdRefs
+  - name: Annotator
+  - name: HttpUrlsUsage
+    paths:
+      - "**/*.md"
+  - name: SpellCheckingInspection
+    paths:
+      - "**/*.properties"
+
+projectJDK: '23'
+
+# Bootstrap to ensure Maven dependencies are available
+bootstrap: |
+  mvn dependency:resolve
+  mvn dependency:resolve-sources
+
+# Install useful plugins for Java/Maven projects
+plugins:
+  - id: org.jetbrains.plugins.gradle
+  - id: com.intellij.java
+  - id: org.jetbrains.idea.maven
+
+# Use the latest JVM linter
+linter: 'jetbrains/qodana-jvm:2025.1'
 
 # Disable only specific problematic inspections
 exclude:
