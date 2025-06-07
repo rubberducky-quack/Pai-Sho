@@ -1,0 +1,60 @@
+package game.persistence;
+
+import game.board.GameBoard;
+import game.board.Position;
+import game.player.PlayerCenk;
+import game.pieces.AbstractStone;
+import game.pieces.StandardStone;
+
+import java.util.List;
+
+public class GameStateTest {
+
+    public static void main(String[] args) {
+        // 1. Erstelle Spielbrett und Spieler
+        GameBoard board = new GameBoard();
+        PlayerCenk player = new PlayerCenk("Alice", "Red");
+
+        // 2. Lege einen Stein aufs Brett
+        StandardStone stone = (StandardStone) player.getFirstUnplacedStone();
+        board.placeStone(new Position(5, 5), stone);
+
+        // 3. Erstelle GameState
+        GameState gameState = new GameState();
+        gameState.setPlayers(List.of(player));
+        gameState.setBoard(board);
+
+        // 4. Speicher als JSON
+        String filename = "gameState.json";
+        try {
+            GameSaverLoader.saveAsJson(gameState, filename);
+            System.out.println("✅ Spielstand gespeichert als " + filename);
+        } catch (Exception e) {
+            System.err.println("❌ Fehler beim Speichern:");
+            e.printStackTrace();
+        }
+
+        // 5. Lade das Spiel zurück
+        try {
+            GameState loaded = GameSaverLoader.loadFromJson(filename);
+            restoreStoneOwnership(loaded);  // 🔧 Wichtig: Besitzer-Beziehung wiederherstellen
+            System.out.println("✅ Spielstand erfolgreich geladen!");
+            System.out.println(loaded); // optional: toString() in GameState implementieren
+        } catch (Exception e) {
+            System.err.println("❌ Fehler beim Laden:");
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Re-establishes ownership of stones after deserialization.
+     * This is needed because Jackson can't always reconstruct circular references.
+     */
+    private static void restoreStoneOwnership(GameState state) {
+        for (PlayerCenk player : state.getPlayers()) {
+            for (AbstractStone stone : player.getStones()) {
+                stone.setOwner(player);
+            }
+        }
+    }
+}

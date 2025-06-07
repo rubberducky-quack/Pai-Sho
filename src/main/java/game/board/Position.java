@@ -1,8 +1,13 @@
 package game.board;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Objects;
+import java.io.Serializable;
 
-public class Position {
+public class Position implements Serializable {
+    private static final long serialVersionUID = 1L;
     /**
      * x/y here represent HERE only their Array indices respectively (i.e. 0 to GameBoard.BOARD_WIDTH - 1)
      * NOT "logical" / coordinate-system identifier
@@ -12,7 +17,8 @@ public class Position {
     
     // Private constructor to enforce creation via factory methods.
     // !!! TAKES ARRAY INDICES !!!
-    public Position(int x, int y) {
+    @JsonCreator
+    public Position(@JsonProperty("x") int x, @JsonProperty("y") int y){
         this.x = x;
         this.y = y;
     }
@@ -54,6 +60,7 @@ public class Position {
      * based on the stored array index 'x'
      * @return Logical/ Coordinatesystem of x-cooordinate part
      */
+    @JsonIgnore
     public int getLogicalX() {
         return this.x - GameBoard.CENTER_OFFSET;
     }
@@ -63,7 +70,9 @@ public class Position {
      * based on the stored array index 'y'
      * @return Logical/ coordinatesystem of y-coordinate part
      */
+    @JsonIgnore
     public int getLogicalY() {
+
         return this.y - GameBoard.CENTER_OFFSET;
     }
 
