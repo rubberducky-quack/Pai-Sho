@@ -18,6 +18,9 @@ maven_build:
   artifacts:
     paths:
       - target/
+      - .config
+    exclude:
+    - binaries/**/*.o
 
 # ——————————————————————————————————————————
 #  2) Run jUnit Tests with Maven
