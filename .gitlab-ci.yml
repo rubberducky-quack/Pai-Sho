@@ -4,6 +4,10 @@ stages:
   - quality
   - deploy
 
+cache:
+  paths:
+    - .m2/repository
+
 # ——————————————————————————————————————————
 #  1) Build the project with Maven
 # ——————————————————————————————————————————
