@@ -9,7 +9,8 @@ stages:
 # ——————————————————————————————————————————
 maven_build:
   stage: build
-  image: maven:3.9.9-openjdk23.0.2
+  image:
+    name: maven:3.9.9-openjdk24.0.1
   script:
     - mvn clean
     - mvn package
@@ -18,13 +19,17 @@ maven_build:
   artifacts:
     paths:
       - target/
+      - .config
+    exclude:
+    - binaries/**/*.o
 
 # ——————————————————————————————————————————
 #  2) Run jUnit Tests with Maven
 # ——————————————————————————————————————————
 maven_test:
   stage: test
-  image: maven:3.9.9-openjdk23.0.2
+  image:
+    name: maven:3.9.9-openjdk24.0.1
   script:
     - mvn test
   artifacts:
@@ -66,9 +71,7 @@ qodana_scan:
 # ——————————————————————————————————————————
 #  3) Qodana code‐quality scan (produces SARIF)
 # ——————————————————————————————————————————
-qodana_scan:
-  stage: quality
-  image: jetbrains/qodana-jvm:2024.2      # ← use a versioned Qodana image
+
   variables:
     QODANA_TOKEN: $QODANA_TOKEN
     QODANA_ENDPOINT: "https://qodana.cloud"

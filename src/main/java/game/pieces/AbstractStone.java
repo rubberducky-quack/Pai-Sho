@@ -34,6 +34,34 @@ public abstract class AbstractStone implements Serializable {
 
     private Position position; // null means off-board
 
+    public boolean isPlacedOnBoard() {
+
+        return false;
+    }
+
+    public PlayerCenk getOwner() {
+
+        return null;
+    }
+
+    public void setOwner(PlayerCenk player) {
+
+        return;
+    }
+
+    public String getName() {
+        return null;
+    }
+
+    public void setPosition(Position position) {
+
+        return;
+    }
+
+    public String getPosition() {
+        return null;
+    }
+
     /**
      * Validates and standardizes the color string.
      *
