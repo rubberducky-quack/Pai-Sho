@@ -1,7 +1,9 @@
-package game.persistence;
+package test.java;
 
 import game.board.GameBoard;
 import game.board.Position;
+import game.persistence.GameSaverLoader;
+import game.persistence.GameState;
 import game.player.PlayerCenk;
 import game.pieces.AbstractStone;
 import game.pieces.StandardStone;
@@ -46,10 +48,10 @@ public class GameStateTest {
         }
     }
 
-    /**
-     * Re-establishes ownership of stones after deserialization.
+     /* Re-establishes ownership of stones after deserialization.
      * This is needed because Jackson can't always reconstruct circular references.
      */
+
     private static void restoreStoneOwnership(GameState state) {
         for (PlayerCenk player : state.getPlayers()) {
             for (AbstractStone stone : player.getStones()) {
