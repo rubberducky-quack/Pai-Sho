@@ -8,26 +8,20 @@ cache:
   paths:
     - .m2/repository
 
-# ——————————————————————————————————————————
-#  1) Build the project with Maven
-# ——————————————————————————————————————————
+# Job 1: Build the application and create the .jar file
 maven_build:
   stage: build
-  image:
-    name: maven:3.9.8-eclipse-temurin-21
+  image: maven:3.9-eclipse-temurin-17-focal
   script:
-    - mvn clean package
+    - mvn clean package -DskipTests
   artifacts:
     paths:
-      - target/
+      - target/*.jar
 
-# ——————————————————————————————————————————
-#  2) Run jUnit Tests with Maven
-# ——————————————————————————————————————————
+# Job 2: Run unit tests
 maven_test:
   stage: test
-  image:
-    name: maven:3.9.8-eclipse-temurin-21
+  image: maven:3.9-eclipse-temurin-17-focal
   script:
     - mvn test
   artifacts:
@@ -36,43 +30,26 @@ maven_test:
       junit:
         - target/surefire-reports/TEST-*.xml
 
-# ——————————————————————————————————————————
-#  3) Qodana code‐quality scan (produces SARIF)
-# ——————————————————————————————————————————
-qodana_scan:
+# Job 3: Run the static analysis quality check
+static_analysis:
   stage: quality
-  image:
-    name: jetbrains/qodana-jvm:2025.1
-    entrypoint: [""]
-  cache:
-    - key: qodana-2025.1-$CI_DEFAULT_BRANCH-$CI_COMMIT_REF_SLUG
-      paths:
-        - .qodana/cache
-  variables:
-    QODANA_TOKEN: $QODANA_TOKEN
-
-    QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
+  image: maven:3.9-eclipse-temurin-17-focal
   script:
-    - qodana --show-report
-  artifacts:
-    paths:
-      - qodana/results/
-    reports:
-      codequality: qodana/results/qodana.sarif.json
-    expose_as: "Qodana Scan Report"
-    when: always
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - mvn spotbugs:check
 
-# ——————————————————————————————————————————
-#  4) Deploy step
-# ——————————————————————————————————————————
-deploy_production:
+# Job 4: Build a Docker image and push it to the GitLab Container Registry
+build_and_push_image:
   stage: deploy
-  image: alpine:latest
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
   script:
-    - echo "Deploying to production..."
+
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
   rules:
-    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
