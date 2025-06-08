@@ -16,7 +16,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
     private final Scanner scanner;
     private final PlayerCenk player1; // For display purposes only
     private final PlayerCenk player2; // For display purposes only
-    private BackendCallback backendCallback;
+
 
     // Constants for board display
     private static final String UNPLAYABLE = " # ";
@@ -25,16 +25,12 @@ public class ConsoleFrontEnd implements FrontendInterface {
     private static final String P2_STONE_FORMAT = "(%d)";
     private static final String UNDEFINED = " ? ";
 
-    public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2, Scanner scanner) {
+    public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2) {
         this.player1 = player1;
         this.player2 = player2;
-        this.scanner = scanner;
+        this.scanner = new Scanner(System.in);
     }
 
-    @Override
-    public void setBackendCallback(BackendCallback callback) {
-        this.backendCallback = callback;
-    }
 
 // --- Interface Implementation ---
 
@@ -222,7 +218,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
             for (AbstractStone stone : stones) {
                 String status = stone.isPlacedOnBoard() ? "Placed at " + stone.getPosition() : "Unplaced";
                 if (!stone.isPlacedOnBoard()) unplacedCount++;
-                System.out.printf(" - %s (%s)\n", stone.getName(), status);
+                System.out.printf(" - %s (%s)%n", stone.getName(), status);
             }
             System.out.println("Total Unplaced: " + unplacedCount);
         }

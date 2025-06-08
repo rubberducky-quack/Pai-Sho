@@ -31,30 +31,21 @@ public class HarmonyChecker {
     public static int calculateCurrentSimpleHarmonies(GameBoard gameBoard, PlayerCenk player) {
         List<Position> ownedStones = getAllPositionsOfPlayer(gameBoard, player);
         int harmonyCount = 0;
-
-        // Set to store pairs already counted (avoids double counting, A-B = B-A)
-        // store as hash code of sorted pair
         Set<Integer> countedPairs = new HashSet<>();
 
-        // xxx size = 10 as of now iirc
         for (int i = 0; i < ownedStones.size(); i++) {
             for (int j = i + 1; j < ownedStones.size(); j++) {
                 Position posA = ownedStones.get(i);
                 Position posB = ownedStones.get(j);
-
-                // Creates unique pair ID, where order doesn't matter
                 int pairHash = createPairHash(posA, posB);
 
                 if (!countedPairs.contains(pairHash) && isSimpleHarmonyPair(posA, posB)) {
                     harmonyCount++;
                     countedPairs.add(pairHash);
-                    // is for DEBUG only
                     System.out.println("HarmonyChecker Log: Harmony detected between " + posA + " and " + posB + " for " + player.getPlayername());
                 }
             }
         }
-        // TODO: check albine's work to implement better lin- check and whole circ check
-        boolean hasCircle = checkHarmonyCircle(gameBoard, player);
         return harmonyCount;
     }
 
