@@ -50,13 +50,9 @@ qodana_scan:
         - .qodana/cache
   variables:
     QODANA_TOKEN: $QODANA_TOKEN
+
+    QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
   script:
-    - echo "Searching for existing proxy environment variables..."
-    - env | grep -i "proxy" || echo "No proxy environment variables found."
-    #- apt-get update && apt-get install -y curl
-    #- echo "Testing network connection to Qodana Cloud..."
-    #- curl -v https://qodana.cloud
-    - echo "Connection test passed. Running Qodana..."
     - qodana --show-report
   artifacts:
     paths:
