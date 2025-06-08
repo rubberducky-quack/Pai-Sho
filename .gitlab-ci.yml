@@ -51,7 +51,7 @@ qodana_scan:
   variables:
     QODANA_TOKEN: $QODANA_TOKEN
   script:
-    - apk add --no-cache curl
+    - apt-get update && apt-get install -y curl
     - echo "Testing network connection to Qodana Cloud..."
     - curl -v https://qodana.cloud
     - echo "Connection test passed. Running Qodana..."
