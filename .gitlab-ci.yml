@@ -10,12 +10,11 @@ stages:
 maven_build:
   stage: build
   image:
-    name: maven:3.9.9-openjdk24.0.1
+    name: maven:3.9.8-eclipse-temurin-21
   script:
     - mvn clean
     - mvn package
     - mvn compile
-    - mvn clean package -DskipTests
   artifacts:
     paths:
       - target/
@@ -29,7 +28,7 @@ maven_build:
 maven_test:
   stage: test
   image:
-    name: maven:3.9.9-openjdk24.0.1
+    name: maven:3.9.8-eclipse-temurin-21
   script:
     - mvn test
   artifacts:
