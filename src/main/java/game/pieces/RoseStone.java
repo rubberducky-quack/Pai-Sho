@@ -51,9 +51,7 @@ public class RoseStone extends AbstractStone {
         return (dx == dy) && (dx > 0) && (dx <= MAX_DIAGONAL_STEPS);
     }
 
-    private Position getPosition() {
-        return null;
-    }
+
 
     /**
      * Provides a specific string representation for RoseStone.
