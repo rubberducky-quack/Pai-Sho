@@ -66,9 +66,7 @@ qodana_scan:
 # ——————————————————————————————————————————
 #  3) Qodana code‐quality scan (produces SARIF)
 # ——————————————————————————————————————————
-qodana_scan:
-  stage: quality
-  image: jetbrains/qodana-jvm:2024.2      # ← use a versioned Qodana image
+
   variables:
     QODANA_TOKEN: $QODANA_TOKEN
     QODANA_ENDPOINT: "https://qodana.cloud"
