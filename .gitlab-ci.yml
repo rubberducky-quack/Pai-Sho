@@ -16,15 +16,10 @@ maven_build:
   image:
     name: maven:3.9.8-eclipse-temurin-21
   script:
-    - mvn clean
-    - mvn package
-    - mvn compile
+    - mvn clean package
   artifacts:
     paths:
       - target/
-      - .config
-    exclude:
-    - binaries/**/*.o
 
 # ——————————————————————————————————————————
 #  2) Run jUnit Tests with Maven
@@ -41,51 +36,27 @@ maven_test:
       junit:
         - target/surefire-reports/TEST-*.xml
 
-qodana:
-  image:
-    name: jetbrains/qodana-jvm:2025.1
-    entrypoint: [""]
-  cache:
-    - key: qodana-2025.1-$CI_DEFAULT_BRANCH-$CI_COMMIT_REF_SLUG
-      fallback_keys:
-        - qodana-2025.1-$CI_DEFAULT_BRANCH-
-        - qodana-2025.1-
-      paths:
-        - .qodana/cache
-  variables:
-    QODANA_TOKEN: $QODANA_TOKEN
-    QODANA_ENDPOINT: "https://qodana.cloud"
-  script:
-    - qodana --cache-dir=$CI_PROJECT_DIR/.qodana/cache
-
 # ——————————————————————————————————————————
 #  3) Qodana code‐quality scan (produces SARIF)
 # ——————————————————————————————————————————
 qodana_scan:
   stage: quality
-  image: jetbrains/qodana-jvm:2025.1
+  image:
+    name: jetbrains/qodana-jvm:2025.1
+    entrypoint: [""]
   cache:
     - key: qodana-2025.1-$CI_DEFAULT_BRANCH-$CI_COMMIT_REF_SLUG
-      fallback_keys:
-        - qodana-2025.1-$CI_DEFAULT_BRANCH-
-        - qodana-2025.1-
       paths:
         - .qodana/cache
-# ——————————————————————————————————————————
-#  3) Qodana code‐quality scan (produces SARIF)
-# ——————————————————————————————————————————
-
   variables:
     QODANA_TOKEN: $QODANA_TOKEN
-    QODANA_ENDPOINT: "https://qodana.cloud"
   script:
-    - qodana --show-report --results-dir=$CI_PROJECT_DIR/qodana-results
-    - qodana --cache-dir=$CI_PROJECT_DIR/.qodana/cache
+    - qodana --show-report
   artifacts:
     paths:
-      - $CI_PROJECT_DIR/qodana-results/
+      - qodana/results/
     reports:
-      codequality: $CI_PROJECT_DIR/qodana-results/qodana.sarif.json
+      codequality: qodana/results/qodana.sarif.json
     expose_as: "Qodana Scan Report"
     when: always
   rules:
@@ -94,12 +65,12 @@ qodana_scan:
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
 # ——————————————————————————————————————————
-#  4) (Optional) Deploy step
+#  4) Deploy step
 # ——————————————————————————————————————————
 deploy_production:
   stage: deploy
   image: alpine:latest
   script:
     - echo "Deploying to production..."
-  only:
-    - main
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'main'
