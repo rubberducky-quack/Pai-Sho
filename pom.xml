@@ -81,10 +81,13 @@
                 <executions>
                     <execution>
                         <goals>
-                            <goal>spotbugs</goal>
+                            <goal>check</goal>
                         </goals>
                     </execution>
                 </executions>
+                <configuration>
+                    <threshold>Medium</threshold>
+                </configuration>
             </plugin>
         </plugins>
     </build>
