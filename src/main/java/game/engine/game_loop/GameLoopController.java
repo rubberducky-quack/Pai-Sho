@@ -12,7 +12,7 @@ import game.ruleset.harmony_check.WinCheck;
 
 import java.util.Scanner;
 
-public class GameLoopController implements FrontendInterface.BackendCallback {
+public class GameLoopController {
     private final PlayerCenk player1;
     private final PlayerCenk player2;
     private PlayerCenk currentPlayer;
@@ -47,8 +47,8 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
         initializeBoardShape();
 
         // Create frontend with NO board reference
-        ConsoleFrontEnd consoleUI = new ConsoleFrontEnd(this.player1, this.player2, this.scanner);
-        consoleUI.setBackendCallback(this); // Set this controller as the backend callback
+        ConsoleFrontEnd consoleUI = new ConsoleFrontEnd(this.player1, this.player2);
+
         this.frontend = consoleUI;
 
         // Initialize game state
@@ -88,7 +88,6 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
 
     // --- Backend Callback Implementation ---
 
-    @Override
     public boolean executePlace(PlayerCenk player, Position position) {
         AbstractStone stoneToPlace = player.getFirstUnplacedStone();
         if (stoneToPlace == null) {
@@ -96,26 +95,23 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
             return false;
         }
 
-
-        
         frontend.displayMessage("Placing stone: " + stoneToPlace.getName());
         boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard);
-        
+
         if (!success) {
             frontend.displayMessage("Placement failed. Please try again.");
         }
-        
+
         return success;
     }
 
-    @Override
     public boolean executeMove(PlayerCenk player, Position start, Position end) {
         boolean success = player.moveStoneWithController(start, end, gameBoard, movementController);
-        
+
         if (!success) {
             frontend.displayMessage("Move failed. Please try again.");
         }
-        
+
         return success;
     }
 
@@ -186,7 +182,7 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
                     gameRunning = false;
                     continue;
                     
-                case SHOW_STONES:
+                case STONES:
                     // This case should not reach here as it's handled in the frontend
                     frontend.displayMessage("Stones already displayed.");
                     continue;
