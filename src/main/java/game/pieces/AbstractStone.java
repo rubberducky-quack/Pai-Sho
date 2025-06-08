@@ -32,6 +32,34 @@ public abstract class AbstractStone implements Serializable {
 
     public abstract boolean isValidMove(Position newPosition);
 
+    public boolean isPlacedOnBoard() {
+
+        return false;
+    }
+
+    public PlayerCenk getOwner() {
+
+        return null;
+    }
+
+    public void setOwner(PlayerCenk player) {
+
+        return;
+    }
+
+    public String getName() {
+        return null;
+    }
+
+    public void setPosition(Position position) {
+
+        return;
+    }
+
+    public String getPosition() {
+        return null;
+    }
+
     /**
      * Represents the fundamental concept of a src.main.game piece (stone).
      * Stores common properties like owner, name, color, and position.

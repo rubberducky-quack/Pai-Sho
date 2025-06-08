@@ -58,11 +58,11 @@ public class StandardStone extends AbstractStone {
         return false;
     }
 
-    private Object getPosition() {
+    public Position getPosition() {
         return null;
     }
 
-    private boolean isPlacedOnBoard() {
+    public boolean isPlacedOnBoard() {
         return false;
     }
 

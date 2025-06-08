@@ -9,7 +9,8 @@ stages:
 # ——————————————————————————————————————————
 maven_build:
   stage: build
-  image: maven:3.9.9-openjdk23.0.2
+  image:
+    name: maven:3.9.9-openjdk24.0.1
   script:
     - mvn clean
     - mvn package
@@ -27,7 +28,8 @@ maven_build:
 # ——————————————————————————————————————————
 maven_test:
   stage: test
-  image: maven:3.9.9-openjdk23.0.2
+  image:
+    name: maven:3.9.9-openjdk24.0.1
   script:
     - mvn test
   artifacts:
