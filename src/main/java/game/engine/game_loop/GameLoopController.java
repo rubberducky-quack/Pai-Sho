@@ -10,7 +10,9 @@ import game.board.Position;
 import game.ruleset.harmony_check.HarmonyChecker;
 import game.ruleset.harmony_check.WinCheck;
 
+import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 public class GameLoopController {
     private final PlayerCenk player1;

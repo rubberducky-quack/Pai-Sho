@@ -22,8 +22,8 @@ public class ConsoleFrontEnd implements FrontendInterface {
     // Constants for board display
     private static final String UNPLAYABLE = " # ";
     private static final String UNOCCUPIED = " . ";
-    private static final String P1_STONE_FORMAT = "[R%d]";
-    private static final String P2_STONE_FORMAT = "(B%d)";
+    private static final String P1_STONE_FORMAT = "R%d ";
+    private static final String P2_STONE_FORMAT = "B%d ";
     private static final String UNDEFINED = " ? ";
 
     public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2) {
