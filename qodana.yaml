@@ -2,6 +2,7 @@
 #               Qodana analysis is configured by qodana.yaml file               #
 #             https://www.jetbrains.com/help/qodana/qodana-yaml.html            #
 #-------------------------------------------------------------------------------#
+# abandoned yaml, as different network tests revealed there's a network failure due to the uni's own regulations
 version: '1.0'
 
 

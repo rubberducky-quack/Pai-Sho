@@ -11,7 +11,6 @@ import java.util.*; // Import Set and HashSet
  * The HarmonyChecker class provides functionality to determine harmony between pieces
  * on a GameBoard for a specific player. Harmony is defined based on certain rules
  * such as distance, adjacency, or other src.main.game mechanics.
- *
  * This class is responsible for calculating the harmony count for a player's stones
  * on the board and checking specific harmony-related conditions.
  */
