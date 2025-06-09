@@ -1,15 +1,15 @@
-
 #-------------------------------------------------------------------------------#
 #               Qodana analysis is configured by qodana.yaml file               #
 #             https://www.jetbrains.com/help/qodana/qodana-yaml.html            #
 #-------------------------------------------------------------------------------#
+# abandoned yaml, as different network tests revealed there's a network failure due to the uni's own regulations
 version: '1.0'
 
-# Use a more comprehensive inspection profile for better coverage
+
 profile:
   name: qodana.recommended
 
-# Disable only specific problematic inspections
+
 exclude:
   - name: VulnerableLibrariesLocal
   - name: CheckDtdRefs
@@ -21,38 +21,35 @@ exclude:
     paths:
       - "**/*.properties"
 
-projectJDK: '23'
 
-# Bootstrap to ensure Maven dependencies are available
+projectJDK: '17'
+
+
 bootstrap: |
   mvn dependency:resolve
   mvn dependency:resolve-sources
 
-# Install useful plugins for Java/Maven projects
+
 plugins:
   - id: org.jetbrains.plugins.gradle
   - id: com.intellij.java
   - id: org.jetbrains.idea.maven
 
-# Use the latest JVM linter
+
 linter: 'jetbrains/qodana-jvm:2025.1'
 
-# Configure fail threshold for quality gates
+
 failThreshold: 50
 
-# Include test sources in analysis
-includeAbsent: false
-
-# Specify source roots explicitly
 sourceDirs:
   - src/main/java
   - src/test/java
 
-# Configure IDE settings for better analysis
+
 ide:
   args:
     - "-Didea.headless.statistics.device.id=qodana"
     - "-Didea.application.info.value=Qodana"
 
-# Generate detailed reports
+# generated Report
 reportDir: qodana-results

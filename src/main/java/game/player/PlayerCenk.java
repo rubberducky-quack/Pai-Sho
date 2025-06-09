@@ -1,50 +1,126 @@
 package game.player;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import game.board.GameBoard;
-import game.pieces.StandardStone;
-import game.pieces.AbstractStone;
+import game.pieces.*;
 import game.board.Position;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-
 import game.engine.game_loop.turns.MovementController;
+import game.engine.game_loop.GameMode;
 
+import java.io.Serializable;
+import java.util.*;
 
-public class PlayerCenk {
-    private final String playername;
-    private final String color;
-    private final int id;
-    private final List<AbstractStone> stones;
+public class PlayerCenk implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private String playername;
+    private String color;
+    private int id;
+
+    @JsonManagedReference
+    private List<AbstractStone> stones;
+
     private int harmonyCount;
     private static int nextID = 1;
+
+    private GameMode gameMode;
+
+    /**
+     * Default constructor for Jackson. Sets default values.
+     */
+    public PlayerCenk() {
+        this.playername = "Unnamed";
+        this.color = "None";
+        this.id = nextID++;
+        this.stones = new ArrayList<>();
+        this.harmonyCount = 0;
+        this.gameMode = GameMode.NORMAL;
+    }
 
     /**
      * Constructs a new Player with 10 StandardStones.
      *
-     * @param playername  The name of the player.
-     * @param color The color of the player's stones.
+     * @param playername The name of the player.
+     * @param color      The color of the player's stones.
+     * @param gameMode   The chosen GameMode
      */
-    public PlayerCenk(String playername, String color) {
+    @JsonCreator
+    public PlayerCenk(@JsonProperty("playername") String playername,
+                      @JsonProperty("color") String color,
+                      @JsonProperty("gameMode") GameMode gameMode) {
         if (playername == null || playername.trim().isEmpty()) {
             throw new IllegalArgumentException("Player name cannot be null or empty.");
         }
         if (color == null || color.trim().isEmpty()) {
             throw new IllegalArgumentException("Player color cannot be null or empty.");
         }
+        if (gameMode == null) {
+            throw new IllegalArgumentException("GameMode cannot be null.");
+        }
+
         this.playername = playername.trim();
         this.color = color.trim();
         this.id = nextID++;
         this.stones = new ArrayList<>();
         this.harmonyCount = 0;
+        this.gameMode = gameMode;
         initializeStones();
     }
 
+    /**
+     * Initializes 10 standard stones for the player.
+     */
     private void initializeStones() {
-        for (int i = 0; i < 10; i++) {
-            stones.add(new StandardStone(this, "StandardStone-"+ (i + 1), color));
+        switch (this.gameMode) {
+            case NORMAL:
+            case BLITZ:
+                for (int i = 0; i < 10; i++) {
+                    stones.add(new StandardStone(this, "StandardStone-" + (i + 1), color));
+                }
+                break;
+            case SPECIAL_NORMAL:
+                List<Class<? extends AbstractStone>> specialStoneClasses = Arrays.asList(
+                        RockStone.class,
+                        RoseStone.class,
+                        LilienStone.class,
+                        JasminStone.class,
+                        ChrysanthemumStone.class
+                );
+                Collections.shuffle(specialStoneClasses);
+                for (int i = 0; i < 3; i++) {
+                    Class<? extends AbstractStone> specialStoneClass = specialStoneClasses.get(i);
+                    String typeName = specialStoneClass.getSimpleName();
+                    String stoneName = typeName + '-' + (i + 1);
+                    try {
+                        AbstractStone special = specialStoneClass
+                                .getConstructor(PlayerCenk.class, String.class, String.class)
+                                .newInstance(this, stoneName, color);
+                        stones.add(special);
+                    } catch (Exception e) {
+                        // if everything works as intended this code shall never be tapped into
+                        throw new RuntimeException("Could not instantiate special stone " + typeName);
+                    }
+                }
+                int stdCountStart = 1;
+                for (int i = 0; i < 7; i++) {
+                    stones.add(new StandardStone(this, "StandardStone-" + (stdCountStart + i), color));
+                }
+                break;
+
+            default:
+                // Fallback to ten standard stones if somehow another enum got passed todo add loop to reenter selection and display invalid input or such
+                for (int i = 0; i < 10; i++) {
+                    stones.add(new StandardStone(this, "StandardStone-" + (i + 1), color));
+                }
+                break;
+
         }
-        // TODO: Add 10 special stones if needed in the future
+        //for (int i = 0; i < 10; i++) {
+          //  stones.add(new StandardStone(this, "StandardStone-" + (i + 1), color));
+        //}
     }
 
     public String getPlayername() {
@@ -55,7 +131,9 @@ public class PlayerCenk {
         return color;
     }
 
-    public int getID() { return id; }
+    public int getID() {
+        return id;
+    }
 
     public List<AbstractStone> getStones() {
         return stones;
@@ -65,7 +143,9 @@ public class PlayerCenk {
         return harmonyCount;
     }
 
-    // now doesn't throw faulty IllegalArgExc
+    /**
+     * Sets the number of harmonies. Must be non-negative.
+     */
     public void setHarmonyCount(int harmonyCount) {
         if (harmonyCount < 0) {
             throw new IllegalArgumentException("Harmony count must be non-negative");
@@ -73,11 +153,17 @@ public class PlayerCenk {
         this.harmonyCount = harmonyCount;
     }
 
+    /**
+     * Adds a stone to the player's collection.
+     */
     public void addStone(AbstractStone stone) {
         stones.add(stone);
     }
 
-    // fixme is for easier consolefrend implementation may be deleted if a better move/placestones exist
+    /**
+     * Returns the first unplaced stone from the player's collection.
+     */
+    @JsonIgnore
     public AbstractStone getFirstUnplacedStone() {
         for (AbstractStone stone : stones) {
             if (!stone.isPlacedOnBoard()) {
@@ -97,7 +183,6 @@ public class PlayerCenk {
         Objects.requireNonNull(position, "Position cannot be null for placement.");
         Objects.requireNonNull(board, "GameBoard cannot be null for placement.");
 
-        // Check ownership (redundant if called correctly, but safe)
         if (!this.stones.contains(stone) || !stone.getOwner().equals(this)) {
             System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " does not belong to " + this.playername);
             return false;
@@ -107,7 +192,6 @@ public class PlayerCenk {
             return false;
         }
 
-        // Delegate actual placement and board update to GameBoard
         return board.placeStone(position, stone);
     }
 
@@ -122,7 +206,6 @@ public class PlayerCenk {
         Objects.requireNonNull(board, "GameBoard cannot be null for move.");
         Objects.requireNonNull(movementController, "MovementController cannot be null for move.");
 
-        // Verify ownership *before* calling the controller
         if (!board.isValidPosition(startPosition)) {
             System.err.println("Move Error (PlayerCenk): Invalid start position " + startPosition);
             return false;
@@ -137,11 +220,11 @@ public class PlayerCenk {
             return false;
         }
 
-        // Delegate move execution to the controller
         return movementController.movePiece(board, startPosition, endPosition, this);
     }
 
     // --- Overrides ---
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -161,20 +244,15 @@ public class PlayerCenk {
     }
 
     /**
-     * Checks if a move is valid in Pai Sho (1 field orthogonally).
+     * Checks if a move is valid in Pai Sho (exactly one step orthogonally).
      *
      * @param from Current position of the stone.
      * @param to   Target position.
      * @return true if the move is valid.
      */
-
     private boolean isValidPaiShoMove(Position from, Position to) {
         int dx = Math.abs(from.getX() - to.getX());
         int dy = Math.abs(from.getY() - to.getY());
-
-        // Bewegung nur horizontal/vertikal und genau 1 Feld
         return (dx == 1 && dy == 0) || (dx == 0 && dy == 1);
     }
-
-
 }

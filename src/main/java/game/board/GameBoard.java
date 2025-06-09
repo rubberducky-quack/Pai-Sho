@@ -1,15 +1,17 @@
 package game.board;
 
-import game.pieces.*;
-import game.engine.game_loop.GameMode;
+import game.pieces.AbstractStone;
 import game.player.PlayerCenk;
 
 import java.util.Objects;
+import java.io.Serializable;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.Random;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class GameBoard implements Serializable {
 
-public class GameBoard {
-
+    private static final long serialVersionUID = 1L;
     public static final int BOARD_WIDTH = 17;
     public static final int BOARD_HEIGHT = 17;
 
@@ -17,13 +19,14 @@ public class GameBoard {
     // For a 17x17 board, center is index 8 (0-16). Offset = 8.
     public static final int CENTER_OFFSET = BOARD_WIDTH / 2;
 
-
     // --- Tile Class ---
-    public static class Tile {
-        /** internal x-coordinate (array index) of this tile */
+    public static class Tile implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /** Internal x-coordinate (array index) of this tile */
         private final int x; // represents ARRAY INDEX
-        /** The internal y-coordinate (array index) of this tile */
-        private final int y; // represents ARRAY INDEx
+        /** Internal y-coordinate (array index) of this tile */
+        private final int y; // represents ARRAY INDEX
         private boolean playable;
         private AbstractStone stone;
 
@@ -51,7 +54,7 @@ public class GameBoard {
         public int getLogicalX() {
             return x - CENTER_OFFSET;
         }
-        /** Calculates and returns the logical y-coordinate (center 0, 0) */
+
         public int getLogicalY() {
             return y - CENTER_OFFSET;
         }
@@ -93,19 +96,19 @@ public class GameBoard {
                 return "#";
             }
             if (stone == null) {
-                return "."; // changed to "." for visibility when stone is empty
+                return ".";
             }
             PlayerCenk owner = stone.getOwner();
             return (owner != null) ? String.valueOf(owner.getID()) : "?";
         }
-    }// *** End of Tile Class ***
+    }
 
     // Internal board uses 0-based array indices
     private final Tile[][] board;
 
-    // Implements all Tiles as playable first, will be turned unplayable later for circular board
+    // Initializes all Tiles as playable first, will be turned unplayable later for circular board
     public GameBoard() {
-        board = new Tile[BOARD_WIDTH][BOARD_HEIGHT]; // Tile[17][17]
+        board = new Tile[BOARD_WIDTH][BOARD_HEIGHT];
         for (int x = 0; x < BOARD_WIDTH; x++) {
             for (int y = 0; y < BOARD_HEIGHT; y++) {
                 board[x][y] = new Tile(x, y, true);
@@ -158,7 +161,7 @@ public class GameBoard {
         int y = logicalY + CENTER_OFFSET;
         // Check if these calculated array indices are valid
         return isValidPosition(x, y);
-     }
+    }
 
     /**
      * Gets the Tile at specified array indices. Primarily for internal use or when directly working with indices
@@ -168,8 +171,7 @@ public class GameBoard {
      * @throws IndexOutOfBoundsException if array indices are out of bounds
      */
     public Tile getTile(int x, int y) {
-        if (!isValidPosition(x, y)) { // Use validation method
-            // Consider specific exception or null return depending on desired behavior
+        if (!isValidPosition(x, y)) {
             throw new IndexOutOfBoundsException("Invalid coordinates: (" + x + ", " + y + "). Board size is " + BOARD_WIDTH + "x" + BOARD_HEIGHT);
         }
         return board[x][y];
@@ -188,7 +190,7 @@ public class GameBoard {
 
     public Tile getTile(Position position) {
         Objects.requireNonNull(position, "Position cannot be null");
-        return getTile(position.x, position.y); // Calls the method above
+        return getTile(position.x, position.y);
     }
 
     // --- Get Tile using LOGICAL coordinates ---
@@ -202,22 +204,14 @@ public class GameBoard {
      */
     public Tile getLogicalTile(int logicalX, int logicalY) {
         if (!isValidLogicalPosition(logicalX, logicalY)) {
-            //throw new IndexOutOfBoundsException("Invalid logicalX: " + logicalX + " LogicalY: " + logicalY);
-            return null; // TODO check which to use
+            return null;
         }
         // Convert valid logical coords to array indices
         int x = logicalX + CENTER_OFFSET;
         int y = logicalY + CENTER_OFFSET;
-        return getTile(x, y); //use the array-index based getter TODO again need to check which getTile() should be deleted etc.
+        return getTile(x, y);
     }
 
-    // --- Get Playable using Position object (holds array indices) ---
-
-    /**
-     * checks if tile at position is occupied
-     * @param position object containing the required array indices
-     * @return true if tile is a validPosition and is occupied, false otherwise
-     */
     public boolean isOccupied(Position position) {
         if (!isValidPosition(position)) {
             return false;
@@ -225,17 +219,8 @@ public class GameBoard {
         return getTile(position).isOccupied();
     }
 
-    // --- Set Playable using LOGICAL Coordinates ---
-    // TODO check/ brainstorm in team which should be used
-    /**
-     * Sets the playability of a tile using its LOGICAL coordinates (center 0, 0)
-     * @param logicalX The user-facing x-coordinate
-     * @param logicalY The user-facing y-coordinate
-     * @param isPlayable true to make the tile playable, false otherwise
-     * @return true if the tile was found and updated, false if coordinates were invalid
-     */
     public boolean setTilePlayableLogical(int logicalX, int logicalY, boolean isPlayable) {
-        Tile tile = getLogicalTile(logicalX, logicalY); // Use the logical getter
+        Tile tile = getLogicalTile(logicalX, logicalY);
         if (tile != null) {
             tile.setPlayable(isPlayable);
             System.out.println("Board log: Tile at logical position: (" + logicalX + ", " + logicalY + ") playable: " + isPlayable);
@@ -246,26 +231,12 @@ public class GameBoard {
         }
     }
 
-    /**
-     * Places a stone on the tile at (x, y) if the tile is playable and unoccupied.
-     * Updates the Tile, but assumes stone's internal position
-     * will be set elsewhere (maybe while creating stone)
-     *
-     * @param position The target position
-     * @param stone The stone to be set/placed
-     * @return true if placement was succesful, false if failed
-     */
-
-    public boolean placeStone(Position position, AbstractStone stone) { // CHANGED: Parameter type
+    public boolean placeStone(Position position, AbstractStone stone) {
         Objects.requireNonNull(position, "Position cannot be null for placeStone");
         Objects.requireNonNull(stone, "Stone cannot be null for placeStone");
 
         if (!isValidPosition(position)) {
             System.out.println("Placement failed: Position " + position + " is outside the board.");
-            return false;
-        }
-        if (stone == null) {
-            System.out.println("Placement failed: Cannot place a null stone.");
             return false;
         }
 
@@ -279,17 +250,9 @@ public class GameBoard {
             return false;
         }
 
-        // Set the stone on the tile using the interface reference
         tile.setStone(stone);
         stone.setPosition(position);
-
-        // Log placement (can use interface methods)
         System.out.println("Board Log: Stone '" + stone.getName() + "' for Player " + stone.getOwner().getID() + " placed at " + position + ".");
-
-        // IMPORTANT: Consider if this method *should* also call stone.move(position).
-
         return true;
     }
-
-
 }

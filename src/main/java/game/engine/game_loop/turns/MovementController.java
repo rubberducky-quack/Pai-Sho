@@ -10,7 +10,7 @@ import java.util.Objects; // For null checks
 // NOTE: AI genned comments as my head spins lol
 
 /**
- * Handles the logic for validating and executing the movement of a src.main.game piece (AbstractStone)
+ * Handles the logic for validating and executing the movement of a src.main.game piece (abstractStone)
  * from a starting position to an ending position on the GameBoard.
  * This class centralizes the core rules for a basic move action.
  */

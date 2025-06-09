@@ -1,0 +1,6 @@
+[gitlab]
+url = "https://gitlab.reutlingen-university.de"
+token = "glrt-t2_2u6oBWbyJv-rSJeWz58o"
+
+[runner]
+register_command = "gitlab-runner register --url ${gitlab.url} --token ${gitlab.token}"

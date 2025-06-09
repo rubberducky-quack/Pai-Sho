@@ -1,25 +1,27 @@
-stages:          # List of stages for jobs, and their order of execution
+stages:
   - build
   - test
   - quality
   - deploy
 
+cache:
+  paths:
+    - .m2/repository
 
+# Job 1: Build the application and create the .jar file
 maven_build:
   stage: build
-  image: maven:3.9.9-openjdk23.0.2
+  image: maven:3.9-eclipse-temurin-17-focal
   script:
     - mvn clean package -DskipTests
   artifacts:
     paths:
-      - target/
+      - target/*.jar
 
-# jUnit Tests w maven
+# Job 2: Run unit tests
 maven_test:
   stage: test
-  image: maven:3.9.9-openjdk23.0.2
-  dependencies:
-    - mvn_build
+  image: maven:3.9-eclipse-temurin-17-focal
   script:
     - mvn test
   artifacts:
@@ -28,30 +30,26 @@ maven_test:
       junit:
         - target/surefire-reports/TEST-*.xml
 
-# Qodana-Jobs
-qodana_scan:
+# Job 3: Run the static analysis quality check
+static_analysis:
   stage: quality
-  image: jetbrains/qodana-jvm:2024.2
-  variables:
-    QODANA_TOKEN: $QODANA_CLOUD_PROJECT_TOKEN
+  image: maven:3.9-eclipse-temurin-17-focal
   script:
-    - qodana --show-report --results-dir=$CI_PROJECT_DIR/qodana-results
-  artifacts:
-    paths:
-      - $CI_PROJECT_DIR/qodana-results/
-    reports:
-       codequality: $CI_PROJECT_DIR/qodana-results/qodana.sarif.json
-    expose_as: 'Qodana Scan Report'
-    when: always
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" # on merge request
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH     # Run on pushes to the default branch
-    - if: $CI_PIPELINE_SOURCE == "schedule" # For nightly scans, for goodnight reprots:))
+    - mvn spotbugs:check
 
-deploy_production:
+# Job 4: Build a Docker image and push it to the GitLab Container Registry
+build_and_push_image:
   stage: deploy
-  image: alpine:latest
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
   script:
-    - echo "Deploying to production..."
-  only:
-    - main
+
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
