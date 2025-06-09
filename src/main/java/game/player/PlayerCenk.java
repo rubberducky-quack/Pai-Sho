@@ -81,7 +81,7 @@ public class PlayerCenk implements Serializable {
                     stones.add(new StandardStone(this, "StandardStone-" + (i + 1), color));
                 }
                 break;
-            case SPECIAL_NORMAL:
+            case RANDOM_MODE:
                 List<Class<? extends AbstractStone>> specialStoneClasses = Arrays.asList(
                         RockStone.class,
                         RoseStone.class,
