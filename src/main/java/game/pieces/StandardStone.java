@@ -60,5 +60,5 @@ public class StandardStone extends AbstractStone {
         return super.toString();
     }
 
-    // equals() and hashCode() are inherited from AbstractStone.
+
 }
