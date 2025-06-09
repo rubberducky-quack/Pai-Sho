@@ -34,8 +34,8 @@ public class GameLoopController {
         System.out.println("==============================");
         System.out.println("    Pai Sho Game Setup");
         System.out.println("==============================");
-        this.player1 = setupPlayerInternal(scanner, 1, null);
-        this.player2 = setupPlayerInternal(scanner, 2, player1.getColor());
+        this.player1 = setupPlayerInternal(scanner, 1, null, this.gameMode);
+        this.player2 = setupPlayerInternal(scanner, 2, player1.getColor(), this.gameMode);
 
         // Setup game rules
         this.harmonyWinGoal = getHarmonyGoalInternal(scanner);
@@ -207,13 +207,29 @@ public class GameLoopController {
             }
 
             if (winMessage != null) {
-                frontend.displayBoard(this.gameBoard);
+                frontend.displayMessage(this.gameBoard.toString());
                 frontend.displayGameOver(winMessage);
                 gameRunning = false;
-            } else if (turnCounter >= 100) {
+                break;
+            } else if (this.gameMode == GameMode.BLITZ && turnCounter >= 15) {
+                frontend.displayBoard(this.gameBoard);
+                int p1H = player1.getHarmonyCount();
+                int p2H = player2.getHarmonyCount();
+                String blitzResult;
+                if (p1H > p2H) {
+                    blitzResult = player1.getPlayername() + " wins with " + p1H + " harmonies!";
+                } else if (p1H < p2H) {
+                    blitzResult = player2.getPlayername() + " wins with " + p2H + " harmonies!";
+                } else {
+                    blitzResult = "BLITZ ends in a tie: both had " + p1H + " harmonies.";
+                }
+                frontend.displayGameOver(blitzResult);
+                gameRunning = false;
+            } else if (this.gameMode != GameMode.BLITZ && turnCounter >= 100) {
                 frontend.displayBoard(this.gameBoard);
                 frontend.displayGameOver("It's a tie! Max turns (100) reached.");
                 gameRunning = false;
+
             } else {
                 advanceTurn();
                 turnCounter++;
@@ -236,7 +252,7 @@ public class GameLoopController {
         player2.setHarmonyCount(p2Harmonies);
     }
 
-    private PlayerCenk setupPlayerInternal(Scanner scanner, int playerNumber, String otherPlayerColor) {
+    private PlayerCenk setupPlayerInternal(Scanner scanner, int playerNumber, String otherPlayerColor, GameMode gameMode) {
         String name;
         String color = "";
         boolean colorOk = false;
@@ -260,7 +276,7 @@ public class GameLoopController {
             else colorOk=true;
         }
         System.out.println("Player " + playerNumber + ": " + name + " (" + color + ")");
-        return new PlayerCenk(name, color);
+        return new PlayerCenk(name, color, gameMode);
     }
 
     private int getHarmonyGoalInternal(Scanner scanner) {
