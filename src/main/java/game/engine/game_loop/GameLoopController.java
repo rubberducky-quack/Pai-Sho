@@ -66,7 +66,7 @@ public class GameLoopController {
         System.out.println("2) SPECIAL_STONES (7 standard stones + 3 random special stones per player).");
         System.out.println("3) BLITZ (standard stones only; max 15 turns; highest score wins).");
         while (true) {
-            System.out.print("Enter 1, 2, or 3 for your mode: ");
+            System.out.print("Enter 1 (NORMAL), 2 (Special_Stones, or 3 (Blitz)for your mode: ");
             String input = scanner.nextLine().trim();
             switch (input) {
                 case "1" -> {
