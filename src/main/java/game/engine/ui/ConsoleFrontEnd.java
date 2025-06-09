@@ -9,6 +9,7 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 import java.util.stream.IntStream;
+import java.util.stream.Collectors;
 
 public class ConsoleFrontEnd implements FrontendInterface {
 
@@ -21,8 +22,8 @@ public class ConsoleFrontEnd implements FrontendInterface {
     // Constants for board display
     private static final String UNPLAYABLE = " # ";
     private static final String UNOCCUPIED = " . ";
-    private static final String P1_STONE_FORMAT = "[%d]";
-    private static final String P2_STONE_FORMAT = "(%d)";
+    private static final String P1_STONE_FORMAT = "[R%d]";
+    private static final String P2_STONE_FORMAT = "(B%d)";
     private static final String UNDEFINED = " ? ";
 
     public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2) {
@@ -41,8 +42,38 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
             switch (action.toLowerCase()) {
                 case "place":
+                    List<AbstractStone> unplaced = currentPlayer.getStones()
+                            .stream()
+                            .filter(s -> !s.isPlacedOnBoard())
+                            .collect(Collectors.toList());
+                    if (unplaced.isEmpty()) {
+                        displayMessage("No unplaced stones left.");
+                        continue;
+                    }
+                    System.out.println("Choose stone to place: ");
+                    for (int i = 0; i < unplaced.size(); i++) {
+                        AbstractStone s = unplaced.get(i);
+                        System.out.printf(" 2%d: %s%n", i + 1, s.toString());
+                    }
+
+                    int chosenIndex = -1;
+                    while (true) {
+                        System.out.printf("Enter stone number (1–%d): ", unplaced.size());
+                        String line = scanner.nextLine().trim();
+                        try {
+                            chosenIndex = Integer.parseInt(line) - 1;
+                            if (chosenIndex < 0 || chosenIndex >= unplaced.size()) {
+                                System.err.println("Invalid index. Try again.");
+                            } else {
+                                break;
+                            }
+                        } catch (NumberFormatException ex) {
+                            System.err.println("Not a valid number. Try again.");
+                        }
+                    }
+
                     Position targetPosition = promptForPosition("Enter target position");
-                    return PlayerActionRequest.place(targetPosition);
+                    return PlayerActionRequest.place(chosenIndex, targetPosition);
 
                 case "move":
                     Position startPosition = promptForPosition("Enter start position");

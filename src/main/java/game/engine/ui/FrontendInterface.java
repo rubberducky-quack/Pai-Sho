@@ -13,32 +13,36 @@ public interface FrontendInterface {
         public enum ActionType { PLACE, MOVE, STONES, QUIT }
 
         private final ActionType actionType;
+        private final int stoneIndex;
         private final Position startPosition;
         private final Position endPosition;
 
-        private PlayerActionRequest(ActionType actionType, Position startPosition, Position endPosition) {
+        private PlayerActionRequest(ActionType actionType, int stoneIndex, Position startPosition, Position endPosition) {
             this.actionType = actionType;
+            this.stoneIndex = stoneIndex;
             this.startPosition = startPosition;
             this.endPosition = endPosition;
         }
 
-        public static PlayerActionRequest place(Position position) {
-            return new PlayerActionRequest(ActionType.PLACE, null, position);
+        public static PlayerActionRequest place(int stoneIndex, Position position) {
+            return new PlayerActionRequest(ActionType.PLACE, stoneIndex,null, position);
         }
 
         public static PlayerActionRequest move(Position start, Position end) {
-            return new PlayerActionRequest(ActionType.MOVE, start, end);
+            return new PlayerActionRequest(ActionType.MOVE, -1, start, end);
         }
 
-        // todo This action can be implicit when the user types "stones"
-        // public static PlayerActionRequest showStones() { ... }
+        public static PlayerActionRequest showStones() {
+            return new PlayerActionRequest(ActionType.STONES, -1, null, null);
+        }
 
         public static PlayerActionRequest quit() {
-            return new PlayerActionRequest(ActionType.QUIT, null, null);
+            return new PlayerActionRequest(ActionType.QUIT, -1,null, null);
         }
 
         // Getters
         public ActionType getActionType() { return actionType; }
+        public int getStoneIndex() { return stoneIndex; }
         public Position getStartPosition() { return startPosition; }
         public Position getEndPosition() { return endPosition; }
     }
