@@ -90,21 +90,25 @@ public class GameLoopController {
 
     // --- Backend Callback Implementation ---
 
-    public boolean executePlace(PlayerCenk player, Position position) {
-        AbstractStone stoneToPlace = player.getFirstUnplacedStone();
-        if (stoneToPlace == null) {
-            frontend.displayMessage("No unplaced stones left.");
+    public boolean executePlace(PlayerCenk player, int stoneIndex,Position position) {
+        List<AbstractStone> unplaced = player.getStones().stream()
+                .filter(s -> !s.isPlacedOnBoard())
+                .collect(Collectors.toList());
+        if (stoneIndex < 0 || stoneIndex >= unplaced.size()) {
+            frontend.displayMessage("Invalid stone index. Placement failed.");
             return false;
         }
 
-        frontend.displayMessage("Placing stone: " + stoneToPlace.getName());
-        boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard);
+        AbstractStone stoneToPlace = unplaced.get(stoneIndex);
 
-        if (!success) {
-            frontend.displayMessage("Placement failed. Please try again.");
+        boolean success = gameBoard.placeStone(position, stoneToPlace);
+        if (success) {
+            stoneToPlace.setPosition(position);
+            return true;
+        } else {
+            frontend.displayMessage("Cannot place stone at " + position + ". Try again.");
+            return false;
         }
-
-        return success;
     }
 
     public boolean executeMove(PlayerCenk player, Position start, Position end) {
@@ -172,7 +176,7 @@ public class GameLoopController {
             
             switch (actionRequest.getActionType()) {
                 case PLACE:
-                    turnCompleted = executePlace(currentPlayer, actionRequest.getEndPosition());
+                    turnCompleted = executePlace(currentPlayer, actionRequest.getStoneIndex(),actionRequest.getEndPosition());
                     break;
                     
                 case MOVE:
