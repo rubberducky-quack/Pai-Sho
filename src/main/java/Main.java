@@ -15,11 +15,7 @@ public class Main {
             System.err.println("#################################");
             System.out.println("\nGame terminated unexpectedly. Please report this error.");
         }
-        // XXX IT WORKS XXX
-        // halihalo
-
-        //test commit
-        // moin lalala
+        // framework of how to print unicode char o = 0x25A0;
     }
 
 }
