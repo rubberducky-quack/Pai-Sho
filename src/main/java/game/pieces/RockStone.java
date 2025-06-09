@@ -41,8 +41,9 @@ public class RockStone extends AbstractStone {
      */
     @Override
     public void setPosition(Position position) {
-        if (isPlacedOnBoard() && position != null) {
-            throw new IllegalStateException("RockStone cannot be moved after placement!");
+
+        if (isPlacedOnBoard()) {
+            throw new IllegalStateException("RockStone cannot be moved or removed after placement!");
         }
         super.setPosition(position);
     }
@@ -52,9 +53,7 @@ public class RockStone extends AbstractStone {
      */
     @Override
     public String toString() {
-        return String.format("RockStone[%s, Pos:%s]",
-                getColor(),
-                (getPosition() != null ? getPosition().toString() : "Unplaced")
-        );
+
+        return "🪨 " + super.toString();
     }
 }

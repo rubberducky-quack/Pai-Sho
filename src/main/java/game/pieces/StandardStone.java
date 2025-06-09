@@ -57,7 +57,7 @@ public class StandardStone extends AbstractStone {
      */
     @Override
     public String toString() {
-        return super.toString();
+        return "◻ " + super.toString();
     }
 
 

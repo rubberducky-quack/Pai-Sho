@@ -58,6 +58,6 @@ public class RoseStone extends AbstractStone {
      */
     @Override
     public String toString() {
-        return "Rose" + super.toString();
+        return "🌹 " + super.toString();
     }
 }
