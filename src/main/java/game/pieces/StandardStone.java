@@ -12,6 +12,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public class StandardStone extends AbstractStone {
 
+    /**
+     * Default constructor for Jackson (used internally when fields are set later).
+     * Avoid using directly in code – only needed for deserialization fallback.
+     */
+    public StandardStone() {
+        super(null, null, null);
+    }
 
     /**
      * Jackson constructor with annotations for deserialization.
