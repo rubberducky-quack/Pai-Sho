@@ -83,7 +83,9 @@ test_job:
 
 qodana_scan:
   stage: quality
-  image: jetbrains/qodana-jvm-community:latest
+  image:
+    name: jetbrains/qodana-jvm-community:latest
+    entrypoint: [""]
   needs: ["build_job"]
   cache:
     key:
