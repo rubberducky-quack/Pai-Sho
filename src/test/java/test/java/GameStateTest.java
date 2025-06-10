@@ -15,7 +15,7 @@ public class GameStateTest {
     public static void main(String[] args) {
         // 1. Erstelle Spielbrett und Spieler
         GameBoard board = new GameBoard();
-        PlayerCenk player = new PlayerCenk("Alice", "Red");
+        PlayerCenk player = new PlayerCenk();
 
         // 2. Lege einen Stein aufs Brett
         StandardStone stone = (StandardStone) player.getFirstUnplacedStone();
