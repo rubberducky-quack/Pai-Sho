@@ -5,18 +5,35 @@ stages:
   - deploy
 
 cache:
+  key:
+    files:
+      - pom.xml
+    prefix: ${CI_PROJECT_NAME} # todo
   paths:
     - .m2/repository
+  policy: pull-push
+variables:
+  MAVEN_OPTS: >-
+    -Dmaven.repo.local=.m2/repository
+    -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN
+    -Dmaven.test.skip=true
+
+  MAVEN_CLI_OPTS: >-
+    --batch-mode
+    --errors
+    --fail-at-end
+    --show-versiom
 
 # Job 1: Build the application and create the .jar file
 maven_build:
   stage: build
   image: maven:3.9-eclipse-temurin-17-focal
   script:
-    - mvn clean package -DskipTests
+    - mvn $MAVEN_CLI_OPTS clean package
   artifacts:
     paths:
       - target/*.jar
+    expire_in: 1 week
 
 # Job 2: Run unit tests
 maven_test:
