@@ -36,7 +36,7 @@ variables:
 stages:
   - build
   - test
-  - quality
+  - integration
   - deploy
 
 # Job 1: Build the application.
@@ -68,8 +68,21 @@ test_job:
       junit:
         - target/surefire-reports/TEST-*.xml
 
-# Job 3: Run static analysis in parallel with tests.
-#gone
+# Job 3: Integration Test
+integration_job:
+  extends: .maven_template
+  stage: integration
+  needs:
+    - build_job
+  script:
+    - mvn $MAVEN_CLI_OPTS verify -Pintegration-tests
+  artifacts:
+    when: always
+    reports:
+      junit: target/failsafe-reports/*.xml
+    paths:
+      - target/failsafe-reports/
+
 
 # Job 4: Build and push Docker image.
 docker_build_push:
