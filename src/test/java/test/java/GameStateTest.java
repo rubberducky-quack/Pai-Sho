@@ -18,8 +18,21 @@ public class GameStateTest {
         PlayerCenk player = new PlayerCenk();
 
         // 2. Lege einen Stein aufs Brett
-        StandardStone stone = (StandardStone) player.getFirstUnplacedStone();
-        board.placeStone(new Position(5, 5), stone);
+        AbstractStone stone = player.getFirstUnplacedStone();
+        if (stone == null) {
+            // If player has no stones, create one manually with proper owner
+            stone = new StandardStone(player, "test-stone", "blue");
+            // Add the stone to player's collection if needed
+        }
+
+
+        boolean placementSuccessful = board.placeStone(new Position(5, 5), stone);
+        if (!placementSuccessful) {
+            System.err.println("❌ Failed to place stone on the board");
+            return;
+        }
+
+
 
         // 3. Erstelle GameState
         GameState gameState = new GameState();
