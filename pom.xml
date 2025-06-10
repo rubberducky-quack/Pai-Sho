@@ -83,7 +83,6 @@
                 <version>4.8.6.2</version>
                 <configuration>
                     <threshold>High</threshold>
-                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
                 </configuration>
                 <executions>
                     <execution>
