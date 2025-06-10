@@ -25,7 +25,7 @@ variables:
     key:
       files:
         - pom.xml
-      prefix: ${CI_PROJECT_NAME}
+      prefix: "${CI_PROJECT_NAME}"
     paths:
       - .m2/repository
 
@@ -76,7 +76,6 @@ test_job:
       junit:
         - target/surefire-reports/TEST-*.xml
 
-
 qodana_scan:
   stage: quality
   image:
@@ -86,29 +85,29 @@ qodana_scan:
   variables:
     QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
   script:
-    - qodana --show-report
+    - qodana --save-report --save-dir qodana/results
   artifacts:
+    when: always
     paths:
       - qodana/results/
     reports:
-      codequality: qodana/results/qodana.sarif.json
+      sast: qodana/results/qodana.sarif.json
     expose_as: "Qodana Scan Report"
-    when: always
 
 docker_build_push:
   extends: .docker_template
   stage: deploy
   needs: ["build_job"]
   script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - docker context create builder-context || true
     - docker context use builder-context
     - docker buildx create --name my-builder --driver docker-container --use || true
     - |
       docker buildx build \
-        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA \
-        --cache-from type=registry,ref=$CI_REGISTRY_IMAGE:cache \
-        --cache-to type=registry,ref=$CI_REGISTRY_IMAGE:cache,mode=max \
+        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" \
+        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" \
+        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" \
         --push \
         --file Dockerfile \
         .
@@ -120,16 +119,16 @@ docker_release:
   stage: deploy
   needs: ["build_job"]
   script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - docker context create builder-context || true
     - docker context use builder-context
     - docker buildx create --name my-builder --driver docker-container --use || true
     - |
       docker buildx build \
-        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG \
-        --tag $CI_REGISTRY_IMAGE:latest \
-        --cache-from type=registry,ref=$CI_REGISTRY_IMAGE:cache \
-        --cache-to type=registry,ref=$CI_REGISTRY_IMAGE:cache,mode=max \
+        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" \
+        --tag "$CI_REGISTRY_IMAGE:latest" \
+        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" \
+        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" \
         --push \
         --file Dockerfile \
         .
