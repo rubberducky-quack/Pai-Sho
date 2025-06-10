@@ -82,10 +82,6 @@ test_job:
 # ----------------------------------------------------------------
 
 
-# In .gitlab-ci.yml
-
-# In .gitlab-ci.yml
-
 qodana_scan:
   stage: quality
   image: maven:3.9-eclipse-temurin-17-focal
