@@ -82,6 +82,8 @@ test_job:
 # ----------------------------------------------------------------
 
 
+# In .gitlab-ci.yml
+
 qodana_scan:
   stage: quality
   image: maven:3.9-eclipse-temurin-17-focal
@@ -97,13 +99,11 @@ qodana_scan:
   variables:
     QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
   script:
-    # 1. Install necessary tools (tar is usually included, but wget might not be)
     - apt-get update && apt-get install -y wget
-    # 2. FIX: Download the correct .tar.gz file
-    - wget https://github.com/JetBrains/qodana-cli/releases/latest/download/qodana-linux-x86_64.tar.gz
-    # 3. FIX: Use 'tar' to extract the archive
-    - tar -xzf qodana-linux-x86_64.tar.gz
-    # 4. Run the analysis
+    # FIX 1: Changed 'x86_64' to 'amd64' in the filename
+    - wget https://github.com/JetBrains/qodana-cli/releases/latest/download/qodana-linux-amd64.tar.gz
+    # FIX 2: Use the correct filename for the 'tar' command as well
+    - tar -xzf qodana-linux-amd64.tar.gz
     - ./qodana --show-report
   artifacts:
     paths:
