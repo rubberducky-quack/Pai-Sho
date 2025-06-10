@@ -17,7 +17,7 @@ public class StandardStone extends AbstractStone {
      * Avoid using directly in code – only needed for deserialization fallback.
      */
     public StandardStone() {
-        super(null, null, null);
+        super(null, "unnamed", "temp-color");
     }
 
     /**
