@@ -1,12 +1,9 @@
 version: '1.0'
 
 
-linter: jetbrains/qodana-jvm-community:2025.1
-
 profile:
   name: qodana.recommended
 
 projectJDK: '17'
 
-
-# failThreshold: 50
+failThreshold: 50
