@@ -76,23 +76,37 @@ test_job:
       junit:
         - target/surefire-reports/TEST-*.xml
 
+# ----------------------------------------------------------------
+# In your .gitlab-ci.yml file, replace your existing 'qodana_scan'
+# job with this corrected version.
+# ----------------------------------------------------------------
+
 qodana_scan:
   stage: quality
-  image:
-    name: jetbrains/qodana-jvm:latest
-    entrypoint: [""]
+  image: maven:3.9-eclipse-temurin-17-focal
   needs: ["build_job"]
+  cache:
+    key:
+      files:
+        - pom.xml
+      prefix: ${CI_PROJECT_NAME}
+    paths:
+      - .m2/repository
+    policy: pull
   variables:
     QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
   script:
-    - qodana --results-dir qodana/results
+    - apt-get update && apt-get install -y unzip wget
+    - wget https://github.com/JetBrains/qodana-cli/releases/latest/download/qodana-linux-x86_64.zip
+    - unzip qodana-linux-x86_64.zip
+    - ./qodana --show-report
   artifacts:
-    when: always
     paths:
       - qodana/results/
     reports:
-      sast: qodana/results/qodana.sarif.json
+      codequality: qodana/results/qodana.sarif.json
     expose_as: "Qodana Scan Report"
+    when: always
 
 docker_build_push:
   extends: .docker_template
