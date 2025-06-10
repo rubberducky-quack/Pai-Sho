@@ -103,6 +103,7 @@ public class GameLoopController {
 
         boolean success = gameBoard.placeStone(position, stoneToPlace);
         if (success) {
+            stoneToPlace.setPosition(position);
             return true;
         } else {
             frontend.displayMessage("Cannot place stone at " + position + ". Try again.");
