@@ -81,6 +81,7 @@ test_job:
 # job with this corrected version.
 # ----------------------------------------------------------------
 
+
 qodana_scan:
   stage: quality
   image: maven:3.9-eclipse-temurin-17-focal
@@ -96,9 +97,13 @@ qodana_scan:
   variables:
     QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
   script:
-    - apt-get update && apt-get install -y unzip wget
-    - wget https://github.com/JetBrains/qodana-cli/releases/latest/download/qodana-linux-x86_64.zip
-    - unzip qodana-linux-x86_64.zip
+    # 1. Install necessary tools (tar is usually included, but wget might not be)
+    - apt-get update && apt-get install -y wget
+    # 2. FIX: Download the correct .tar.gz file
+    - wget https://github.com/JetBrains/qodana-cli/releases/latest/download/qodana-linux-x86_64.tar.gz
+    # 3. FIX: Use 'tar' to extract the archive
+    - tar -xzf qodana-linux-x86_64.tar.gz
+    # 4. Run the analysis
     - ./qodana --show-report
   artifacts:
     paths:
