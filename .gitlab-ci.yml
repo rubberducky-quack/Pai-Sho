@@ -1,21 +1,17 @@
 # =================================================================
-# 1. INCLUDES:  necessary templates at the top.
+# 1. INCLUDES: include the SAST template
 # =================================================================
 include:
-  # This is GitLab's built-in Static Application Security Testing. Good to have.
   - template: Security/SAST.gitlab-ci.yml
-  # This is the official Qodana CI Component. It provides the ".qodana" template.
-  - component: '$CI_SERVER_FQDN/qodana/qodana/qodana-gitlab-ci@v2025.1'
 
 # =================================================================
 # 2. GLOBAL VARIABLES
 # =================================================================
 variables:
-  # Exclude analyzers from the general SAST scan if they are slow or noisy.
   SAST_EXCLUDED_ANALYZERS: "dependency_scanning,brakeman,sobelow"
 
 # =================================================================
-# 3. TEMPLATES:  .maven_template and .docker_template
+# 3. TEMPLATES:  .maven_template and .docker_template remain the same.
 # =================================================================
 .maven_template:
   image: maven:3.9-eclipse-temurin-17-focal
@@ -52,10 +48,9 @@ stages:
   - deploy
 
 # =================================================================
-# 5. JOBS: Your existing jobs plus the new Qodana job.
+# 5. JOBS
 # =================================================================
 
-# Job 1: Build the application.
 build_job:
   extends: .maven_template
   stage: build
@@ -66,9 +61,7 @@ build_job:
   artifacts:
     paths:
       - target/
-    expire_in: 1 week
 
-# Job 2: Run unit tests.
 test_job:
   extends: .maven_template
   stage: test
@@ -83,16 +76,25 @@ test_job:
       junit:
         - target/surefire-reports/TEST-*.xml
 
-# Job 3: Qodana Scan
 
 qodana_scan:
   stage: quality
-  extends: .qodana
+  image:
+    name: jetbrains/qodana-jvm:latest
+    entrypoint: [""]
   needs: ["build_job"]
   variables:
     QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
+  script:
+    - qodana --show-report
+  artifacts:
+    paths:
+      - qodana/results/
+    reports:
+      codequality: qodana/results/qodana.sarif.json
+    expose_as: "Qodana Scan Report"
+    when: always
 
-# Job 4: Build and push Docker image.
 docker_build_push:
   extends: .docker_template
   stage: deploy
@@ -113,7 +115,6 @@ docker_build_push:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
-# Job 5: Release job.
 docker_release:
   extends: .docker_template
   stage: deploy
@@ -125,7 +126,8 @@ docker_release:
     - docker buildx create --name my-builder --driver docker-container --use || true
     - |
       docker buildx build \
-        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA \
+        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG \
+        --tag $CI_REGISTRY_IMAGE:latest \
         --cache-from type=registry,ref=$CI_REGISTRY_IMAGE:cache \
         --cache-to type=registry,ref=$CI_REGISTRY_IMAGE:cache,mode=max \
         --push \

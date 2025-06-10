@@ -4,16 +4,15 @@
 #-------------------------------------------------------------------------------#
 version: '1.0'
 
-# The analysis profile to use. 'recommended' is a great default.
+
 profile:
   name: qodana.recommended
 
-# The JDK version of your source code. This must match your pom.xml.
+
 projectJDK: '17'
 
-# Command to run before the analysis to ensure all dependencies are available.
+
 bootstrap: mvn dependency:resolve
 
-# Set the quality gate. The build will fail if Qodana finds more than
-# 50 problems. You can adjust this number.
+
 failThreshold: 50
