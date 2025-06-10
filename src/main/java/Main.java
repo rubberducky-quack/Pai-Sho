@@ -15,7 +15,7 @@ public class Main {
             System.err.println("#################################");
             System.out.println("\nGame terminated unexpectedly. Please report this error.");
         }
-        // todo add go back logic
+        // todo add go back logic, hopefully qodana works now
         // framework of how to print unicode char o = 0x25A0;
     }
 
