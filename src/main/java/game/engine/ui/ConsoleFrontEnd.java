@@ -5,6 +5,7 @@ import game.board.Position;
 import game.pieces.AbstractStone;
 import game.player.PlayerCenk;
 
+import java.nio.charset.StandardCharsets;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
@@ -29,7 +30,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
     public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2) {
         this.player1 = player1;
         this.player2 = player2;
-        this.scanner = new Scanner(System.in);
+        this.scanner = new Scanner(System.in, StandardCharsets.UTF_8);
     }
 
 
