@@ -50,7 +50,6 @@ public class GameStateTest {
 
      /* Re-establishes ownership of stones after deserialization.
      * This is needed because Jackson can't always reconstruct circular references.
-     */
 
     private static void restoreStoneOwnership(GameState state) {
         for (PlayerCenk player : state.getPlayers()) {
