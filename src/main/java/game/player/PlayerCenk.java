@@ -57,8 +57,10 @@ public class PlayerCenk implements Serializable {
         if (color == null || color.trim().isEmpty()) {
             throw new IllegalArgumentException("Player color cannot be null or empty.");
         }
+
+
         if (gameMode == null) {
-            throw new IllegalArgumentException("GameMode cannot be null.");
+            gameMode = GameMode.NORMAL;
         }
 
         this.playername = playername.trim();
@@ -69,6 +71,7 @@ public class PlayerCenk implements Serializable {
         this.gameMode = gameMode;
         initializeStones();
     }
+
 
     /**
      * Initializes 10 standard stones for the player.
