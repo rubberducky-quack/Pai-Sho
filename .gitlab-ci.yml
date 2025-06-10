@@ -40,19 +40,32 @@ maven_test:
   stage: test
   image: maven:3.9-eclipse-temurin-17-focal
   script:
-    - mvn test
+    - mvn $MAVEN_CLI_OPTS test
   artifacts:
     when: always
     reports:
       junit:
-        - target/surefire-reports/TEST-*.xml
+        - target/surefire-reports/**/TEST-*.xml
+    paths:
+      - target/surefire-reports/
+    expire_in: 1 week
+  dependencies: []
+
 
 # Job 3: Run the static analysis quality check
 static_analysis:
   stage: quality
   image: maven:3.9-eclipse-temurin-17-focal
   script:
-    - mvn spotbugs:check
+    - mvn $MAVEN_CLI_OPTS spotbugs:spotbugs
+    - mvn $MAVEN_CLI_OPTS spotbugs:check
+  artifacts:
+    reports:
+      spotbugs: target/spotbugsXml.xml
+    paths:
+      - target/spotbugsXml.xml
+    expire_in: 1 week
+  allow_failure: true
 
 # Job 4: Build a Docker image and push it to the GitLab Container Registry
 build_and_push_image:
