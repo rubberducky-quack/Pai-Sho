@@ -1,3 +1,10 @@
+include:
+  - template: Security/SAST.gitlab-ci.yml
+
+variables:
+  
+  SAST_EXCLUDED_ANALYZERS: "dependency_scanning,some_other_analyzer"
+
 .maven_template:
   image: maven:3.9-eclipse-temurin-17-focal
   variables:
@@ -62,18 +69,7 @@ test_job:
         - target/surefire-reports/TEST-*.xml
 
 # Job 3: Run static analysis in parallel with tests.
-quality_job:
-  extends: .maven_template
-  stage: quality
-  cache:
-    policy: pull
-  needs: ["build_job"]
-  script:
-    - mvn $MAVEN_CLI_OPTS spotbugs:check
-  artifacts:
-    reports:
-      spotbugs: target/spotbugsXml.xml
-  allow_failure: true
+#gone
 
 # Job 4: Build and push Docker image.
 docker_build_push:
