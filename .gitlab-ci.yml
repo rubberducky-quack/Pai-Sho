@@ -97,8 +97,7 @@ qodana_scan:
     QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
   script:
     - apt-get update && apt-get install -y wget
-    # FIX: Use the direct, version-specific URL to avoid the failing redirect.
-    - wget https://github.com/JetBrains/qodana-cli/releases/download/v2025.1.2/qodana-linux-x86-64.tar.gz
+    - wget https://github.com/JetBrains/qodana-cli/releases/download/v2024.1.2/qodana-linux-x86-64.tar.gz
     - tar -xzf qodana-linux-x86-64.tar.gz
     - ./qodana --show-report
   artifacts:
