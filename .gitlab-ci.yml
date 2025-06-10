@@ -83,7 +83,7 @@ test_job:
 
 qodana_scan:
   stage: quality
-  image: maven:3.9-eclipse-temurin-17-focal
+  image: jetbrains/qodana-jvm-community:latest
   needs: ["build_job"]
   cache:
     key:
@@ -96,10 +96,7 @@ qodana_scan:
   variables:
     QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
   script:
-    - apt-get update && apt-get install -y wget
-    - wget https://github.com/JetBrains/qodana-cli/releases/download/v2025.1.0/qodana-linux-x86-64.tar.gz
-    - tar -xzf qodana-linux-x86-64.tar.gz
-    - ./qodana --show-report
+    - qodana --save-report
   artifacts:
     paths:
       - qodana/results/
