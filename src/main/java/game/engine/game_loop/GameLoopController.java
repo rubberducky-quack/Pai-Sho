@@ -217,16 +217,7 @@ public class GameLoopController {
                 break;
             } else if (this.gameMode == GameMode.BLITZ && turnCounter >= 15) {
                 frontend.displayBoard(this.gameBoard);
-                int p1H = player1.getHarmonyCount();
-                int p2H = player2.getHarmonyCount();
-                String blitzResult;
-                if (p1H > p2H) {
-                    blitzResult = player1.getPlayername() + " wins with " + p1H + " harmonies!";
-                } else if (p1H < p2H) {
-                    blitzResult = player2.getPlayername() + " wins with " + p2H + " harmonies!";
-                } else {
-                    blitzResult = "BLITZ ends in a tie: both had " + p1H + " harmonies.";
-                }
+                String blitzResult = getString();
                 frontend.displayGameOver(blitzResult);
                 gameRunning = false;
             } else if (this.gameMode != GameMode.BLITZ && turnCounter >= 100) {
@@ -241,6 +232,20 @@ public class GameLoopController {
         }
 
         frontend.displayMessage("Game sequence finished.");
+    }
+
+    private String getString() {
+        int p1H = player1.getHarmonyCount();
+        int p2H = player2.getHarmonyCount();
+        String blitzResult;
+        if (p1H > p2H) {
+            blitzResult = player1.getPlayername() + " wins with " + p1H + " harmonies!";
+        } else if (p1H < p2H) {
+            blitzResult = player2.getPlayername() + " wins with " + p2H + " harmonies!";
+        } else {
+            blitzResult = "BLITZ ends in a tie: both had " + p1H + " harmonies.";
+        }
+        return blitzResult;
     }
 
     // --- Helper methods ---
