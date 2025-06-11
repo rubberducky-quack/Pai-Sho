@@ -98,7 +98,7 @@ qodana_scan:
   variables:
     QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
   script:
-    - qodana --save-report
+    - qodana --save-report --results-dir=$CI_PROJECT_DIR/qodana/results
   artifacts:
     paths:
       - qodana/results/
