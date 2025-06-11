@@ -124,6 +124,7 @@ dependency_scan:
   tags:
     - docker
   script:
+    - echo "NVD_API_KEY is: $NVD_API_KEY"
     - mvn org.owasp:dependency-check-maven:check -DnvdApiKey=$NVD_API_KEY
   artifacts:
     paths:
@@ -187,7 +188,7 @@ docker_release:
 release_job:
   stage: deploy
   image: registry.gitlab.com/gitlab-org/release-cli:latest
-  tags: # This job uses a container image, so it needs Docker.
+  tags:
     - docker
   needs: ["build_job"]
   rules:
