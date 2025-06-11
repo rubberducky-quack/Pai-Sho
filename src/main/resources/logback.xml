@@ -11,5 +11,5 @@
         <appender-ref ref="STDOUT"/>
     </root>
     <!-- to get more detailed logs from your 'game' package: -->
-    <!-- <logger name="game" level="DEBUG"/> -->
+    <logger name="game" level="DEBUG"></logger>
 </configuration>
