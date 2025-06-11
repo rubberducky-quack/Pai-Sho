@@ -16,17 +16,17 @@ import java.util.*;
 public class PlayerCenk implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private String playername;
-    private String color;
-    private int id;
+    private final String playername;
+    private final String color;
+    private final int id;
 
     @JsonManagedReference
-    private List<AbstractStone> stones;
+    private final List<AbstractStone> stones;
 
     private int harmonyCount;
     private static int nextID = 1;
 
-    private GameMode gameMode;
+    private final GameMode gameMode;
 
     /**
      * Default constructor for Jackson. Sets default values.

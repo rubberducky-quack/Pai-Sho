@@ -24,12 +24,11 @@ public class GameLoopController {
     private boolean gameRunning;
     private int turnCounter;
     private final FrontendInterface frontend;
-    private final Scanner scanner;
     private final MovementController movementController;
-    private GameMode gameMode;
+    private final GameMode gameMode;
 
     public GameLoopController() {
-        this.scanner = new Scanner(System.in, StandardCharsets.UTF_8);
+        Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
         this.gameMode = getGameModeInternal(scanner);
         this.movementController = new MovementController();
 
