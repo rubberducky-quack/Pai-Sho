@@ -1,6 +1,9 @@
+import ch.qos.logback.classic.Logger;
 import game.engine.game_loop.GameLoopController;
 
 public class Main {
+    private static Logger logger;
+
     public static void main(String[] args) {
         try {
             logger.info("Starting GameLoopController...");
