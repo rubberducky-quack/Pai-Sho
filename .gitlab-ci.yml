@@ -45,7 +45,7 @@ stages:
   - build
   - test
   - quality
-  #- package
+  - verify
   - deploy
 
 # =================================================================
@@ -71,8 +71,11 @@ test_job:
   needs: ["build_job"]
   script:
     - mvn $MAVEN_CLI_OPTS test
+  coverage: '/Total.*?([0-9]{1,3})%/'
   artifacts:
     when: always
+    paths:
+      - target/site/jacoco/
     reports:
       junit:
         - target/surefire-reports/TEST-*.xml
@@ -107,6 +110,22 @@ qodana_scan:
       codequality: qodana/results/qodana.sarif.json
     expose_as: "Qodana Scan Report"
     when: always
+
+dependency_scan:
+  stage: quality # Run it in the same stage as Qodana
+  extends: .maven_template
+  script:
+    - mvn org.owasp:dependency-check-maven:check
+  artifacts:
+    paths:
+      - target/dependency-check-report.html
+
+verify_job:
+  extends: .maven_template
+  stage: verify
+  needs: ["test_job"]
+  script:
+    - mvn $MAVEN_CLI_OPTS verify
 
 docker_build_push:
   extends: .docker_template
