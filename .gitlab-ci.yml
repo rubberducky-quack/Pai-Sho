@@ -11,6 +11,8 @@ variables:
   SAST_EXCLUDED_ANALYZERS: "brakeman,sobelow"
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN"
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
+  DOCKER_BUILDKIT: 1
+  DOCKER_TLS_CERTDIR: ""
 
 # =================================================================
 # 3. TEMPLATES
@@ -30,11 +32,9 @@ variables:
   image: docker:24.0.7
   services:
     - name: docker:24.0.7-dind
-      command: ["--tls=false", "--registry-mirror", "https://mirror.gcr.io"]
+      command: ["--tls=false"]
   variables:
     DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_BUILDKIT: 1
 
 # =================================================================
 # 4. STAGES
@@ -50,8 +50,15 @@ stages:
 # 5. JOBS
 # =================================================================
 sast:
+  stage: quality
   tags:
     - docker
+  variables:
+    SAST_DISABLED: "false"
+    SAST_EXCLUDED_PATHS: "spec, test, tests, tmp"
+    SAST_ANALYZERS_DISABLED: "brakeman,sobelow"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 build_job:
   <<: *maven_template
@@ -115,10 +122,18 @@ dependency_scan:
   tags:
     - docker
   script:
-    - mvn org.owasp:dependency-check-maven:check -DnvdApiKey=$NVD_API_KEY
+    - |
+      if [ -z "$NVD_API_KEY" ]; then
+        echo "Running dependency scan without NVD API key"
+        mvn org.owasp:dependency-check-maven:check
+      else
+        echo "Running dependency scan with NVD API key"
+        mvn org.owasp:dependency-check-maven:check -DnvdApiKey=$NVD_API_KEY
+      fi
   artifacts:
     paths:
       - target/dependency-check-report.html
+    when: always
 
 verify_job:
   <<: *maven_template
@@ -127,7 +142,14 @@ verify_job:
     - docker
   needs: ["test_job"]
   script:
-    - mvn $MAVEN_CLI_OPTS verify -DnvdApiKey=$NVD_API_KEY
+    - |
+      if [ -z "$NVD_API_KEY" ]; then
+        echo "Running verify without NVD API key"
+        mvn $MAVEN_CLI_OPTS verify
+      else
+        echo "Running verify with NVD API key"
+        mvn $MAVEN_CLI_OPTS verify -DnvdApiKey=$NVD_API_KEY
+      fi
 
 docker_build_push:
   <<: *docker_template
@@ -137,14 +159,8 @@ docker_build_push:
   needs: ["build_job"]
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-    - docker buildx create --name my-builder --driver docker-container --use || true
-    - >
-      docker buildx build 
-        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" 
-        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" 
-        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" 
-        --push 
-        --file Dockerfile .
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -156,15 +172,9 @@ docker_release:
   needs: ["build_job"]
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-    - docker buildx create --name my-builder --driver docker-container --use || true
-    - >
-      docker buildx build 
-        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" 
-        --tag "$CI_REGISTRY_IMAGE:latest" 
-        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" 
-        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" 
-        --push 
-        --file Dockerfile .
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
   rules:
     - if: $CI_COMMIT_TAG
       when: manual
@@ -194,7 +204,14 @@ archive_job:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TAG == null
   script:
-    - mv target/game-1.0-SNAPSHOT.jar "game-${CI_COMMIT_SHORT_SHA}.jar"
+    - apk add --no-cache bash
+    - |
+      if [ -f "target/game-1.0-SNAPSHOT.jar" ]; then
+        cp target/game-1.0-SNAPSHOT.jar "game-${CI_COMMIT_SHORT_SHA}.jar"
+      else
+        echo "Error: JAR file not found"
+        exit 1
+      fi
   artifacts:
     name: "game-build-${CI_COMMIT_SHORT_SHA}"
     paths:
