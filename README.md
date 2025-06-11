@@ -1,4 +1,4 @@
-![Pai-Sho Board](src/resources/Pai-Sho-Board.png)
+![Pai-Sho Board](src/main/resources/Pai-Sho-Board.png)
 # Readme
 
 moin guys, changing to english keeping it more coherent language wise 
@@ -58,7 +58,7 @@ Everything regarding Rules
 <p>
 
 Books/Videos etc. you find helpful:  <br>
-[Pai-Sho-Board](/src/resources/Pai-Sho-Board.png)
+[Pai-Sho-Board](//Pai-Sho-Board.png)
 
 </p>
 
