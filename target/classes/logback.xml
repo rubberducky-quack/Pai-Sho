@@ -1,0 +1,15 @@
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{YYYY-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <!--
+        This is the root logger. It catches all logs from your application.
+    -->
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+    <!-- to get more detailed logs from your 'game' package: -->
+    <logger name="game" level="DEBUG"></logger>
+</configuration>
