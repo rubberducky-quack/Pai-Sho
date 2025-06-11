@@ -10,10 +10,12 @@ import game.board.Position;
 import game.engine.game_loop.turns.MovementController;
 import game.engine.game_loop.GameMode;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
 public class PlayerCenk implements Serializable {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private final String playername;

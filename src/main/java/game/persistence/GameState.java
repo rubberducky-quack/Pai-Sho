@@ -3,6 +3,7 @@ package game.persistence;
 import game.board.GameBoard;
 import game.player.PlayerCenk;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import java.util.List;
  * Used for saving and loading game sessions.
  */
 public class GameState implements Serializable {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private GameBoard board;

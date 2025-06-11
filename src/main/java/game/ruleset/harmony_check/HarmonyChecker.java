@@ -25,7 +25,7 @@ public class HarmonyChecker {
      *
      * @param gameBoard state
      * @param player whose harmonies will be counted/ tracked
-     * @return
+     * @return calculates current Harmony score
      */
     public static int calculateCurrentSimpleHarmonies(GameBoard gameBoard, PlayerCenk player) {
         List<Position> ownedStones = getAllPositionsOfPlayer(gameBoard, player);
@@ -50,9 +50,9 @@ public class HarmonyChecker {
 
     /**
      * checks if two pos form harmony pair todo if a harmony requires more stones in line allignment, this needs to be changed
-     * @param a
-     * @param b
-     * @return
+     * @param a Position of Object a
+     * @param b Position of Object b
+     * @return Harmony
      */
 
     private static boolean isSimpleHarmonyPair(Position a, Position b) {

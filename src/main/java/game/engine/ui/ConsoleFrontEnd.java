@@ -46,7 +46,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
                     List<AbstractStone> unplaced = currentPlayer.getStones()
                             .stream()
                             .filter(s -> !s.isPlacedOnBoard())
-                            .collect(Collectors.toList());
+                            .toList();
                     if (unplaced.isEmpty()) {
                         displayMessage("No unplaced stones left.");
                         continue;
@@ -57,7 +57,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
                         System.out.printf(" 2%d: %s%n", i + 1, s.toString());
                     }
 
-                    int chosenIndex = -1;
+                    int chosenIndex;
                     while (true) {
                         System.out.printf("Enter stone number (1–%d): ", unplaced.size());
                         String line = scanner.nextLine().trim();

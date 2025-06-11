@@ -49,9 +49,8 @@ public class GameLoopController {
         initializeBoardShape();
 
         // Create frontend with NO board reference
-        ConsoleFrontEnd consoleUI = new ConsoleFrontEnd(this.player1, this.player2);
 
-        this.frontend = consoleUI;
+        this.frontend = new ConsoleFrontEnd(this.player1, this.player2);
 
         // Initialize game state
         this.currentPlayer = player1;
@@ -93,7 +92,7 @@ public class GameLoopController {
     public boolean executePlace(PlayerCenk player, int stoneIndex,Position position) {
         List<AbstractStone> unplaced = player.getStones().stream()
                 .filter(s -> !s.isPlacedOnBoard())
-                .collect(Collectors.toList());
+                .toList();
         if (stoneIndex < 0 || stoneIndex >= unplaced.size()) {
             frontend.displayMessage("Invalid stone index. Placement failed.");
             return false;
