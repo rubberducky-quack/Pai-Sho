@@ -121,9 +121,6 @@ public class PlayerCenk implements Serializable {
                 break;
 
         }
-        //for (int i = 0; i < 10; i++) {
-          //  stones.add(new StandardStone(this, "StandardStone-" + (i + 1), color));
-        //}
     }
 
     public String getPlayername() {
