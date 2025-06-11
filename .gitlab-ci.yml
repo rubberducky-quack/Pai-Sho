@@ -115,7 +115,7 @@ dependency_scan:
   stage: quality # Run it in the same stage as Qodana
   extends: .maven_template
   script:
-    - mvn org.owasp:dependency-check-maven:check
+    - mvn org.owasp:dependency-check-maven:check -DnvdApiKey=$NVD_API_KEY
   artifacts:
     paths:
       - target/dependency-check-report.html
@@ -125,7 +125,7 @@ verify_job:
   stage: verify
   needs: ["test_job"]
   script:
-    - mvn $MAVEN_CLI_OPTS verify
+    - mvn $MAVEN_CLI_OPTS verify -DnvdApiKey=$NVD_API_KEY
 
 docker_build_push:
   extends: .docker_template
