@@ -1,88 +1,9 @@
-#-------------------------------------------------------------------------------#
-#               Qodana analysis is configured by qodana.yaml file               #
-#             https://www.jetbrains.com/help/qodana/qodana-yaml.html            #
-#-------------------------------------------------------------------------------#
 version: '1.0'
 
-# Use a more comprehensive inspection profile for better coverage
+
 profile:
   name: qodana.recommended
 
-# (Removed the “include: COMPLETE_DATASET” line because the file did not exist.)
-# If you want to bring in extra rule-sets, place them under qodana/includes/ and reference them here.
+projectJDK: '17'
 
-# Disable only specific problematic inspections
-exclude:
-  - name: VulnerableLibrariesLocal
-  - name: CheckDtdRefs
-  - name: Annotator
-  - name: HttpUrlsUsage
-    paths:
-      - "**/*.md"
-  - name: SpellCheckingInspection
-    paths:
-      - "**/*.properties"
-
-projectJDK: '23'
-
-# Bootstrap to ensure Maven dependencies are available
-bootstrap: |
-  mvn dependency:resolve
-  mvn dependency:resolve-sources
-
-# Install useful plugins for Java/Maven projects
-plugins:
-  - id: org.jetbrains.plugins.gradle
-  - id: com.intellij.java
-  - id: org.jetbrains.idea.maven
-
-# Use the latest JVM linter
-linter: 'jetbrains/qodana-jvm:2025.1'
-
-# Disable only specific problematic inspections
-exclude:
-  - name: VulnerableLibrariesLocal
-  - name: CheckDtdRefs
-  - name: Annotator
-  - name: HttpUrlsUsage
-    paths:
-      - "**/*.md"
-  - name: SpellCheckingInspection
-    paths:
-      - "**/*.properties"
-
-projectJDK: '23'
-
-# Bootstrap to ensure Maven dependencies are available
-bootstrap: |
-  mvn dependency:resolve
-  mvn dependency:resolve-sources
-
-# Install useful plugins for Java/Maven projects
-plugins:
-  - id: org.jetbrains.plugins.gradle
-  - id: com.intellij.java
-  - id: org.jetbrains.idea.maven
-
-# Use the latest JVM linter
-linter: 'jetbrains/qodana-jvm:2025.1'
-
-# Configure fail threshold for quality gates
 failThreshold: 50
-
-# Include test sources in analysis
-includeAbsent: false
-
-# Specify source roots explicitly
-sourceDirs:
-  - src/main/java
-  - src/test/java
-
-# Configure IDE settings for better analysis
-ide:
-  args:
-    - "-Didea.headless.statistics.device.id=qodana"
-    - "-Didea.application.info.value=Qodana"
-
-# Generate detailed reports
-reportDir: qodana-results

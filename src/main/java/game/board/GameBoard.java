@@ -3,14 +3,15 @@ package game.board;
 import game.pieces.AbstractStone;
 import game.player.PlayerCenk;
 
+import java.io.Serial;
 import java.util.Objects;
 import java.io.Serializable;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import java.util.Random;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GameBoard implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
     public static final int BOARD_WIDTH = 17;
     public static final int BOARD_HEIGHT = 17;
@@ -21,6 +22,7 @@ public class GameBoard implements Serializable {
 
     // --- Tile Class ---
     public static class Tile implements Serializable {
+        @Serial
         private static final long serialVersionUID = 1L;
 
         /** Internal x-coordinate (array index) of this tile */

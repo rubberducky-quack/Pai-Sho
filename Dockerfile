@@ -1,11 +1,26 @@
-FROM ubuntu:latest
-LABEL authors="giannicaputo"
+FROM maven:3.9-eclipse-temurin-17-focal AS builder
 
-ENTRYPOINT ["top", "-b"]
+WORKDIR /app
 
-ARG GITLAB_RUNNER_IMAGE_TYPE
-ARG GITLAB_RUNNER_IMAGE_TAG
-FROM gitlab/${GITLAB_RUNNER_IMAGE_TYPE}:${GITLAB_RUNNER_IMAGE_TAG}
+COPY pom.xml .
+RUN mvn dependency:go-offline
 
-RUN apk update
-RUN apk upgrade
+
+COPY src ./src
+
+
+RUN mvn package -DskipTests
+
+
+FROM eclipse-temurin:17-jre-focal
+
+
+WORKDIR /app
+
+
+COPY --from=builder /app/target/game-1.0-SNAPSHOT.jar app.jar
+
+# todo check if exposing is needed
+# EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

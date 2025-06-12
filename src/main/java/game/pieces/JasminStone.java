@@ -61,6 +61,6 @@ public class JasminStone extends AbstractStone {
     // Optional: Custom toString()
     @Override
     public String toString() {
-        return "Jasmin" + super.toString();
+        return "🌸 " + super.toString();
     }
 }

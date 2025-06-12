@@ -17,7 +17,7 @@ public class StandardStone extends AbstractStone {
      * Avoid using directly in code – only needed for deserialization fallback.
      */
     public StandardStone() {
-        super(null, "unnamed", "unknown");
+        super(null, "unnamed", "temp-color");
     }
 
     /**
@@ -57,8 +57,8 @@ public class StandardStone extends AbstractStone {
      */
     @Override
     public String toString() {
-        return super.toString();
+        return "◻ " + super.toString();
     }
 
-    // equals() and hashCode() are inherited from AbstractStone.
+
 }

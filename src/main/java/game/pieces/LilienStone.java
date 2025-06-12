@@ -56,6 +56,6 @@ public class LilienStone extends AbstractStone {
     // Optional: Custom toString() for easy identification
     @Override
     public String toString() {
-        return "Lily" + super.toString();
+        return "🌺 " + super.toString();
     }
 }

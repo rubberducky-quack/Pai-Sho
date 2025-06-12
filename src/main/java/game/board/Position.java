@@ -3,10 +3,13 @@ package game.board;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.io.Serial;
 import java.util.Objects;
 import java.io.Serializable;
 
 public class Position implements Serializable {
+    @Serial
     private static final long serialVersionUID = 1L;
     /**
      * x/y here represent HERE only their Array indices respectively (i.e. 0 to GameBoard.BOARD_WIDTH - 1)

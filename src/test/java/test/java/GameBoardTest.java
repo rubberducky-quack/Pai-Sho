@@ -128,7 +128,7 @@ class GameBoardTest {
     @Test
 void shouldPlaceStoneCorrectly() {
     // Create a test player and stone with correct constructor parameters
-    PlayerCenk player = new PlayerCenk("1", "TestPlayer");
+    PlayerCenk player = new PlayerCenk();
     AbstractStone stone = new StandardStone(player, "TestStone", "Red");
     Position position = Position.fromArrayIndex(8, 8);
 
