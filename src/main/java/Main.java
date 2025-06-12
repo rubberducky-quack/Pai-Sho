@@ -1,8 +1,9 @@
-import ch.qos.logback.classic.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import game.engine.game_loop.GameLoopController;
 
 public class Main {
-    private static Logger logger;
+    private static final Logger logger = LoggerFactory.getLogger(Main.class); // Initialized properly
 
     public static void main(String[] args) {
         try {
@@ -12,7 +13,6 @@ public class Main {
         } catch (Exception e) {
             logger.error("A critical error occurred, terminating the game.", e);
             System.out.println("\nGame terminated unexpectedly. Please see logs for details.");
-        } //hallo
+        }
     }
 }
-
