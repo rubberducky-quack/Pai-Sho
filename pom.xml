@@ -114,9 +114,21 @@
                 </configuration>
                 <executions>
                     <execution>
+                        <id>update-dependency-check-data</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>update-only</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>run-dependency-check</id>
+                        <phase>verify</phase>
                         <goals>
                             <goal>check</goal>
                         </goals>
+                        <configuration>
+                            <skipUpdate>true</skipUpdate>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
