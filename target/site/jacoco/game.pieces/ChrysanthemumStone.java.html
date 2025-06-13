@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChrysanthemumStone.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">game</a> &gt; <a href="index.source.html" class="el_package">game.pieces</a> &gt; <span class="el_source">ChrysanthemumStone.java</span></div><h1>ChrysanthemumStone.java</h1><pre class="source lang-java linenums">package game.pieces;
+
+import game.board.Position;
+import game.player.PlayerCenk;
+import java.util.Objects;
+
+/**
+ * Represents a Chrysanthemum stone that moves in an extended &quot;L&quot;-shape:
+ * 2 fields in one direction (horizontal/vertical) and then 2 fields perpendicular.
+ * Total movement range: 4 fields (2+2).
+ */
+public class ChrysanthemumStone extends AbstractStone {
+
+    /**
+     * Constructs a ChrysanthemumStone.
+     *
+     * @param owner     The player owner.
+     * @param stoneName A unique name for this stone (e.g., &quot;Chrys-1&quot;).
+     * @param color     The stone's color.
+     */
+    public ChrysanthemumStone(PlayerCenk owner, String stoneName, String color) {
+<span class="nc" id="L22">        super(owner, stoneName, color);</span>
+<span class="nc" id="L23">    }</span>
+
+    /**
+     * Validates if a move to `newPosition` is legal for a ChrysanthemumStone.
+     * Rule: Must move in a &quot;double-L&quot;-shape (2 fields in one direction + 2 fields perpendicular).
+     * Does NOT check board state (occupancy, playability).
+     *
+     * @param newPosition The potential target position. Must not be null.
+     * @return true if the move pattern is valid, false otherwise.
+     */
+    @Override
+    public boolean isValidMove(Position newPosition) {
+<span class="nc" id="L35">        Objects.requireNonNull(newPosition, &quot;New position cannot be null for isValidMove check.&quot;);</span>
+
+        // 1. Must be on the board to move
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        if (!isPlacedOnBoard()) {</span>
+<span class="nc" id="L39">            return false;</span>
+        }
+
+        // 2. Cannot move to the same position
+<span class="nc" id="L43">        Position currentPos = getPosition();</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (currentPos.equals(newPosition)) {</span>
+<span class="nc" id="L45">            return false;</span>
+        }
+
+        // 3. Calculate coordinate differences
+<span class="nc" id="L49">        int dx = Math.abs(currentPos.getX() - newPosition.getX());</span>
+<span class="nc" id="L50">        int dy = Math.abs(currentPos.getY() - newPosition.getY());</span>
+
+        // 4. Check for &quot;double-L&quot;-shape movement (2-2 pattern)
+<span class="nc bnc" id="L53" title="All 4 branches missed.">        return (dx == 2 &amp;&amp; dy == 2);</span>
+    }
+
+    // Optional: Custom toString() for easy identification
+    @Override
+    public String toString() {
+<span class="nc" id="L59">        return &quot;🌼 &quot; + super.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
