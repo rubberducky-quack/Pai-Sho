@@ -197,11 +197,15 @@
 
 
                             <execution>
-                            <goals>
-                                <goal>update-only</goal>
-                            </goals>
+                                <id>run-dependency-check</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                                <configuration>
+                                    <skipUpdate>true</skipUpdate>
+                                </configuration>
                             </execution>
-
                         </executions>
                     </plugin>
 
