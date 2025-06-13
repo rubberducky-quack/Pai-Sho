@@ -115,7 +115,7 @@ dependency_scan:
   tags:
     - docker
   script:
-    - mvn org.owasp:dependency-check-maven:check \
+    - mvn -o org.owasp:dependency-check-maven:check \  
       -DnvdApiKey=$NVD_API_KEY \
       -Ddependency-check.failOnError=false
   artifacts:
@@ -129,7 +129,7 @@ verify_job:
     - docker
   needs: ["test_job"]
   script:
-    - mvn $MAVEN_CLI_OPTS verify -DnvdApiKey=$NVD_API_KEY
+    - mvn -o $MAVEN_CLI_OPTS verify -DnvdApiKey=$NVD_API_KEY
 
 docker_build_push:
   <<: *docker_template
