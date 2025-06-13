@@ -21,6 +21,6 @@ WORKDIR /app
 COPY --from=builder /app/target/game-1.0-SNAPSHOT.jar app.jar
 
 # todo check if exposing is needed
-# EXPOSE 8080
+EXPOSE 8088
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
