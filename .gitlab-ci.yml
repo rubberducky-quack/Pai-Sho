@@ -115,9 +115,7 @@ dependency_scan:
   tags:
     - docker
   script:
-    - mvn -o org.owasp:dependency-check-maven:check \
-      -DnvdApiKey=$NVD_API_KEY \
-      -Ddependency-check.failOnError=false
+    - mvn -o org.owasp:dependency-check-maven:check -DnvdApiKey=$NVD_API_KEY -Ddependency-check.failOnError=false
   artifacts:
     paths:
       - target/dependency-check-report.html
