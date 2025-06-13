@@ -174,15 +174,19 @@
             <id>dependency-check</id>
             <build>
                 <plugins>
-                    <!-- MOVE THE ENTIRE PLUGIN DEFINITION INSIDE THIS PROFILE -->
+
                     <plugin>
                         <groupId>org.owasp</groupId>
                         <artifactId>dependency-check-maven</artifactId>
                         <version>12.1.3</version>
+
+
                         <configuration>
                             <dataDirectory>${project.build.directory}/dependency-check-data</dataDirectory>
                         </configuration>
+
                         <executions>
+
                             <execution>
                                 <id>update-dependency-check-data</id>
                                 <phase>generate-sources</phase>
@@ -190,6 +194,8 @@
                                     <goal>update-only</goal>
                                 </goals>
                             </execution>
+
+
                             <execution>
                                 <id>run-dependency-check</id>
                                 <phase>verify</phase>
@@ -202,6 +208,7 @@
                             </execution>
                         </executions>
                     </plugin>
+
                 </plugins>
             </build>
         </profile>

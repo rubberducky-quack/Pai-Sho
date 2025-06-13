@@ -116,7 +116,7 @@ verify_job:
   stage: verify
   tags:
     - docker
-  needs: ["test_job"]
+  needs: ["build_job", "test_job"]
   script:
     - mvn $MAVEN_CLI_OPTS -Pdependency-check verify -DnvdApiKey=$NVD_API_KEY
   artifacts:
