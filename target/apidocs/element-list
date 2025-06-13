@@ -1,9 +1,0 @@
-unnamed package
-game.board
-game.engine.game_loop
-game.engine.game_loop.turns
-game.engine.ui
-game.persistence
-game.pieces
-game.player
-game.ruleset.harmony_check

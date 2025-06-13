@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"game.board"},{"l":"game.engine.game_loop"},{"l":"game.engine.game_loop.turns"},{"l":"game.engine.ui"},{"l":"game.persistence"},{"l":"game.pieces"},{"l":"game.player"},{"l":"game.ruleset.harmony_check"}];updateSearchResults();
