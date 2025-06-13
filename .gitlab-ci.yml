@@ -109,16 +109,6 @@ qodana_scan:
     expose_as: "Qodana Scan Report"
     when: always
 
-dependency_scan:
-  <<: *maven_template
-  stage: quality
-  tags:
-    - docker
-  script:
-    - mvn -o org.owasp:dependency-check-maven:check -DnvdApiKey=$NVD_API_KEY -Ddependency-check.failOnError=false
-  artifacts:
-    paths:
-      - target/dependency-check-report.html
 
 verify_job:
   <<: *maven_template
@@ -128,6 +118,10 @@ verify_job:
   needs: ["test_job"]
   script:
     - mvn -o $MAVEN_CLI_OPTS verify -DnvdApiKey=$NVD_API_KEY
+  artifacts:
+    when: always
+    paths:
+      - target/dependency-check-report.html
 
 docker_build_push:
   <<: *docker_template
