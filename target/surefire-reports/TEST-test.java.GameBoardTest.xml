@@ -12,7 +12,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="DE"/>
     <property name="sun.boot.library.path" value="/Users/giannicaputo/Library/Java/JavaVirtualMachines/ms-17.0.15/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/giannicaputo/Desktop/dev/Uni Code/Info 2 Projekt/code-avengers-sose25-info-2-prakti/target/surefire/surefirebooter-20250613150130834_3.jar /Users/giannicaputo/Desktop/dev/Uni Code/Info 2 Projekt/code-avengers-sose25-info-2-prakti/target/surefire 2025-06-13T15-01-30_781-jvmRun1 surefire-20250613150130834_1tmp surefire_0-20250613150130834_2tmp"/>
+    <property name="sun.java.command" value="/Users/giannicaputo/Desktop/dev/Uni Code/Info 2 Projekt/code-avengers-sose25-info-2-prakti/target/surefire/surefirebooter-20250613150225105_3.jar /Users/giannicaputo/Desktop/dev/Uni Code/Info 2 Projekt/code-avengers-sose25-info-2-prakti/target/surefire 2025-06-13T15-02-25_050-jvmRun1 surefire-20250613150225105_1tmp surefire_0-20250613150225105_2tmp"/>
     <property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/Users/giannicaputo/Desktop/dev/Uni Code/Info 2 Projekt/code-avengers-sose25-info-2-prakti/target/test-classes:/Users/giannicaputo/Desktop/dev/Uni Code/Info 2 Projekt/code-avengers-sose25-info-2-prakti/target/classes:/Users/giannicaputo/.m2/repository/org/junit/jupiter/junit-jupiter/5.9.3/junit-jupiter-5.9.3.jar:/Users/giannicaputo/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.9.3/junit-jupiter-api-5.9.3.jar:/Users/giannicaputo/.m2/repository/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar:/Users/giannicaputo/.m2/repository/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.jar:/Users/giannicaputo/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.9.3/junit-jupiter-params-5.9.3.jar:/Users/giannicaputo/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.9.3/junit-jupiter-engine-5.9.3.jar:/Users/giannicaputo/.m2/repository/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.jar:/Users/giannicaputo/.m2/repository/org/testng/testng/7.8.0/testng-7.8.0.jar:/Users/giannicaputo/.m2/repository/com/beust/jcommander/1.82/jcommander-1.82.jar:/Users/giannicaputo/.m2/repository/org/webjars/jquery/3.6.1/jquery-3.6.1.jar:/Users/giannicaputo/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/Users/giannicaputo/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.15.2/jackson-databind-2.15.2.jar:/Users/giannicaputo/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.15.2/jackson-annotations-2.15.2.jar:/Users/giannicaputo/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.15.2/jackson-core-2.15.2.jar:/Users/giannicaputo/.m2/repository/commons-codec/commons-codec/1.14/commons-codec-1.14.jar:/Users/giannicaputo/.m2/repository/org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar:/Users/giannicaputo/.m2/repository/ch/qos/logback/logback-classic/1.5.13/logback-classic-1.5.13.jar:/Users/giannicaputo/.m2/repository/ch/qos/logback/logback-core/1.5.13/logback-core-1.5.13.jar:"/>
@@ -28,7 +28,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="/Users/giannicaputo/Desktop/dev/Uni Code/Info 2 Projekt/code-avengers-sose25-info-2-prakti/target/surefire/surefirebooter-20250613150130834_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/giannicaputo/Desktop/dev/Uni Code/Info 2 Projekt/code-avengers-sose25-info-2-prakti/target/surefire/surefirebooter-20250613150225105_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="java.runtime.version" value="17.0.15+6-LTS"/>
@@ -57,7 +57,7 @@
     <property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="java.class.version" value="61.0"/>
   </properties>
-  <testcase name="shouldReturnCorrectLogicalTile" classname="test.java.GameBoardTest" time="0.02"/>
+  <testcase name="shouldReturnCorrectLogicalTile" classname="test.java.GameBoardTest" time="0.019"/>
   <testcase name="shouldCheckIfPositionIsOccupied" classname="test.java.GameBoardTest" time="0.002"/>
   <testcase name="shouldPlaceStoneCorrectly" classname="test.java.GameBoardTest" time="0.018">
     <system-out><![CDATA[Board Log: Stone 'TestStone' for Player 1 placed at (0, 0).
@@ -66,7 +66,7 @@ Board log: Tile at logical position: (-8, -8) playable: false
 Placement failed: Tile (-8, -8) is not playable.
 ]]></system-out>
   </testcase>
-  <testcase name="shouldReturnCorrectTile" classname="test.java.GameBoardTest" time="0.001"/>
+  <testcase name="shouldReturnCorrectTile" classname="test.java.GameBoardTest" time="0.002"/>
   <testcase name="shouldSetTilePlayableLogical" classname="test.java.GameBoardTest" time="0.001">
     <system-out><![CDATA[Board log: Tile at logical position: (0, 0) playable: false
 Board log: Tile at logical position: (0, 0) playable: true
@@ -77,5 +77,5 @@ Board log: Tile at logical position: (0, 0) playable: true
   <testcase name="getHeight" classname="test.java.GameBoardTest" time="0.001"/>
   <testcase name="shouldValidateLogicalPositionCorrectly" classname="test.java.GameBoardTest" time="0.0"/>
   <testcase name="getWidth" classname="test.java.GameBoardTest" time="0.0"/>
-  <testcase name="isValidPosition" classname="test.java.GameBoardTest" time="0.0"/>
+  <testcase name="isValidPosition" classname="test.java.GameBoardTest" time="0.001"/>
 </testsuite>
