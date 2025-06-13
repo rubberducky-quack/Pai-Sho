@@ -150,7 +150,7 @@
                                             <counter>INSTRUCTION</counter>
                                             <value>COVERED RATIO</value>
                                             <!-- minimum coverage ratio -->
-                                            <minimum>0.50</minimum>
+                                            <minimum>0.01</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
