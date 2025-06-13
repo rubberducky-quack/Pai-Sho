@@ -134,21 +134,20 @@ verify_job:
 docker_build_push:
   <<: *docker_template
   stage: deploy
-  tags:
-    - docker
   needs: ["build_job"]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker buildx create --name my-builder --driver docker-container --use || true
-    - >
-      docker buildx build 
-        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" 
-        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" 
-        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" 
-        --push 
+    - |
+      docker buildx build \
+        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" \
+        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" \
+        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" \
+        --push \
         --file Dockerfile .
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 
 docker_release:
   <<: *docker_template
