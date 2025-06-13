@@ -60,7 +60,7 @@ build_job:
   tags:
     - docker
   script:
-    - mvn $MAVEN_CLI_OPTS clean package -DskipTests
+    - mvn $MAVEN_CLI_OPTS clean install -DskipTests
   artifacts:
     paths:
       - target/
