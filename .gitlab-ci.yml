@@ -24,6 +24,7 @@ variables:
       prefix: "${CI_PROJECT_NAME}"
     paths:
       - .m2/repository
+      - target/dependency-check-data
     policy: pull-push
 
 .docker_template: &docker_template
