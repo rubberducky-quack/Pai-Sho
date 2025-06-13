@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MovementController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">game</a> &gt; <a href="index.source.html" class="el_package">game.engine.game_loop.turns</a> &gt; <span class="el_source">MovementController.java</span></div><h1>MovementController.java</h1><pre class="source lang-java linenums">package game.engine.game_loop.turns;
+
+import game.board.GameBoard;
+import game.board.Position;
+import game.pieces.AbstractStone;
+import game.player.PlayerCenk;
+
+import java.util.Objects; // For null checks
+
+// NOTE: AI genned comments as my head spins lol
+
+/**
+ * Handles the logic for validating and executing the movement of a src.main.game piece (abstractStone)
+ * from a starting position to an ending position on the GameBoard.
+ * This class centralizes the core rules for a basic move action.
+ */
+<span class="nc" id="L17">public class MovementController {</span>
+
+    /**
+     * Attempts to move a stone owned by the current player from a start position to an end position.
+     *
+     * This method performs several validation checks:
+     * 1. Checks for null inputs.
+     * 2. Validates that start and end positions are within board boundaries.
+     * 3. Ensures the start and end positions are different.
+     * 4. Verifies that a stone exists at the start position.
+     * 5. Confirms the stone at the start position belongs to the currentPlayer.
+     * 6. Checks if the destination tile is playable.
+     * 7. Checks if the destination tile is unoccupied.
+     * 8. (Optional but Recommended) Delegates to the stone's `isValidMove` method to check piece-specific movement rules.
+     *
+     * If all checks pass, it updates the GameBoard by moving the stone and updates the stone's internal position.
+     *
+     * @param board         The current state of the src.main.game board. Must not be null.
+     * @param startPosition The starting position of the piece to move (must contain valid array indices). Must not be null.
+     * @param endPosition   The target position to move the piece to (must contain valid array indices). Must not be null.
+     * @param currentPlayer The player attempting the move. Must not be null.
+     * @return true if the move was successfully validated and executed, false otherwise (with error messages printed to System.err).
+     */
+    public boolean movePiece(GameBoard board, Position startPosition, Position endPosition, PlayerCenk currentPlayer) {
+
+        // --- 1. Input Validation ---
+        try {
+<span class="nc" id="L44">            Objects.requireNonNull(board, &quot;GameBoard cannot be null.&quot;);</span>
+<span class="nc" id="L45">            Objects.requireNonNull(startPosition, &quot;Start Position cannot be null.&quot;);</span>
+<span class="nc" id="L46">            Objects.requireNonNull(endPosition, &quot;End Position cannot be null.&quot;);</span>
+<span class="nc" id="L47">            Objects.requireNonNull(currentPlayer, &quot;Current Player cannot be null.&quot;);</span>
+<span class="nc" id="L48">        } catch (NullPointerException e) {</span>
+<span class="nc" id="L49">            System.err.println(&quot;Movement Error: &quot; + e.getMessage());</span>
+<span class="nc" id="L50">            return false;</span>
+<span class="nc" id="L51">        }</span>
+
+        // --- 2. Board Boundary and Position Validation ---
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (!board.isValidPosition(startPosition)) {</span>
+<span class="nc" id="L55">            System.err.println(&quot;Movement Error: Start position &quot; + startPosition + &quot; [&quot;+ startPosition.toArrayString() +&quot;] is outside the board.&quot;);</span>
+<span class="nc" id="L56">            return false;</span>
+        }
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (!board.isValidPosition(endPosition)) {</span>
+<span class="nc" id="L59">            System.err.println(&quot;Movement Error: End position &quot; + endPosition + &quot; [&quot;+ endPosition.toArrayString() +&quot;] is outside the board.&quot;);</span>
+<span class="nc" id="L60">            return false;</span>
+        }
+
+        // --- 3. Ensure Different Start/End ---
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (startPosition.equals(endPosition)) {</span>
+<span class="nc" id="L65">            System.err.println(&quot;Movement Error: Start and end positions cannot be the same (&quot; + startPosition + &quot;).&quot;);</span>
+            // Displaying an info message might be better if this isn't strictly an error
+            // System.out.println(&quot;Movement Info: Start and end positions are the same. No move performed.&quot;);
+<span class="nc" id="L68">            return false; // Moving to the same spot is not a valid src.main.game turn action</span>
+        }
+
+        // --- Get Tiles and Stone (safe now due to boundary checks) ---
+<span class="nc" id="L72">        GameBoard.Tile startTile = board.getTile(startPosition);</span>
+<span class="nc" id="L73">        GameBoard.Tile endTile = board.getTile(endPosition);</span>
+<span class="nc" id="L74">        AbstractStone stoneToMove = startTile.getStone();</span>
+
+        // --- 4. Check if Stone Exists at Start ---
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        if (stoneToMove == null) {</span>
+<span class="nc" id="L78">            System.err.println(&quot;Movement Error: No stone found at start position &quot; + startPosition + &quot;.&quot;);</span>
+<span class="nc" id="L79">            return false;</span>
+        }
+
+        // --- 5. Check Ownership ---
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (!stoneToMove.getOwner().equals(currentPlayer)) {</span>
+<span class="nc" id="L84">            System.err.println(&quot;Movement Error: Player &quot; + currentPlayer.getPlayername() + &quot; (ID: &quot; + currentPlayer.getID() + &quot;) does not own the stone '&quot; + stoneToMove.getName() + &quot;' at &quot; + startPosition + &quot; (Owned by &quot; + stoneToMove.getOwner().getPlayername() + &quot; ID: &quot; + stoneToMove.getOwner().getID() +&quot;).&quot;);</span>
+<span class="nc" id="L85">            return false;</span>
+        }
+
+        // --- 6. Check Destination Playable ---
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (!endTile.isPlayable()) {</span>
+<span class="nc" id="L90">            System.err.println(&quot;Movement Error: Destination tile &quot; + endPosition + &quot; is not playable.&quot;);</span>
+<span class="nc" id="L91">            return false;</span>
+        }
+
+        // --- 7. Check Destination Occupancy ---
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (endTile.isOccupied()) {</span>
+<span class="nc" id="L96">            System.err.println(&quot;Movement Error: Destination tile &quot; + endPosition + &quot; is already occupied by '&quot; + endTile.getStone().getName() + &quot;' (Owner: &quot; + endTile.getStone().getOwner().getPlayername() + &quot;).&quot;);</span>
+<span class="nc" id="L97">            return false;</span>
+        }
+
+        // --- 8. Check Stone-Specific Movement Rules ---
+        // This delegates validation of the *type* of move (e.g., orthogonal, distance) to the stone itself.
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        if (!stoneToMove.isValidMove(endPosition)) {</span>
+<span class="nc" id="L103">            System.err.println(&quot;Movement Error: The move from &quot; + startPosition + &quot; to &quot; + endPosition + &quot; is not valid for the stone type '&quot; + stoneToMove.getName() + &quot;'.&quot;);</span>
+            // The stone's isValidMove method might print more specific reasons.
+<span class="nc" id="L105">            return false;</span>
+        }
+
+        // --- All Validations Passed: Execute the Move ---
+<span class="nc" id="L109">        startTile.setStone(null);       // Remove stone reference from the starting tile</span>
+<span class="nc" id="L110">        endTile.setStone(stoneToMove); // Add stone reference to the ending tile</span>
+
+        // CRUCIAL: Update the stone's internal knowledge of its position
+<span class="nc" id="L113">        stoneToMove.setPosition(endPosition);</span>
+
+        // --- Success Feedback ---
+<span class="nc" id="L116">        System.out.println(&quot;Movement Success: Moved '&quot; + stoneToMove.getName() + &quot;' from &quot; + startPosition + &quot; to &quot; + endPosition + &quot; for &quot; + currentPlayer.getPlayername() + &quot;.&quot;);</span>
+<span class="nc" id="L117">        return true;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
