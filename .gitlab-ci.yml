@@ -134,10 +134,11 @@ qodana_scan:
 verify_job:
   <<: *maven_template
   stage: verify
-  needs: ["build_job", "test_job", "seed_dependency_db"]
+  tags:
+    - docker
+  needs: ["build_job", "test_job"]
   script:
-    - mvn $MAVEN_CLI_OPTS verify -Pdependency-check \
-      -DnvdApiKey=$NVD_API_KEY
+    - mvn $MAVEN_CLI_OPTS verify -Pdependency-check -DnvdApiKey=$NVD_API_KEY
   artifacts:
     when: always
     paths:
