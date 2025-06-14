@@ -41,6 +41,7 @@ variables:
 # 4. STAGES
 # =================================================================
 stages:
+  - prepare
   - build
   - test
   - quality
@@ -53,6 +54,23 @@ stages:
 sast:
   tags:
     - docker
+
+seed_dependency_db:
+  <<: *maven_template
+  stage: prepare
+  script:
+    - mvn org.owasp:dependency-check-maven:9.2.0:update \
+      -DnvdApiKey=$NVD_API_KEY \
+      -Ddependency-check.data.directory=target/dependency-check-data
+  # cache the data-directory so verify_job can reuse it
+  cache:
+    key:
+      files:
+        - pom.xml
+      prefix: "${CI_PROJECT_NAME}"
+    paths:
+      - target/dependency-check-data
+    policy: pull-push
 
 build_job:
   <<: *maven_template
@@ -114,11 +132,10 @@ qodana_scan:
 verify_job:
   <<: *maven_template
   stage: verify
-  tags:
-    - docker
-  needs: ["build_job", "test_job"]
+  needs: ["build_job", "test_job", "seed_dependency_db"]
   script:
-    - mvn $MAVEN_CLI_OPTS verify -Pdependency-check -DnvdApiKey=$NVD_API_KEY
+    - mvn $MAVEN_CLI_OPTS verify -Pdependency-check \
+      -DnvdApiKey=$NVD_API_KEY
   artifacts:
     when: always
     paths:
