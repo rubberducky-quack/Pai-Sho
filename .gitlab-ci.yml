@@ -9,7 +9,7 @@ include:
 # =================================================================
 variables:
   SAST_EXCLUDED_ANALYZERS: "brakeman,sobelow"
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN -Djavax.net.debug=all"
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
 
 # =================================================================
