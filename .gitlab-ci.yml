@@ -121,8 +121,10 @@ verify_job:
   needs: ["build_job", "test_job"]
   script:
     - echo "--- Verifying environment variables ---"
-    - env | grep NVD_API_KEY || echo "NVD_API_KEY not found in environment"
-    - echo "-------------------------------------"
+    - env | grep NVD_API_KEY
+    - echo "--- Running direct network test from CI runner ---"
+    - 'curl -H "apiKey: $NVD_API_KEY" -v "https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=cpe:2.3:o:microsoft:windows_10:1607:*:*:*:*:*:*:*"'
+    - echo "--- End of network test. Starting Maven build... ---"
     - mvn $MAVEN_CLI_OPTS verify -Pdependency-check
   artifacts:
     when: always
