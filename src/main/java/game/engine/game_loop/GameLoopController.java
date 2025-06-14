@@ -9,6 +9,10 @@ import game.pieces.AbstractStone;
 import game.board.Position;
 import game.ruleset.harmony_check.HarmonyChecker;
 import game.ruleset.harmony_check.WinCheck;
+import game.persistence.GameState;
+import game.engine.ui.SpectatorView;
+
+
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -25,6 +29,7 @@ public class GameLoopController {
     private final FrontendInterface frontend;
     private final MovementController movementController;
     private final GameMode gameMode;
+    private final GameState gameState;
 
     public GameLoopController() {
         Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
@@ -55,6 +60,9 @@ public class GameLoopController {
         this.currentPlayer = player1;
         this.gameRunning = false;
         this.turnCounter = 0;
+
+        this.gameState = new GameState(this.gameBoard, List.of(player1, player2), 0);
+
 
         System.out.println("\nSetup Complete. Starting Game...");
     }
@@ -99,7 +107,7 @@ public class GameLoopController {
 
         AbstractStone stoneToPlace = unplaced.get(stoneIndex);
 
-        boolean success = gameBoard.placeStone(position, stoneToPlace);
+        boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard, gameState);
         if (success) {
             return true;
         } else {
@@ -109,7 +117,7 @@ public class GameLoopController {
     }
 
     public boolean executeMove(PlayerCenk player, Position start, Position end) {
-        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController);
+        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController,gameState);
 
         if (!success) {
             frontend.displayMessage("Move failed. Please try again.");
@@ -157,6 +165,7 @@ public class GameLoopController {
         gameRunning = true;
         turnCounter = 1;
 
+
         updateHarmonyCounts();
 
         while (gameRunning) {
@@ -193,6 +202,8 @@ public class GameLoopController {
             if (!turnCompleted) {
                 continue; // Retry the turn
             }
+
+            gameState.notifyObservers();
 
             // State update and win check
             updateHarmonyCounts();
@@ -250,6 +261,7 @@ public class GameLoopController {
     
     private void advanceTurn() {
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
+        gameState.setCurrentPlayerIndex((currentPlayer == player1) ? 0 : 1);
     }
 
     private void updateHarmonyCounts() {
@@ -299,5 +311,8 @@ public class GameLoopController {
         }
         System.out.println("Harmony goal: " + goal);
         return goal;
+    }
+    public GameState getGameState() {
+        return this.gameState;
     }
 }

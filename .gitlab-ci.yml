@@ -24,7 +24,6 @@ variables:
       prefix: "${CI_PROJECT_NAME}"
     paths:
       - .m2/repository
-      - target/dependency-check-data
     policy: pull-push
 
 .docker_template: &docker_template
@@ -60,7 +59,7 @@ build_job:
   tags:
     - docker
   script:
-    - mvn $MAVEN_CLI_OPTS clean install -DskipTests
+    - mvn $MAVEN_CLI_OPTS clean package -DskipTests
   artifacts:
     paths:
       - target/
@@ -110,19 +109,25 @@ qodana_scan:
     expose_as: "Qodana Scan Report"
     when: always
 
+dependency_scan:
+  <<: *maven_template
+  stage: quality
+  tags:
+    - docker
+  script:
+    - mvn org.owasp:dependency-check-maven:check -DnvdApiKey=$NVD_API_KEY
+  artifacts:
+    paths:
+      - target/dependency-check-report.html
 
 verify_job:
   <<: *maven_template
   stage: verify
   tags:
     - docker
-  needs: ["build_job", "test_job"]
+  needs: ["test_job"]
   script:
-    - mvn $MAVEN_CLI_OPTS verify -Pdependency-check -DnvdApiKey=$NVD_API_KEY
-  artifacts:
-    when: always
-    paths:
-      - target/dependency-check-report.html
+    - mvn $MAVEN_CLI_OPTS verify -DnvdApiKey=$NVD_API_KEY
 
 docker_build_push:
   <<: *docker_template
@@ -133,12 +138,12 @@ docker_build_push:
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker buildx create --name my-builder --driver docker-container --use || true
-    - |
-      docker buildx build \
-        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" \
-        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" \
-        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" \
-        --push \
+    - >
+      docker buildx build 
+        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" 
+        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" 
+        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" 
+        --push 
         --file Dockerfile .
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -152,13 +157,13 @@ docker_release:
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker buildx create --name my-builder --driver docker-container --use || true
-    - |
-      docker buildx build \
-        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" \
-        --tag "$CI_REGISTRY_IMAGE:latest" \
-        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" \
-        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" \
-        --push \
+    - >
+      docker buildx build 
+        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" 
+        --tag "$CI_REGISTRY_IMAGE:latest" 
+        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" 
+        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" 
+        --push 
         --file Dockerfile .
   rules:
     - if: $CI_COMMIT_TAG

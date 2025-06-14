@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import game.board.GameBoard;
 import game.pieces.*;
+import game.persistence.GameState;
 import game.board.Position;
 import game.engine.game_loop.turns.MovementController;
 import game.engine.game_loop.GameMode;
@@ -180,10 +181,11 @@ public class PlayerCenk implements Serializable {
      * This method assumes the stone belongs to the player and is unplaced.
      * GameBoard handles tile validity checks.
      */
-    public boolean placeStoneOnBoard(AbstractStone stone, Position position, GameBoard board) {
+    public boolean placeStoneOnBoard(AbstractStone stone, Position position, GameBoard board, GameState state) {
         Objects.requireNonNull(stone, "Stone cannot be null for placement.");
         Objects.requireNonNull(position, "Position cannot be null for placement.");
         Objects.requireNonNull(board, "GameBoard cannot be null for placement.");
+        Objects.requireNonNull(state, "State cannot be null for placement");
 
         if (!this.stones.contains(stone) || !stone.getOwner().equals(this)) {
             System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " does not belong to " + this.playername);
@@ -193,8 +195,11 @@ public class PlayerCenk implements Serializable {
             System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " is already placed.");
             return false;
         }
+        boolean success = board.placeStone(position, stone);
+        if (success) {
+        }
 
-        return board.placeStone(position, stone);
+        return success;
     }
 
     /**
@@ -202,11 +207,12 @@ public class PlayerCenk implements Serializable {
      * Performs initial check for stone ownership.
      * MovementController handles detailed validation and board updates.
      */
-    public boolean moveStoneWithController(Position startPosition, Position endPosition, GameBoard board, MovementController movementController) {
+    public boolean moveStoneWithController(Position startPosition, Position endPosition, GameBoard board, MovementController movementController, GameState state) {
         Objects.requireNonNull(startPosition, "Start position cannot be null for move.");
         Objects.requireNonNull(endPosition, "End position cannot be null for move.");
         Objects.requireNonNull(board, "GameBoard cannot be null for move.");
         Objects.requireNonNull(movementController, "MovementController cannot be null for move.");
+        Objects.requireNonNull(state, "State cannot be null");
 
         if (!board.isValidPosition(startPosition)) {
             System.err.println("Move Error (PlayerCenk): Invalid start position " + startPosition);
@@ -222,7 +228,10 @@ public class PlayerCenk implements Serializable {
             return false;
         }
 
-        return movementController.movePiece(board, startPosition, endPosition, this);
+        boolean success = movementController.movePiece(board, startPosition, endPosition, this);
+        if (success) {
+        }
+        return success;
     }
 
     // --- Overrides ---

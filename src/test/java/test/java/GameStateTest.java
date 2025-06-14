@@ -7,6 +7,7 @@ import game.persistence.GameState;
 import game.player.PlayerCenk;
 import game.pieces.AbstractStone;
 import game.pieces.StandardStone;
+import game.engine.ui.SpectatorView;
 
 import java.util.List;
 
@@ -33,11 +34,13 @@ public class GameStateTest {
         }
 
 
-
         // 3. Erstelle GameState
         GameState gameState = new GameState();
         gameState.setPlayers(List.of(player));
         gameState.setBoard(board);
+
+        //3.1 ✅ Beobachter hinzfügen (SpectatorView registrieren)
+        gameState.registerObserver(new SpectatorView());
 
         // 4. Speicher als JSON
         String filename = "gameState.json";
@@ -73,4 +76,5 @@ public class GameStateTest {
             }
         }
     }
+
 }
