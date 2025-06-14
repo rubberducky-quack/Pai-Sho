@@ -120,7 +120,10 @@ verify_job:
     - docker
   needs: ["build_job", "test_job"]
   script:
-    - 'mvn $MAVEN_CLI_OPTS verify -Pdependency-check -DnvdApiKey=$NVD_API_KEY'
+    - echo "--- Verifying environment variables ---"
+    - env | grep NVD_API_KEY || echo "NVD_API_KEY not found in environment"
+    - echo "-------------------------------------"
+    - mvn $MAVEN_CLI_OPTS verify -Pdependency-check
   artifacts:
     when: always
     paths:
