@@ -9,7 +9,7 @@ include:
 # =================================================================
 variables:
   SAST_EXCLUDED_ANALYZERS: "brakeman,sobelow"
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN -Djavax.net.debug=all"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN"
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
 
 # =================================================================
@@ -119,9 +119,6 @@ verify_job:
   tags:
     - docker
   needs: ["build_job", "test_job"]
-  before_script:
-    - apt-get update -y
-    - apt-get install -y --reinstall ca-certificates
   script:
     - mvn $MAVEN_CLI_OPTS verify -Pdependency-check
   artifacts:
