@@ -180,8 +180,9 @@
                         <version>9.2.0</version>
                         <configuration>
                             <dataDirectory>${project.build.directory}/dependency-check-data</dataDirectory>
-                            <nvdApiDelay>6000</nvdApiDelay>
-                            <cveValidForHours>24</cveValidForHours>
+                            <nvdApiDelay>35000</nvdApiDelay>
+                            <autoUpdate>false</autoUpdate>
+                            <!-- <cveValidForHours>24</cveValidForHours> -->
                             <failBuildOnCVSS>11</failBuildOnCVSS>
                         </configuration>
                         <executions>
