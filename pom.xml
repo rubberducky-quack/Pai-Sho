@@ -180,6 +180,7 @@
                         <version>9.2.0</version>
                         <configuration>
                             <dataDirectory>${project.build.directory}/dependency-check-data</dataDirectory>
+                            <nvdApiDelay>3000</nvdApiDelay>
                         </configuration>
                         <executions>
                             <execution>
