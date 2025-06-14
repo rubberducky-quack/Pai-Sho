@@ -119,12 +119,10 @@ verify_job:
   tags:
     - docker
   needs: ["build_job", "test_job"]
+  before_script:
+    - apt-get update -y
+    - apt-get install -y --reinstall ca-certificates
   script:
-    - echo "--- Verifying environment variables ---"
-    - env | grep NVD_API_KEY
-    - echo "--- Running direct network test from CI runner ---"
-    - 'curl -H "apiKey: $NVD_API_KEY" -v "https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=cpe:2.3:o:microsoft:windows_10:1607:*:*:*:*:*:*:*"'
-    - echo "--- End of network test. Starting Maven build... ---"
     - mvn $MAVEN_CLI_OPTS verify -Pdependency-check
   artifacts:
     when: always
