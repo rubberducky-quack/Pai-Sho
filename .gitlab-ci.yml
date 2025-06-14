@@ -58,6 +58,8 @@ sast:
 seed_dependency_db:
   <<: *maven_template
   stage: prepare
+  tags:
+    - docker
   script:
     - mvn org.owasp:dependency-check-maven:9.2.0:update \
       -DnvdApiKey=$NVD_API_KEY \
