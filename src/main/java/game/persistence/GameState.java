@@ -1,11 +1,14 @@
 package game.persistence;
 
-import game.board.GameBoard;
-import game.player.PlayerCenk;
+        import game.board.GameBoard;
+        import game.player.PlayerCenk;
 
-import java.io.Serial;
-import java.io.Serializable;
-import java.util.List;
+
+        import java.io.Serial;
+        import java.io.Serializable;
+        import java.util.List;
+        import java.util.ArrayList;
+
 
 /**
  * Represents the full state of an ongoing game.
@@ -18,6 +21,9 @@ public class GameState implements Serializable {
     private GameBoard board;
     private List<PlayerCenk> players;
     private int currentPlayerIndex;
+
+    // New List for Viewers
+    private transient List<GameObserver> observers = new ArrayList<>();
 
     /**
      * No-arg constructor required for Jackson deserialization.
@@ -61,4 +67,25 @@ public class GameState implements Serializable {
     public void setCurrentPlayerIndex(int currentPlayerIndex) {
         this.currentPlayerIndex = currentPlayerIndex;
     }
+
+    // Method for Viewerview
+    public void registerObserver(GameObserver observer) {
+        if (observers == null) observers = new ArrayList<>();
+        observers.add(observer);
+    }
+
+    public void removeObserver(GameObserver observer) {
+        if (observers != null) {
+            observers.remove(observer);
+        }
+    }
+
+    public void notifyObservers() {
+        if (observers != null) {
+            for (GameObserver observer : observers) {
+                observer.onGameStateChanged(this);
+            }
+        }
+    }
+
 }

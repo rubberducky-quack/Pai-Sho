@@ -10,9 +10,9 @@ public class SpectatorView implements GameObserver {
 
     @Override
     public void onGameStateChanged(GameState state) {
-        System.out.println("[Spectator] --- Current Game State ---");
-        System.out.println(state.getBoard()); // prints the current board
-        System.out.println("Current player: " + state.getPlayers().get(state.getCurrentPlayerIndex()).getPlayername());
-        System.out.println("-----------------------------------------");
+        System.out.println("\n🔭 [SpectatorView] --- Game State Update ---");
+        System.out.println(state.getBoard()); // shows the board
+        System.out.println("🎯 Current player: " + state.getPlayers().get(state.getCurrentPlayerIndex()).getPlayername());
+        System.out.println("🔭 -----------------------------------------\n");
     }
 }

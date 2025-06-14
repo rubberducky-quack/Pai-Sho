@@ -1,14 +1,24 @@
+import game.engine.game_loop.GameLoopController;
+import game.engine.ui.SpectatorView;
+import game.persistence.GameState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import game.engine.game_loop.GameLoopController;
 
 public class Main {
-    private static final Logger logger = LoggerFactory.getLogger(Main.class); // Initialized properly
+    private static Logger logger = LoggerFactory.getLogger(Main.class);
 
     public static void main(String[] args) {
         try {
             logger.info("Starting GameLoopController...");
-            new GameLoopController().startGame();
+
+
+            GameLoopController controller = new GameLoopController();
+
+            GameState state = controller.getGameState();  // <- make sure this method exists in GameLoopController
+            state.registerObserver(new SpectatorView());
+
+            controller.startGame();
+
             logger.info("Game finished normally.");
         } catch (Exception e) {
             logger.error("A critical error occurred, terminating the game.", e);

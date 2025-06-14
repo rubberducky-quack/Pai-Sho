@@ -9,6 +9,10 @@ import game.pieces.AbstractStone;
 import game.board.Position;
 import game.ruleset.harmony_check.HarmonyChecker;
 import game.ruleset.harmony_check.WinCheck;
+import game.persistence.GameState;
+import game.engine.ui.SpectatorView;
+
+
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -25,6 +29,7 @@ public class GameLoopController {
     private final FrontendInterface frontend;
     private final MovementController movementController;
     private final GameMode gameMode;
+    private final GameState gameState;
 
     public GameLoopController() {
         Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
@@ -43,7 +48,7 @@ public class GameLoopController {
 
         // Create game objects - ALL IN BACKEND
         this.gameBoard = new GameBoard();
-        
+
         // Initialize board shape - BACKEND RESPONSIBILITY
         initializeBoardShape();
 
@@ -56,13 +61,17 @@ public class GameLoopController {
         this.gameRunning = false;
         this.turnCounter = 0;
 
+        this.gameState = new GameState(this.gameBoard, List.of(player1, player2), 0);
+        this.gameState.registerObserver(new SpectatorView());
+        this.gameState.notifyObservers();
+
         System.out.println("\nSetup Complete. Starting Game...");
     }
 
-     private GameMode getGameModeInternal(Scanner scanner) {
+    private GameMode getGameModeInternal(Scanner scanner) {
         System.out.println("\n--- SELECT GAME MODE ---");
         System.out.println("1) NORMAL (only standard stones; win by line-of-five or "
-                           + "harmonies).");
+                + "harmonies).");
         System.out.println("2) SPECIAL_STONES (7 standard stones + 3 random special stones per player).");
         System.out.println("3) BLITZ (standard stones only; max 15 turns; highest score wins).");
         while (true) {
@@ -99,7 +108,7 @@ public class GameLoopController {
 
         AbstractStone stoneToPlace = unplaced.get(stoneIndex);
 
-        boolean success = gameBoard.placeStone(position, stoneToPlace);
+        boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard, gameState);
         if (success) {
             return true;
         } else {
@@ -109,7 +118,7 @@ public class GameLoopController {
     }
 
     public boolean executeMove(PlayerCenk player, Position start, Position end) {
-        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController);
+        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController,gameState);
 
         if (!success) {
             frontend.displayMessage("Move failed. Please try again.");
@@ -119,29 +128,29 @@ public class GameLoopController {
     }
 
     // --- Board Initialization (BACKEND ONLY) ---
-    
+
     /**
      * Initializes the board shape. This is now purely a backend operation.
      * Frontend has no knowledge of or access to board structure.
      */
     private void initializeBoardShape() {
         System.out.println(">>> Initializing board shape...");
-        
+
         // Board shape logic - circular board with radius calculation
         int radiusSquared = (2 * 3 * 13) + 1; // = 79, matches your formula
-        
+
         for (int x = 0; x < gameBoard.getWidth(); x++) {
             for (int y = 0; y < gameBoard.getHeight(); y++) {
                 int logicalX = x - GameBoard.CENTER_OFFSET;
                 int logicalY = y - GameBoard.CENTER_OFFSET;
-                
+
                 // Make tiles outside the circular boundary unplayable
                 if (logicalX * logicalX + logicalY * logicalY > radiusSquared) {
                     gameBoard.getTile(x, y).setPlayable(false);
                 }
             }
         }
-        
+
         System.out.println(">>> Board shape initialized with circular boundary (radius² = " + radiusSquared + ")");
     }
 
@@ -152,10 +161,11 @@ public class GameLoopController {
             frontend.displayMessage("Warning: Game already running.");
             return;
         }
-        
+
         frontend.displayMessage("Game starts now! Win by Line of 5 or " + harmonyWinGoal + " Harmonies.");
         gameRunning = true;
         turnCounter = 1;
+
 
         updateHarmonyCounts();
 
@@ -168,23 +178,23 @@ public class GameLoopController {
 
             // Action phase - get action from frontend
             FrontendInterface.PlayerActionRequest actionRequest = frontend.requestPlayerAction(currentPlayer);
-            
+
             boolean turnCompleted = false;
-            
+
             switch (actionRequest.getActionType()) {
                 case PLACE:
                     turnCompleted = executePlace(currentPlayer, actionRequest.getStoneIndex(),actionRequest.getEndPosition());
                     break;
-                    
+
                 case MOVE:
                     turnCompleted = executeMove(currentPlayer, actionRequest.getStartPosition(), actionRequest.getEndPosition());
                     break;
-                    
+
                 case QUIT:
                     frontend.displayMessage(currentPlayer.getPlayername() + " quit the game.");
                     gameRunning = false;
                     continue;
-                    
+
                 case STONES:
                     frontend.displayMessage("Stones already displayed.");
                     continue;
@@ -204,8 +214,8 @@ public class GameLoopController {
             if (lineWin) {
                 winMessage = currentPlayer.getPlayername() + " wins by forming a line!";
             } else if (harmonyWin) {
-                winMessage = currentPlayer.getPlayername() + " wins with " + 
-                    currentPlayer.getHarmonyCount() + " harmonies (Goal: " + harmonyWinGoal + ")!";
+                winMessage = currentPlayer.getPlayername() + " wins with " +
+                        currentPlayer.getHarmonyCount() + " harmonies (Goal: " + harmonyWinGoal + ")!";
             }
 
             if (winMessage != null) {
@@ -224,6 +234,7 @@ public class GameLoopController {
                 gameRunning = false;
 
             } else {
+                gameState.notifyObservers();
                 advanceTurn();
                 turnCounter++;
             }
@@ -247,9 +258,11 @@ public class GameLoopController {
     }
 
     // --- Helper methods ---
-    
+
     private void advanceTurn() {
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
+        gameState.setCurrentPlayerIndex((currentPlayer == player1) ? 0 : 1);
+
     }
 
     private void updateHarmonyCounts() {
@@ -299,5 +312,8 @@ public class GameLoopController {
         }
         System.out.println("Harmony goal: " + goal);
         return goal;
+    }
+    public GameState getGameState() {
+        return this.gameState;
     }
 }
