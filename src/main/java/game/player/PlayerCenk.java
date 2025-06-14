@@ -196,8 +196,6 @@ public class PlayerCenk implements Serializable {
             return false;
         }
         boolean success = board.placeStone(position, stone);
-        if (success) {
-        }
 
         return success;
     }
@@ -229,8 +227,7 @@ public class PlayerCenk implements Serializable {
         }
 
         boolean success = movementController.movePiece(board, startPosition, endPosition, this);
-        if (success) {
-        }
+
         return success;
     }
 

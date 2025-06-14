@@ -10,7 +10,6 @@ import game.board.Position;
 import game.ruleset.harmony_check.HarmonyChecker;
 import game.ruleset.harmony_check.WinCheck;
 import game.persistence.GameState;
-import game.engine.ui.SpectatorView;
 
 
 
