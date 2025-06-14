@@ -61,7 +61,7 @@ seed_dependency_db:
   tags:
     - docker
   script:
-    - mvn org.owasp:dependency-check-maven:9.2.0:update \
+    - mvn org.owasp:dependency-check-maven:9.2.0:update-only \
       -DnvdApiKey=$NVD_API_KEY \
       -Ddependency-check.data.directory=target/dependency-check-data
   # cache the data-directory so verify_job can reuse it
