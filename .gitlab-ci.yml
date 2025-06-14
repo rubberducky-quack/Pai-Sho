@@ -119,6 +119,8 @@ verify_job:
   tags:
     - docker
   needs: ["build_job", "test_job"]
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -Djavax.net.debug=all"
   script:
     - mvn $MAVEN_CLI_OPTS verify -Pdependency-check
   artifacts:
