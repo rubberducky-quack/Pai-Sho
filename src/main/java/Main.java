@@ -13,6 +13,6 @@ public class Main {
         } catch (Exception e) {
             logger.error("A critical error occurred, terminating the game.", e);
             System.out.println("\nGame terminated unexpectedly. Please see logs for details.");
-        } //hello
+        }
     }
 }
