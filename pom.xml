@@ -174,11 +174,10 @@
             <id>dependency-check</id>
             <build>
                 <plugins>
-
                     <plugin>
                         <groupId>org.owasp</groupId>
                         <artifactId>dependency-check-maven</artifactId>
-                        <version>12.1.3</version>
+                        <version>9.2.0</version>
                         <configuration>
                             <dataDirectory>${project.build.directory}/dependency-check-data</dataDirectory>
                         </configuration>
@@ -189,11 +188,9 @@
                                 <goals>
                                     <goal>check</goal>
                                 </goals>
-                                <!-- <skipUpdate>true</skipUpdate>  -->
                             </execution>
                         </executions>
                     </plugin>
-
                 </plugins>
             </build>
         </profile>
