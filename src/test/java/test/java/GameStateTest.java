@@ -35,11 +35,13 @@ public class GameStateTest {
         }
 
 
-
         // 3. Erstelle GameState
         GameState gameState = new GameState();
         gameState.setPlayers(List.of(player));
         gameState.setBoard(board);
+        gameState.registerObserver(new SpectatorView());
+
+        //3.1 ✅ Beobachter hinzfügen (SpectatorView registrieren)
         gameState.registerObserver(new SpectatorView());
 
         // 4. Speicher als JSON
@@ -76,4 +78,5 @@ public class GameStateTest {
             }
         }
     }
+
 }

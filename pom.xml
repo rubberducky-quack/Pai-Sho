@@ -72,6 +72,14 @@
 
     <build>
         <plugins>
+            <!-- THIS IS THE CORRECT LOCATION -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+            </plugin>
+            <!-- END OF ADDED SECTION -->
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -170,47 +178,6 @@
                 </plugins>
             </build>
         </profile>
-        <profile>
-            <id>dependency-check</id>
-            <build>
-                <plugins>
 
-                    <plugin>
-                        <groupId>org.owasp</groupId>
-                        <artifactId>dependency-check-maven</artifactId>
-                        <version>12.1.3</version>
-
-
-                        <configuration>
-                            <dataDirectory>${project.build.directory}/dependency-check-data</dataDirectory>
-                        </configuration>
-
-                        <executions>
-
-                            <execution>
-                                <id>update-dependency-check-data</id>
-                                <phase>generate-sources</phase>
-                                <goals>
-                                    <goal>update-only</goal>
-                                </goals>
-                            </execution>
-
-
-                            <execution>
-                                <id>run-dependency-check</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>check</goal>
-                                </goals>
-                                <configuration>
-                                    <skipUpdate>true</skipUpdate>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-
-                </plugins>
-            </build>
-        </profile>
     </profiles>
 </project>

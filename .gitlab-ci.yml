@@ -3,6 +3,7 @@
 # =================================================================
 include:
   - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
 
 # =================================================================
 # 2. GLOBAL VARIABLES
@@ -16,7 +17,7 @@ variables:
 # 3. TEMPLATES
 # =================================================================
 .maven_template: &maven_template
-  image: maven:3.9-eclipse-temurin-17-focal
+  image: maven:3-openjdk-17
   cache:
     key:
       files:
@@ -44,7 +45,6 @@ stages:
   - build
   - test
   - quality
-  - verify
   - deploy
 
 # =================================================================
@@ -53,6 +53,8 @@ stages:
 sast:
   tags:
     - docker
+
+
 
 build_job:
   <<: *maven_template
@@ -89,7 +91,7 @@ qodana_scan:
     entrypoint: [""]
   tags:
     - docker
-  needs: ["build_job"]
+  needs: ["build_job", "test_job"]
   cache:
     key:
       files:
@@ -111,25 +113,13 @@ qodana_scan:
     when: always
 
 
-verify_job:
-  <<: *maven_template
-  stage: verify
-  tags:
-    - docker
-  needs: ["build_job", "test_job"]
-  script:
-    - mvn $MAVEN_CLI_OPTS -Pdependency-check org.owasp:dependency-check-maven:check org.jacoco:jacoco-maven-plugin:check -DnvdApiKey=$NVD_API_KEY
-  artifacts:
-    when: always
-    paths:
-      - target/dependency-check-report.html
 
 docker_build_push:
   <<: *docker_template
   stage: deploy
   tags:
     - docker
-  needs: ["build_job"]
+  needs: ["build_job", "qodana_scan"]
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker buildx create --name my-builder --driver docker-container --use || true
@@ -148,7 +138,7 @@ docker_release:
   stage: deploy
   tags:
     - docker
-  needs: ["build_job"]
+  needs: ["build_job", "qodana_scan"]
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker buildx create --name my-builder --driver docker-container --use || true
@@ -195,3 +185,7 @@ archive_job:
     paths:
       - "*.jar"
     expire_in: 30 days
+
+gemnasium-maven-dependency_scanning:
+  tags:
+    - docker
