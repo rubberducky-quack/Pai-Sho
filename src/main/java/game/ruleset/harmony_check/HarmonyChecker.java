@@ -98,20 +98,55 @@ public class HarmonyChecker {
         List<Position> owned = getAllPositionsOfPlayer(board, player);
         if (owned.size() < 4) return false;
 
-        // Check all combinations of 4 stones
         for (int i = 0; i < owned.size(); i++) {
             for (int j = i + 1; j < owned.size(); j++) {
                 for (int k = j + 1; k < owned.size(); k++) {
                     for (int l = k + 1; l < owned.size(); l++) {
-                        if (formsRectangle(owned.get(i), owned.get(j), owned.get(k), owned.get(l))) {
-                            System.out.println("Harmony Circle detected! Stones: " + owned.get(i) + ", " + owned.get(j) + ", " + owned.get(k) + ", " + owned.get(l) + " for " + player.getPlayername());
-                            return true; // circle detected
+                        Position p1 = owned.get(i), p2 = owned.get(j),
+                                p3 = owned.get(k), p4 = owned.get(l);
+                        if (formsRectangle(p1, p2, p3, p4) && !isLineBlocked(board, p1, p2, p3, p4, player)) {
+                            System.out.println("Harmony Circle valid! Stones: " + p1 + ", " + p2 + ", " + p3 + ", " + p4);
+                            return true;
                         }
                     }
                 }
             }
         }
-        return false; // no circle found
+        return false;
+    }
+    private static boolean isLineBlocked(GameBoard board, Position p1, Position p2, Position p3, Position p4, PlayerCenk player) {
+        return isLineBetweenPointsBlocked(board, p1, p2, player) ||
+                isLineBetweenPointsBlocked(board, p2, p4, player) ||
+                isLineBetweenPointsBlocked(board, p4, p3, player) ||
+                isLineBetweenPointsBlocked(board, p3, p1, player);
+    }
+    private static boolean isLineBetweenPointsBlocked(GameBoard board, Position start, Position end, PlayerCenk player) {
+        if (start.getX() == end.getX()) { // Vertikale Linie
+            int yMin = Math.min(start.getY(), end.getY());
+            int yMax = Math.max(start.getY(), end.getY());
+            for (int y = yMin + 1; y < yMax; y++) {
+                Position pos = new Position(start.getX(), y);
+                if (isOpponentStoneAt(board, pos, player)) {
+                    System.out.println("Blocked at vertical line: " + pos);
+                    return true;
+                }
+            }
+        } else if (start.getY() == end.getY()) { // Horizontale Linie
+            int xMin = Math.min(start.getX(), end.getX());
+            int xMax = Math.max(start.getX(), end.getX());
+            for (int x = xMin + 1; x < xMax; x++) {
+                Position pos = new Position(x, start.getY());
+                if (isOpponentStoneAt(board, pos, player)) {
+                    System.out.println("Blocked at horizontal line: " + pos);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    private static boolean isOpponentStoneAt(GameBoard board, Position pos, PlayerCenk player) {
+        AbstractStone stone = board.getTile(pos).getStone();
+        return stone != null && !stone.getOwner().equals(player);
     }
 
     /**
