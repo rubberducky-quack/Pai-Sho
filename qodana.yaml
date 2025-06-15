@@ -1,6 +1,5 @@
 version: '1.0'
 
-
 profile:
   name: qodana.recommended
 
@@ -8,4 +7,4 @@ projectJDK: '17'
 
 failThreshold: 50
 
-fixesStrategy: cleanup/apply
+fixesStrategy: apply
