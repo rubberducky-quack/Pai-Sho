@@ -74,7 +74,13 @@ public class ConsoleFrontEnd implements FrontendInterface {
                     System.out.println("Choose stone to place: ");
                     for (int i = 0; i < unplaced.size(); i++) {
                         AbstractStone s = unplaced.get(i);
-                        System.out.printf(" 2%d: %s%n", i + 1, s.toString());
+
+                        String symbol = symbolOf(s, currentPlayer).trim();
+
+                        System.out.printf("  %d: %s %s – unplaced%n",
+                                i + 1,
+                                symbol,
+                                s.getName());
                     }
 
                     int chosenIndex;
