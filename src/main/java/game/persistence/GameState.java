@@ -31,8 +31,6 @@ public class GameState implements Serializable {
     // New List for Viewers
     private transient List<GameObserver> observers = new ArrayList<>();
 
-    // New List for Viewers
-    private transient List<GameObserver> observers = new ArrayList<>();
 
     /**
      * No-arg constructor required for Jackson deserialization.
