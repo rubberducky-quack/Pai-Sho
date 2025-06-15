@@ -213,6 +213,8 @@ public class GameLoopController {
                 continue; // Retry the turn
             }
 
+            gameState.notifyObservers();
+
             // State update and win check
             updateHarmonyCounts();
 
