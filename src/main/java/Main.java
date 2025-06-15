@@ -15,7 +15,6 @@ public class Main {
             GameLoopController controller = new GameLoopController();
 
             GameState state = controller.getGameState();  // <- make sure this method exists in GameLoopController
-            state.registerObserver(new SpectatorView());
 
             controller.startGame();
 

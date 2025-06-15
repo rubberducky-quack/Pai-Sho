@@ -2,6 +2,8 @@ package game.persistence;
 
         import game.board.GameBoard;
         import game.player.PlayerCenk;
+        import game.board.Position;
+        import game.pieces.AbstractStone;
 
 
         import java.io.Serial;
@@ -21,6 +23,10 @@ public class GameState implements Serializable {
     private GameBoard board;
     private List<PlayerCenk> players;
     private int currentPlayerIndex;
+    private transient Position lastPlacedPosition;
+    private transient Position lastMovedFrom;
+    private transient Position lastMovedTo;
+    private transient AbstractStone lastModifiedStone;
 
     // New List for Viewers
     private transient List<GameObserver> observers = new ArrayList<>();
@@ -66,6 +72,34 @@ public class GameState implements Serializable {
 
     public void setCurrentPlayerIndex(int currentPlayerIndex) {
         this.currentPlayerIndex = currentPlayerIndex;
+    }
+    public void setLastPlacedPosition(Position lastPlacedPosition) {
+        this.lastPlacedPosition = lastPlacedPosition;
+    }
+    public Position getLastPlacedPosition() {
+        return lastPlacedPosition;
+    }
+    public void setLastMovedFrom(Position pos) {
+        this.lastMovedFrom = pos;
+    }
+
+    public void setLastMovedTo(Position pos) {
+        this.lastMovedTo = pos;
+    }
+
+    public Position getLastMovedFrom() {
+        return lastMovedFrom;
+    }
+
+    public Position getLastMovedTo() {
+        return lastMovedTo;
+    }
+    public void setLastModifiedStone(AbstractStone stone) {
+        this.lastModifiedStone = stone;
+    }
+    // ✅ GETTER für Spezialstein (wird z. B. im SpectatorView verwendet)
+    public AbstractStone getLastModifiedStone() {
+        return lastModifiedStone;
     }
 
     // Method for Viewerview

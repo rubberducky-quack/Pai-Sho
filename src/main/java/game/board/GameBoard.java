@@ -257,4 +257,5 @@ public class GameBoard implements Serializable {
         System.out.println("Board Log: Stone '" + stone.getName() + "' for Player " + stone.getOwner().getID() + " placed at " + position + ".");
         return true;
     }
+
 }

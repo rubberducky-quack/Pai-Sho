@@ -30,6 +30,8 @@ public class GameLoopController {
     private final MovementController movementController;
     private final GameMode gameMode;
     private final GameState gameState;
+    private Position lastPlacedPosition = null;
+
 
     public GameLoopController() {
         Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
@@ -110,6 +112,10 @@ public class GameLoopController {
 
         boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard, gameState);
         if (success) {
+            lastPlacedPosition = position;
+            gameState.setLastPlacedPosition(position);
+            gameState.setLastMovedFrom(null);
+            gameState.setLastMovedTo(null);
             return true;
         } else {
             frontend.displayMessage("Cannot place stone at " + position + ". Try again.");
@@ -120,13 +126,16 @@ public class GameLoopController {
     public boolean executeMove(PlayerCenk player, Position start, Position end) {
         boolean success = player.moveStoneWithController(start, end, gameBoard, movementController,gameState);
 
-        if (!success) {
+        if (success) {
+            gameState.setLastMovedFrom(start);
+            gameState.setLastMovedTo(end);
+            gameState.setLastPlacedPosition(null);
+        } else {
             frontend.displayMessage("Move failed. Please try again.");
         }
 
         return success;
     }
-
     // --- Board Initialization (BACKEND ONLY) ---
 
     /**
