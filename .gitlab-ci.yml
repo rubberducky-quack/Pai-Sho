@@ -3,6 +3,7 @@
 # =================================================================
 include:
   - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
 
 # =================================================================
 # 2. GLOBAL VARIABLES
@@ -44,7 +45,6 @@ stages:
   - build
   - test
   - quality
-  - verify
   - deploy
 
 # =================================================================
@@ -113,20 +113,6 @@ qodana_scan:
     when: always
 
 
-verify_job:
-  <<: *maven_template
-  stage: verify
-  tags:
-    - docker
-  needs: ["build_job", "test_job"]
-  variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -Djavax.net.debug=all"
-  script:
-    - mvn $MAVEN_CLI_OPTS verify -Pdependency-check
-  artifacts:
-    when: always
-    paths:
-      - target/dependency-check-report.html
 
 docker_build_push:
   <<: *docker_template

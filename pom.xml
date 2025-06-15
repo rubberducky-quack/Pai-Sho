@@ -178,31 +178,6 @@
                 </plugins>
             </build>
         </profile>
-        <profile>
-            <id>dependency-check</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.owasp</groupId>
-                        <artifactId>dependency-check-maven</artifactId>
-                        <version>9.2.0</version>
-                        <configuration>
-                            <dataDirectory>${project.build.directory}/dependency-check-data</dataDirectory>
-                            <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
-                            <failBuildOnCVSS>11</failBuildOnCVSS>
-                        </configuration>
-                        <executions>
-                            <execution>
-                                <id>run-dependency-check</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>check</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
+
     </profiles>
 </project>
