@@ -27,7 +27,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
     private static final String P2_STONE_FORMAT = "B%d ";
     private static final String UNDEFINED = " ? ";
 
-    private static final Map<Class<? extends AbstractStone>, String> P1Symbols =
+    private static final Map<Class<? extends AbstractStone>, String> P1_SYMBOLS =
             Map.of(
                     StandardStone.class, "○ ",
                     RockStone.class, "🪨 ",
@@ -151,7 +151,6 @@ public class ConsoleFrontEnd implements FrontendInterface {
         System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
     }
 
-// --- Internal Helper Methods (Pure UI) ---
 
     private void printGameBoardInternal(GameBoard board) {
         if (board == null) {
@@ -162,15 +161,17 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
         // Print top header (Logical X coordinates)
         System.out.print("    ");
-        IntStream.range(0, board.getWidth()).map(x -> x - GameBoard.CENTER_OFFSET).forEach(logicalX -> System.out.printf("%3d", logicalX));
+        IntStream.range(0, board.getWidth())
+                .map(x -> x - GameBoard.CENTER_OFFSET)
+                .forEach(logicalX -> System.out.printf("%3d", logicalX));
         System.out.println();
 
-        // Print top border
+        // Top border
         System.out.print("   +");
         for (int x = 0; x < board.getWidth(); x++) System.out.print("---");
         System.out.println("+");
 
-        // Print rows from top down
+        // Rows
         for (int y = board.getHeight() - 1; y >= 0; y--) {
             int logicalY = y - GameBoard.CENTER_OFFSET;
             System.out.printf("%3d|", logicalY);
@@ -187,12 +188,8 @@ public class ConsoleFrontEnd implements FrontendInterface {
                         PlayerCenk owner = stone.getOwner();
                         if (owner == null) {
                             System.out.print(UNDEFINED);
-                        } else if (owner.equals(player1)) {
-                            System.out.printf(P1_STONE_FORMAT, owner.getID());
-                        } else if (owner.equals(player2)) {
-                            System.out.printf(P2_STONE_FORMAT, owner.getID());
                         } else {
-                            System.out.print(UNDEFINED);
+                            System.out.print(symbolOf(stone, owner));
                         }
                     }
                 }
@@ -200,11 +197,12 @@ public class ConsoleFrontEnd implements FrontendInterface {
             System.out.println("|" + logicalY);
         }
 
-        // Print bottom border and coordinates
+        // Bottom border
         System.out.print("   +");
         for (int x = 0; x < board.getWidth(); x++) System.out.print("---");
         System.out.println("+");
 
+        // Bottom header
         System.out.print("    ");
         for (int x = 0; x < board.getWidth(); x++) {
             int logicalX = x - GameBoard.CENTER_OFFSET;
@@ -212,13 +210,26 @@ public class ConsoleFrontEnd implements FrontendInterface {
         }
         System.out.println("\n");
 
-        System.out.println("Legend: " + UNPLAYABLE.trim() + "=Non-Playable, " +
-                UNOCCUPIED.trim() + "=Empty, " +
-                String.format(P1_STONE_FORMAT, player1.getID()).trim() + "=" + player1.getPlayername() + ", " +
-                String.format(P2_STONE_FORMAT, player2.getID()).trim() + "=" + player2.getPlayername() + ", " +
-                UNDEFINED.trim() + "=Unknown");
+        // Legend
+        System.out.println("Legend:");
+        System.out.println("  Non-Playable: " + UNPLAYABLE.trim());
+        System.out.println("  Empty:       " + UNOCCUPIED.trim());
+        System.out.println("  Player 1:    " + playerLegendString(P1_SYMBOLS));
+        System.out.println("  Player 2:    " + playerLegendString(P2_SYMBOLS));
+        System.out.println("  Unknown:     " + UNDEFINED.trim());
         System.out.println();
     }
+    private String symbolOf(AbstractStone stone, PlayerCenk owner) {
+        Map<Class<? extends AbstractStone>, String> symbols =
+                owner.equals(player1) ? P1_SYMBOLS : P2_SYMBOLS;
+        return symbols.getOrDefault(stone.getClass(), UNDEFINED);
+    }
+
+
+    private String playerLegendString(Map<Class<? extends AbstractStone>, String> symbols) {
+        return symbols.values().stream().reduce((a, b) -> a + b).orElse("");
+    }
+
 
     private String promptForAction() {
         System.out.print("Enter action (place / move / stones / quit): ");
