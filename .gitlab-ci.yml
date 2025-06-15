@@ -185,3 +185,7 @@ archive_job:
     paths:
       - "*.jar"
     expire_in: 30 days
+
+gemnasium-maven-dependency_scanning:
+  tags:
+    - docker
