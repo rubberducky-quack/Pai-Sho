@@ -63,7 +63,7 @@ public class GameLoopController {
         this.turnCounter = 0;
 
         this.gameState = new GameState(this.gameBoard, List.of(player1, player2), 0);
-        this.gameState.registerObserver(new SpectatorView());
+        //this.gameState.registerObserver(new SpectatorView());
         this.gameState.notifyObservers();
 
         System.out.println("\nSetup Complete. Starting Game...");

@@ -181,21 +181,30 @@ public class PlayerCenk implements Serializable {
      * This method assumes the stone belongs to the player and is unplaced.
      * GameBoard handles tile validity checks.
      */
+
     public boolean placeStoneOnBoard(AbstractStone stone, Position position, GameBoard board, GameState state) {
         Objects.requireNonNull(stone, "Stone cannot be null for placement.");
         Objects.requireNonNull(position, "Position cannot be null for placement.");
         Objects.requireNonNull(board, "GameBoard cannot be null for placement.");
         Objects.requireNonNull(state, "State cannot be null for placement");
 
+        // Ownership & unplaced checks
         if (!this.stones.contains(stone) || !stone.getOwner().equals(this)) {
-            System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " does not belong to " + this.playername);
+            System.err.println("Placement Error: " + stone.getName() + " does not belong to " + this.playername);
             return false;
         }
         if (stone.isPlacedOnBoard()) {
-            System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " is already placed.");
+            System.err.println("Placement Error: Stone " + stone.getName() + " is already placed.");
             return false;
         }
-        return true;
+
+        // Delegate to GameBoard
+        boolean success = board.placeStone(position, stone);
+        if (success) {
+            // Update game state with last modified stone
+            state.setLastModifiedStone(stone);
+        }
+        return success;
     }
 
     /**
