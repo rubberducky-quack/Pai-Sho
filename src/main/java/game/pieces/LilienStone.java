@@ -34,22 +34,22 @@ public class LilienStone extends AbstractStone {
     public boolean isValidMove(Position newPosition) {
         Objects.requireNonNull(newPosition, "New position cannot be null for isValidMove check.");
 
-        // 1. Must be on the board to move
+
         if (!isPlacedOnBoard()) {
             return false;
         }
 
-        // 2. Cannot move to the same position
+
         Position currentPos = getPosition();
         if (currentPos.equals(newPosition)) {
             return false;
         }
 
-        // 3. Calculate coordinate differences
+        //Calculate differences
         int dx = Math.abs(currentPos.getX() - newPosition.getX());
         int dy = Math.abs(currentPos.getY() - newPosition.getY());
 
-        // 4. Check for "L"-shape movement (2-1 or 1-2 pattern)
+        //Check for "L"-shape (springer) (2-1 or 1-2 pattern)
         return (dx == 2 && dy == 1) || (dx == 1 && dy == 2);
     }
 

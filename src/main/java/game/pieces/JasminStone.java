@@ -33,18 +33,18 @@ public class JasminStone extends AbstractStone {
     public boolean isValidMove(Position newPosition) {
         Objects.requireNonNull(newPosition, "New position cannot be null for isValidMove check.");
 
-        // 1. Must be on the board to move
+
         if (!isPlacedOnBoard()) {
             return false;
         }
 
-        // 2. Cannot move to the same position
+
         Position currentPos = getPosition();
         if (currentPos.equals(newPosition)) {
             return false;
         }
 
-        // 3. Check if movement is in one direction (orthogonal)
+        // Check (orthogonal)
         int dx = Math.abs(currentPos.getX() - newPosition.getX());
         int dy = Math.abs(currentPos.getY() - newPosition.getY());
 
@@ -53,7 +53,7 @@ public class JasminStone extends AbstractStone {
             return false;
         }
 
-        // 4. Check distance (1-3 steps)
+        //Check distance (1-3 steps)
         int distance = dx + dy; // Since one of them is 0, this gives the actual distance
         return distance >= 1 && distance <= 3;
     }

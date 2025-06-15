@@ -33,21 +33,21 @@ public class RoseStone extends AbstractStone {
     public boolean isValidMove(Position newPosition) {
         Objects.requireNonNull(newPosition, "New position cannot be null for isValidMove check.");
 
-        // 1. Must be on the board to move
+
         if (!isPlacedOnBoard()) {
             return false;
         }
 
-        // 2. Cannot move to the same position
+
         if (getPosition().equals(newPosition)) {
             return false;
         }
 
-        // 3. Calculate position differences
+        //Calculate differences
         int dx = Math.abs(getPosition().getX() - newPosition.getX());
         int dy = Math.abs(getPosition().getY() - newPosition.getY());
 
-        // 4. Check for diagonal move (dx == dy) within max steps
+        //Check diagonal move (dx == dy) within max steps
         return (dx == dy) && (dx > 0) && (dx <= MAX_DIAGONAL_STEPS);
     }
 
