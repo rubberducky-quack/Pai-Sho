@@ -5,6 +5,7 @@ import game.board.Position;
 import game.pieces.AbstractStone;
 import game.player.PlayerCenk;
 
+import java.nio.charset.StandardCharsets;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
@@ -16,27 +17,23 @@ public class ConsoleFrontEnd implements FrontendInterface {
     private final Scanner scanner;
     private final PlayerCenk player1; // For display purposes only
     private final PlayerCenk player2; // For display purposes only
-    private BackendCallback backendCallback;
+
 
     // Constants for board display
     private static final String UNPLAYABLE = " # ";
     private static final String UNOCCUPIED = " . ";
-    private static final String P1_STONE_FORMAT = "[%d]";
-    private static final String P2_STONE_FORMAT = "(%d)";
+    private static final String P1_STONE_FORMAT = "R%d ";
+    private static final String P2_STONE_FORMAT = "B%d ";
     private static final String UNDEFINED = " ? ";
 
-    public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2, Scanner scanner) {
+    public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2) {
         this.player1 = player1;
         this.player2 = player2;
-        this.scanner = scanner;
+        this.scanner = new Scanner(System.in, StandardCharsets.UTF_8);
     }
 
-    @Override
-    public void setBackendCallback(BackendCallback callback) {
-        this.backendCallback = callback;
-    }
 
-    // --- Interface Implementation ---
+// --- Interface Implementation ---
 
     @Override
     public PlayerActionRequest requestPlayerAction(PlayerCenk currentPlayer) {
@@ -45,22 +42,52 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
             switch (action.toLowerCase()) {
                 case "place":
+                    List<AbstractStone> unplaced = currentPlayer.getStones()
+                            .stream()
+                            .filter(s -> !s.isPlacedOnBoard())
+                            .toList();
+                    if (unplaced.isEmpty()) {
+                        displayMessage("No unplaced stones left.");
+                        continue;
+                    }
+                    System.out.println("Choose stone to place: ");
+                    for (int i = 0; i < unplaced.size(); i++) {
+                        AbstractStone s = unplaced.get(i);
+                        System.out.printf(" 2%d: %s%n", i + 1, s.toString());
+                    }
+
+                    int chosenIndex;
+                    while (true) {
+                        System.out.printf("Enter stone number (1–%d): ", unplaced.size());
+                        String line = scanner.nextLine().trim();
+                        try {
+                            chosenIndex = Integer.parseInt(line) - 1;
+                            if (chosenIndex < 0 || chosenIndex >= unplaced.size()) {
+                                System.err.println("Invalid index. Try again.");
+                            } else {
+                                break;
+                            }
+                        } catch (NumberFormatException ex) {
+                            System.err.println("Not a valid number. Try again.");
+                        }
+                    }
+
                     Position targetPosition = promptForPosition("Enter target position");
-                    return PlayerActionRequest.place(targetPosition);
-                    
+                    return PlayerActionRequest.place(chosenIndex, targetPosition);
+
                 case "move":
                     Position startPosition = promptForPosition("Enter start position");
                     Position endPosition = promptForPosition("Enter end position");
                     return PlayerActionRequest.move(startPosition, endPosition);
-                    
+
                 case "stones":
                     displayPlayerStones(currentPlayer);
                     // Continue loop - this doesn't end the turn
                     break;
-                    
+
                 case "quit":
                     return PlayerActionRequest.quit();
-                    
+
                 default:
                     displayMessage("Invalid action keyword. Please enter 'place', 'move', 'stones', or 'quit'.");
                     break;
@@ -103,7 +130,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
         System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
     }
 
-    // --- Internal Helper Methods (Pure UI) ---
+// --- Internal Helper Methods (Pure UI) ---
 
     private void printGameBoardInternal(GameBoard board) {
         if (board == null) {
@@ -192,7 +219,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
                 // Basic range validation using GameBoard constants (only UI responsibility)
                 if (logicalX < -GameBoard.CENTER_OFFSET || logicalX > GameBoard.CENTER_OFFSET ||
-                    logicalY < -GameBoard.CENTER_OFFSET || logicalY > GameBoard.CENTER_OFFSET) {
+                        logicalY < -GameBoard.CENTER_OFFSET || logicalY > GameBoard.CENTER_OFFSET) {
                     System.err.println("Error: Coordinates out of range [-" + GameBoard.CENTER_OFFSET + ".." + GameBoard.CENTER_OFFSET + "].");
                     continue;
                 }
@@ -222,10 +249,11 @@ public class ConsoleFrontEnd implements FrontendInterface {
             for (AbstractStone stone : stones) {
                 String status = stone.isPlacedOnBoard() ? "Placed at " + stone.getPosition() : "Unplaced";
                 if (!stone.isPlacedOnBoard()) unplacedCount++;
-                System.out.printf(" - %s (%s)\n", stone.getName(), status);
+                System.out.printf(" - %s (%s)%n", stone.getName(), status);
             }
             System.out.println("Total Unplaced: " + unplacedCount);
         }
         System.out.println("--------------------------");
     }
+
 }

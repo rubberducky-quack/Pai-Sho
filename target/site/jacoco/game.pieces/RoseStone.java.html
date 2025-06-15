@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RoseStone.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">game</a> &gt; <a href="index.source.html" class="el_package">game.pieces</a> &gt; <span class="el_source">RoseStone.java</span></div><h1>RoseStone.java</h1><pre class="source lang-java linenums">package game.pieces;
+
+import game.board.Position;
+import game.player.PlayerCenk;
+import java.util.Objects;
+
+/**
+ * Represents a Rose stone that moves diagonally (max 5 steps per move).
+ */
+public class RoseStone extends AbstractStone {
+    private static final int MAX_DIAGONAL_STEPS = 5;
+
+    /**
+     * Constructs a RoseStone.
+     *
+     * @param owner     The player owner.
+     * @param stoneName A unique name for this stone (e.g., &quot;Rose-1&quot;).
+     * @param color     The stone's color.
+     */
+    public RoseStone(PlayerCenk owner, String stoneName, String color) {
+<span class="nc" id="L21">        super(owner, stoneName, color);</span>
+<span class="nc" id="L22">    }</span>
+
+    /**
+     * Validates if a move to `newPosition` is legal for a RoseStone.
+     * Rule: Must move diagonally (same absolute x and y difference) with max 5 steps.
+     * Does NOT check board state (occupancy, playability).
+     *
+     * @param newPosition The potential target position. Must not be null.
+     * @return true if the move pattern is valid, false otherwise.
+     */
+    @Override
+    public boolean isValidMove(Position newPosition) {
+<span class="nc" id="L34">        Objects.requireNonNull(newPosition, &quot;New position cannot be null for isValidMove check.&quot;);</span>
+
+        // 1. Must be on the board to move
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        if (!isPlacedOnBoard()) {</span>
+<span class="nc" id="L38">            return false;</span>
+        }
+
+        // 2. Cannot move to the same position
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (getPosition().equals(newPosition)) {</span>
+<span class="nc" id="L43">            return false;</span>
+        }
+
+        // 3. Calculate position differences
+<span class="nc" id="L47">        int dx = Math.abs(getPosition().getX() - newPosition.getX());</span>
+<span class="nc" id="L48">        int dy = Math.abs(getPosition().getY() - newPosition.getY());</span>
+
+        // 4. Check for diagonal move (dx == dy) within max steps
+<span class="nc bnc" id="L51" title="All 6 branches missed.">        return (dx == dy) &amp;&amp; (dx &gt; 0) &amp;&amp; (dx &lt;= MAX_DIAGONAL_STEPS);</span>
+    }
+
+
+
+    /**
+     * Provides a specific string representation for RoseStone.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L61">        return &quot;🌹 &quot; + super.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

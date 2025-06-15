@@ -32,35 +32,8 @@ public abstract class AbstractStone implements Serializable {
     @JsonBackReference
     private PlayerCenk owner;
 
-    private Position position; // null means off-board
+    private Position position; // null means off-board or not placed
 
-    public boolean isPlacedOnBoard() {
-
-        return false;
-    }
-
-    public PlayerCenk getOwner() {
-
-        return null;
-    }
-
-    public void setOwner(PlayerCenk player) {
-
-        return;
-    }
-
-    public String getName() {
-        return null;
-    }
-
-    public void setPosition(Position position) {
-
-        return;
-    }
-
-    public String getPosition() {
-        return null;
-    }
 
     /**
      * Validates and standardizes the color string.
@@ -83,8 +56,11 @@ public abstract class AbstractStone implements Serializable {
      * Konstruktor der abstrakten Stein-Klasse.
      */
     public AbstractStone(PlayerCenk owner, String stoneName, String color) {
+        Objects.requireNonNull(owner, "Owner cannot be null.");
+        Objects.requireNonNull(stoneName, "Stone name cannot be null.");
+        Objects.requireNonNull(color, "Stone color cannot be null.");
         this.owner = owner;
-        this.stoneName = stoneName != null ? stoneName.trim() : "Unnamed";
+        this.stoneName = stoneName;
         this.color = validateColor(color);
         this.position = null;
     }
@@ -139,11 +115,15 @@ public abstract class AbstractStone implements Serializable {
 
     @Override
     public String toString() {
-        return String.format("%s[%s, %s, Pos:%s]",
-                stoneName,
-                (owner != null ? owner.getPlayername() : "NoOwner"),
-                color,
-                (position != null ? position.toString() : "Off-board"));
+        StringBuilder sb = new StringBuilder();
+        sb.append(stoneName);
+        sb.append(" [").append(color).append("] – ");
+        if (this.isPlacedOnBoard()) {
+            sb.append("placed at ").append(position);
+        } else {
+            sb.append("unplaced");
+        }
+        return sb.toString();
     }
 
     @Override

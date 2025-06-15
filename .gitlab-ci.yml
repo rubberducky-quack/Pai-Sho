@@ -1,102 +1,197 @@
+# =================================================================
+# 1. INCLUDES: include the SAST template
+# =================================================================
+include:
+  - template: Security/SAST.gitlab-ci.yml
+
+# =================================================================
+# 2. GLOBAL VARIABLES
+# =================================================================
+variables:
+  SAST_EXCLUDED_ANALYZERS: "brakeman,sobelow"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
+
+# =================================================================
+# 3. TEMPLATES
+# =================================================================
+.maven_template: &maven_template
+  image: maven:3.9-eclipse-temurin-17-focal
+  cache:
+    key:
+      files:
+        - pom.xml
+      prefix: "${CI_PROJECT_NAME}"
+    paths:
+      - .m2/repository
+      - target/dependency-check-data
+    policy: pull-push
+
+.docker_template: &docker_template
+  image: docker:24.0.7
+  services:
+    - name: docker:24.0.7-dind
+      command: ["--tls=false", "--registry-mirror", "https://mirror.gcr.io"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_BUILDKIT: 1
+
+# =================================================================
+# 4. STAGES
+# =================================================================
 stages:
   - build
   - test
   - quality
+  - verify
   - deploy
 
-# ——————————————————————————————————————————
-#  1) Build the project with Maven
-# ——————————————————————————————————————————
-maven_build:
+# =================================================================
+# 5. JOBS
+# =================================================================
+sast:
+  tags:
+    - docker
+
+build_job:
+  <<: *maven_template
   stage: build
-  image:
-    name: maven:3.9.9-openjdk24.0.1
+  tags:
+    - docker
   script:
-    - mvn clean
-    - mvn package
-    - mvn compile
-    - mvn clean package -DskipTests
+    - mvn $MAVEN_CLI_OPTS clean install -DskipTests
   artifacts:
     paths:
       - target/
-      - .config
-    exclude:
-    - binaries/**/*.o
 
-# ——————————————————————————————————————————
-#  2) Run jUnit Tests with Maven
-# ——————————————————————————————————————————
-maven_test:
+test_job:
+  <<: *maven_template
   stage: test
-  image:
-    name: maven:3.9.9-openjdk24.0.1
+  tags:
+    - docker
+  needs: ["build_job"]
   script:
-    - mvn test
+    - mvn $MAVEN_CLI_OPTS test
+  coverage: '/Total.*?([0-9]{1,3})%/'
   artifacts:
     when: always
     reports:
       junit:
         - target/surefire-reports/TEST-*.xml
+    paths:
+      - target/site/jacoco/
 
-qodana:
-  image:
-    name: jetbrains/qodana-jvm:2025.1
-    entrypoint: [""]
-  cache:
-    - key: qodana-2025.1-$CI_DEFAULT_BRANCH-$CI_COMMIT_REF_SLUG
-      fallback_keys:
-        - qodana-2025.1-$CI_DEFAULT_BRANCH-
-        - qodana-2025.1-
-      paths:
-        - .qodana/cache
-  variables:
-    QODANA_TOKEN: $QODANA_TOKEN
-    QODANA_ENDPOINT: "https://qodana.cloud"
-  script:
-    - qodana --cache-dir=$CI_PROJECT_DIR/.qodana/cache
-
-# ——————————————————————————————————————————
-#  3) Qodana code‐quality scan (produces SARIF)
-# ——————————————————————————————————————————
 qodana_scan:
   stage: quality
-  image: jetbrains/qodana-jvm:2025.1
+  image:
+    name: jetbrains/qodana-jvm-community:latest
+    entrypoint: [""]
+  tags:
+    - docker
+  needs: ["build_job"]
   cache:
-    - key: qodana-2025.1-$CI_DEFAULT_BRANCH-$CI_COMMIT_REF_SLUG
-      fallback_keys:
-        - qodana-2025.1-$CI_DEFAULT_BRANCH-
-        - qodana-2025.1-
-      paths:
-        - .qodana/cache
-# ——————————————————————————————————————————
-#  3) Qodana code‐quality scan (produces SARIF)
-# ——————————————————————————————————————————
-
-  variables:
-    QODANA_TOKEN: $QODANA_TOKEN
-    QODANA_ENDPOINT: "https://qodana.cloud"
-  script:
-    - qodana --show-report --results-dir=$CI_PROJECT_DIR/qodana-results
-    - qodana --cache-dir=$CI_PROJECT_DIR/.qodana/cache
-  artifacts:
+    key:
+      files:
+        - pom.xml
+      prefix: "${CI_PROJECT_NAME}"
     paths:
-      - $CI_PROJECT_DIR/qodana-results/
+      - .m2/repository
+    policy: pull
+  variables:
+    QODANA_INSECURE_SKIP_TLS_VERIFY: "true"
+  script:
+    - qodana --save-report --results-dir=$CI_PROJECT_DIR/qodana/results
+  artifacts:
     reports:
-      codequality: $CI_PROJECT_DIR/qodana-results/qodana.sarif.json
+      codequality: qodana/results/qodana.sarif.json
+    paths:
+      - qodana/results/
     expose_as: "Qodana Scan Report"
     when: always
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "schedule"
 
-# ——————————————————————————————————————————
-#  4) (Optional) Deploy step
-# ——————————————————————————————————————————
-deploy_production:
+
+verify_job:
+  <<: *maven_template
+  stage: verify
+  tags:
+    - docker
+  needs: ["build_job", "test_job"]
+  script:
+    - mvn $MAVEN_CLI_OPTS -Pdependency-check org.owasp:dependency-check-maven:check org.jacoco:jacoco-maven-plugin:check -DnvdApiKey=$NVD_API_KEY
+  artifacts:
+    when: always
+    paths:
+      - target/dependency-check-report.html
+
+docker_build_push:
+  <<: *docker_template
+  stage: deploy
+  tags:
+    - docker
+  needs: ["build_job"]
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker buildx create --name my-builder --driver docker-container --use || true
+    - |
+      docker buildx build \
+        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" \
+        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" \
+        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" \
+        --push \
+        --file Dockerfile .
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+docker_release:
+  <<: *docker_template
+  stage: deploy
+  tags:
+    - docker
+  needs: ["build_job"]
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker buildx create --name my-builder --driver docker-container --use || true
+    - |
+      docker buildx build \
+        --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" \
+        --tag "$CI_REGISTRY_IMAGE:latest" \
+        --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:cache" \
+        --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:cache,mode=max" \
+        --push \
+        --file Dockerfile .
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+
+release_job:
+  stage: deploy
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  tags:
+    - docker
+  needs: ["build_job"]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Creating release for tag $CI_COMMIT_TAG"
+    - >
+      release-cli create 
+        --name "Release $CI_COMMIT_TAG" 
+        --tag-name $CI_COMMIT_TAG
+        --assets-link "{\"name\":\"game-$CI_COMMIT_TAG.jar\",\"url\":\"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_TAG}/raw/target/game-1.0-SNAPSHOT.jar?job=build_job\"}"
+
+archive_job:
   stage: deploy
   image: alpine:latest
+  tags:
+    - docker
+  needs: ["build_job"]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TAG == null
   script:
-    - echo "Deploying to production..."
-  only:
-    - main
+    - mv target/game-1.0-SNAPSHOT.jar "game-${CI_COMMIT_SHORT_SHA}.jar"
+  artifacts:
+    name: "game-build-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - "*.jar"
+    expire_in: 30 days

@@ -9,10 +9,16 @@ import game.pieces.AbstractStone;
 import game.board.Position;
 import game.ruleset.harmony_check.HarmonyChecker;
 import game.ruleset.harmony_check.WinCheck;
+import game.persistence.GameState;
+import game.engine.ui.SpectatorView;
 
+
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Scanner;
 
-public class GameLoopController implements FrontendInterface.BackendCallback {
+public class GameLoopController {
     private final PlayerCenk player1;
     private final PlayerCenk player2;
     private PlayerCenk currentPlayer;
@@ -21,12 +27,14 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
     private boolean gameRunning;
     private int turnCounter;
     private final FrontendInterface frontend;
-    private final Scanner scanner;
     private final MovementController movementController;
-    private GameMode gameMode;
+    private final GameMode gameMode;
+    private final GameState gameState;
+    private Position lastPlacedPosition = null;
+
 
     public GameLoopController() {
-        this.scanner = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
         this.gameMode = getGameModeInternal(scanner);
         this.movementController = new MovementController();
 
@@ -34,39 +42,42 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
         System.out.println("==============================");
         System.out.println("    Pai Sho Game Setup");
         System.out.println("==============================");
-        this.player1 = setupPlayerInternal(scanner, 1, null);
-        this.player2 = setupPlayerInternal(scanner, 2, player1.getColor());
+        this.player1 = setupPlayerInternal(scanner, 1, null, this.gameMode);
+        this.player2 = setupPlayerInternal(scanner, 2, player1.getColor(), this.gameMode);
 
         // Setup game rules
         this.harmonyWinGoal = getHarmonyGoalInternal(scanner);
 
         // Create game objects - ALL IN BACKEND
         this.gameBoard = new GameBoard();
-        
+
         // Initialize board shape - BACKEND RESPONSIBILITY
         initializeBoardShape();
 
         // Create frontend with NO board reference
-        ConsoleFrontEnd consoleUI = new ConsoleFrontEnd(this.player1, this.player2, this.scanner);
-        consoleUI.setBackendCallback(this); // Set this controller as the backend callback
-        this.frontend = consoleUI;
+
+        this.frontend = new ConsoleFrontEnd(this.player1, this.player2);
 
         // Initialize game state
         this.currentPlayer = player1;
         this.gameRunning = false;
         this.turnCounter = 0;
 
+        this.gameState = new GameState(this.gameBoard, List.of(player1, player2), 0);
+        this.gameState.registerObserver(new SpectatorView());
+        this.gameState.notifyObservers();
+
         System.out.println("\nSetup Complete. Starting Game...");
     }
 
-     private GameMode getGameModeInternal(Scanner scanner) {
+    private GameMode getGameModeInternal(Scanner scanner) {
         System.out.println("\n--- SELECT GAME MODE ---");
         System.out.println("1) NORMAL (only standard stones; win by line-of-five or "
-                           + "harmonies).");
+                + "harmonies).");
         System.out.println("2) SPECIAL_STONES (7 standard stones + 3 random special stones per player).");
         System.out.println("3) BLITZ (standard stones only; max 15 turns; highest score wins).");
         while (true) {
-            System.out.print("Enter 1, 2, or 3 for your mode: ");
+            System.out.print("Enter 1 (NORMAL), 2 (Special_Stones, or 3 (Blitz)for your mode: ");
             String input = scanner.nextLine().trim();
             switch (input) {
                 case "1" -> {
@@ -88,61 +99,67 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
 
     // --- Backend Callback Implementation ---
 
-    @Override
-    public boolean executePlace(PlayerCenk player, Position position) {
-        AbstractStone stoneToPlace = player.getFirstUnplacedStone();
-        if (stoneToPlace == null) {
-            frontend.displayMessage("No unplaced stones left.");
+    public boolean executePlace(PlayerCenk player, int stoneIndex,Position position) {
+        List<AbstractStone> unplaced = player.getStones().stream()
+                .filter(s -> !s.isPlacedOnBoard())
+                .toList();
+        if (stoneIndex < 0 || stoneIndex >= unplaced.size()) {
+            frontend.displayMessage("Invalid stone index. Placement failed.");
             return false;
         }
 
+        AbstractStone stoneToPlace = unplaced.get(stoneIndex);
 
-        
-        frontend.displayMessage("Placing stone: " + stoneToPlace.getName());
-        boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard);
-        
-        if (!success) {
-            frontend.displayMessage("Placement failed. Please try again.");
+        boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard, gameState);
+        if (success) {
+            lastPlacedPosition = position;
+            gameState.setLastPlacedPosition(position);
+            gameState.setLastMovedFrom(null);
+            gameState.setLastMovedTo(null);
+            return true;
+        } else {
+            frontend.displayMessage("Cannot place stone at " + position + ". Try again.");
+            return false;
         }
-        
-        return success;
     }
 
-    @Override
     public boolean executeMove(PlayerCenk player, Position start, Position end) {
-        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController);
-        
-        if (!success) {
+        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController,gameState);
+
+        if (success) {
+            gameState.setLastMovedFrom(start);
+            gameState.setLastMovedTo(end);
+            gameState.setLastPlacedPosition(null);
+        } else {
             frontend.displayMessage("Move failed. Please try again.");
         }
-        
+
         return success;
     }
-
     // --- Board Initialization (BACKEND ONLY) ---
-    
+
     /**
      * Initializes the board shape. This is now purely a backend operation.
      * Frontend has no knowledge of or access to board structure.
      */
     private void initializeBoardShape() {
         System.out.println(">>> Initializing board shape...");
-        
+
         // Board shape logic - circular board with radius calculation
         int radiusSquared = (2 * 3 * 13) + 1; // = 79, matches your formula
-        
+
         for (int x = 0; x < gameBoard.getWidth(); x++) {
             for (int y = 0; y < gameBoard.getHeight(); y++) {
                 int logicalX = x - GameBoard.CENTER_OFFSET;
                 int logicalY = y - GameBoard.CENTER_OFFSET;
-                
+
                 // Make tiles outside the circular boundary unplayable
                 if (logicalX * logicalX + logicalY * logicalY > radiusSquared) {
                     gameBoard.getTile(x, y).setPlayable(false);
                 }
             }
         }
-        
+
         System.out.println(">>> Board shape initialized with circular boundary (radius² = " + radiusSquared + ")");
     }
 
@@ -153,10 +170,11 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
             frontend.displayMessage("Warning: Game already running.");
             return;
         }
-        
+
         frontend.displayMessage("Game starts now! Win by Line of 5 or " + harmonyWinGoal + " Harmonies.");
         gameRunning = true;
         turnCounter = 1;
+
 
         updateHarmonyCounts();
 
@@ -169,25 +187,24 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
 
             // Action phase - get action from frontend
             FrontendInterface.PlayerActionRequest actionRequest = frontend.requestPlayerAction(currentPlayer);
-            
+
             boolean turnCompleted = false;
-            
+
             switch (actionRequest.getActionType()) {
                 case PLACE:
-                    turnCompleted = executePlace(currentPlayer, actionRequest.getEndPosition());
+                    turnCompleted = executePlace(currentPlayer, actionRequest.getStoneIndex(),actionRequest.getEndPosition());
                     break;
-                    
+
                 case MOVE:
                     turnCompleted = executeMove(currentPlayer, actionRequest.getStartPosition(), actionRequest.getEndPosition());
                     break;
-                    
+
                 case QUIT:
                     frontend.displayMessage(currentPlayer.getPlayername() + " quit the game.");
                     gameRunning = false;
                     continue;
-                    
-                case SHOW_STONES:
-                    // This case should not reach here as it's handled in the frontend
+
+                case STONES:
                     frontend.displayMessage("Stones already displayed.");
                     continue;
             }
@@ -206,19 +223,27 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
             if (lineWin) {
                 winMessage = currentPlayer.getPlayername() + " wins by forming a line!";
             } else if (harmonyWin) {
-                winMessage = currentPlayer.getPlayername() + " wins with " + 
-                    currentPlayer.getHarmonyCount() + " harmonies (Goal: " + harmonyWinGoal + ")!";
+                winMessage = currentPlayer.getPlayername() + " wins with " +
+                        currentPlayer.getHarmonyCount() + " harmonies (Goal: " + harmonyWinGoal + ")!";
             }
 
             if (winMessage != null) {
-                frontend.displayBoard(this.gameBoard);
+                frontend.displayMessage(this.gameBoard.toString());
                 frontend.displayGameOver(winMessage);
                 gameRunning = false;
-            } else if (turnCounter >= 100) {
+                break;
+            } else if (this.gameMode == GameMode.BLITZ && turnCounter >= 15) {
+                frontend.displayBoard(this.gameBoard);
+                String blitzResult = getString();
+                frontend.displayGameOver(blitzResult);
+                gameRunning = false;
+            } else if (this.gameMode != GameMode.BLITZ && turnCounter >= 100) {
                 frontend.displayBoard(this.gameBoard);
                 frontend.displayGameOver("It's a tie! Max turns (100) reached.");
                 gameRunning = false;
+
             } else {
+                gameState.notifyObservers();
                 advanceTurn();
                 turnCounter++;
             }
@@ -227,10 +252,26 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
         frontend.displayMessage("Game sequence finished.");
     }
 
+    private String getString() {
+        int p1H = player1.getHarmonyCount();
+        int p2H = player2.getHarmonyCount();
+        String blitzResult;
+        if (p1H > p2H) {
+            blitzResult = player1.getPlayername() + " wins with " + p1H + " harmonies!";
+        } else if (p1H < p2H) {
+            blitzResult = player2.getPlayername() + " wins with " + p2H + " harmonies!";
+        } else {
+            blitzResult = "BLITZ ends in a tie: both had " + p1H + " harmonies.";
+        }
+        return blitzResult;
+    }
+
     // --- Helper methods ---
-    
+
     private void advanceTurn() {
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
+        gameState.setCurrentPlayerIndex((currentPlayer == player1) ? 0 : 1);
+
     }
 
     private void updateHarmonyCounts() {
@@ -240,7 +281,7 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
         player2.setHarmonyCount(p2Harmonies);
     }
 
-    private PlayerCenk setupPlayerInternal(Scanner scanner, int playerNumber, String otherPlayerColor) {
+    private PlayerCenk setupPlayerInternal(Scanner scanner, int playerNumber, String otherPlayerColor, GameMode gameMode) {
         String name;
         String color = "";
         boolean colorOk = false;
@@ -264,7 +305,7 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
             else colorOk=true;
         }
         System.out.println("Player " + playerNumber + ": " + name + " (" + color + ")");
-        return new PlayerCenk(name, color);
+        return new PlayerCenk(name, color, gameMode);
     }
 
     private int getHarmonyGoalInternal(Scanner scanner) {
@@ -280,5 +321,8 @@ public class GameLoopController implements FrontendInterface.BackendCallback {
         }
         System.out.println("Harmony goal: " + goal);
         return goal;
+    }
+    public GameState getGameState() {
+        return this.gameState;
     }
 }

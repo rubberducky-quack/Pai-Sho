@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConsoleFrontEnd.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">game</a> &gt; <a href="index.source.html" class="el_package">game.engine.ui</a> &gt; <span class="el_source">ConsoleFrontEnd.java</span></div><h1>ConsoleFrontEnd.java</h1><pre class="source lang-java linenums">package game.engine.ui;
+
+import game.board.GameBoard;
+import game.board.Position;
+import game.pieces.AbstractStone;
+import game.player.PlayerCenk;
+
+import java.nio.charset.StandardCharsets;
+import java.util.InputMismatchException;
+import java.util.List;
+import java.util.Scanner;
+import java.util.stream.IntStream;
+
+public class ConsoleFrontEnd implements FrontendInterface {
+
+    // Only UI-related dependencies - NO GameBoard reference
+    private final Scanner scanner;
+    private final PlayerCenk player1; // For display purposes only
+    private final PlayerCenk player2; // For display purposes only
+
+
+    // Constants for board display
+    private static final String UNPLAYABLE = &quot; # &quot;;
+    private static final String UNOCCUPIED = &quot; . &quot;;
+    private static final String P1_STONE_FORMAT = &quot;R%d &quot;;
+    private static final String P2_STONE_FORMAT = &quot;B%d &quot;;
+    private static final String UNDEFINED = &quot; ? &quot;;
+
+<span class="nc" id="L29">    public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2) {</span>
+<span class="nc" id="L30">        this.player1 = player1;</span>
+<span class="nc" id="L31">        this.player2 = player2;</span>
+<span class="nc" id="L32">        this.scanner = new Scanner(System.in, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L33">    }</span>
+
+
+// --- Interface Implementation ---
+
+    @Override
+    public PlayerActionRequest requestPlayerAction(PlayerCenk currentPlayer) {
+        while (true) {
+<span class="nc" id="L41">            String action = promptForAction();</span>
+
+<span class="nc bnc" id="L43" title="All 5 branches missed.">            switch (action.toLowerCase()) {</span>
+                case &quot;place&quot;:
+<span class="nc" id="L45">                    List&lt;AbstractStone&gt; unplaced = currentPlayer.getStones()</span>
+<span class="nc" id="L46">                            .stream()</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">                            .filter(s -&gt; !s.isPlacedOnBoard())</span>
+<span class="nc" id="L48">                            .toList();</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">                    if (unplaced.isEmpty()) {</span>
+<span class="nc" id="L50">                        displayMessage(&quot;No unplaced stones left.&quot;);</span>
+<span class="nc" id="L51">                        continue;</span>
+                    }
+<span class="nc" id="L53">                    System.out.println(&quot;Choose stone to place: &quot;);</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">                    for (int i = 0; i &lt; unplaced.size(); i++) {</span>
+<span class="nc" id="L55">                        AbstractStone s = unplaced.get(i);</span>
+<span class="nc" id="L56">                        System.out.printf(&quot; 2%d: %s%n&quot;, i + 1, s.toString());</span>
+                    }
+
+                    int chosenIndex;
+                    while (true) {
+<span class="nc" id="L61">                        System.out.printf(&quot;Enter stone number (1–%d): &quot;, unplaced.size());</span>
+<span class="nc" id="L62">                        String line = scanner.nextLine().trim();</span>
+                        try {
+<span class="nc" id="L64">                            chosenIndex = Integer.parseInt(line) - 1;</span>
+<span class="nc bnc" id="L65" title="All 4 branches missed.">                            if (chosenIndex &lt; 0 || chosenIndex &gt;= unplaced.size()) {</span>
+<span class="nc" id="L66">                                System.err.println(&quot;Invalid index. Try again.&quot;);</span>
+                            } else {
+<span class="nc" id="L68">                                break;</span>
+                            }
+<span class="nc" id="L70">                        } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L71">                            System.err.println(&quot;Not a valid number. Try again.&quot;);</span>
+<span class="nc" id="L72">                        }</span>
+<span class="nc" id="L73">                    }</span>
+
+<span class="nc" id="L75">                    Position targetPosition = promptForPosition(&quot;Enter target position&quot;);</span>
+<span class="nc" id="L76">                    return PlayerActionRequest.place(chosenIndex, targetPosition);</span>
+
+                case &quot;move&quot;:
+<span class="nc" id="L79">                    Position startPosition = promptForPosition(&quot;Enter start position&quot;);</span>
+<span class="nc" id="L80">                    Position endPosition = promptForPosition(&quot;Enter end position&quot;);</span>
+<span class="nc" id="L81">                    return PlayerActionRequest.move(startPosition, endPosition);</span>
+
+                case &quot;stones&quot;:
+<span class="nc" id="L84">                    displayPlayerStones(currentPlayer);</span>
+                    // Continue loop - this doesn't end the turn
+<span class="nc" id="L86">                    break;</span>
+
+                case &quot;quit&quot;:
+<span class="nc" id="L89">                    return PlayerActionRequest.quit();</span>
+
+                default:
+<span class="nc" id="L92">                    displayMessage(&quot;Invalid action keyword. Please enter 'place', 'move', 'stones', or 'quit'.&quot;);</span>
+                    break;
+            }
+<span class="nc" id="L95">        }</span>
+    }
+
+    @Override
+    public void displayBoard(GameBoard board) {
+<span class="nc" id="L100">        printGameBoardInternal(board);</span>
+<span class="nc" id="L101">    }</span>
+
+    @Override
+    public void displayScore() {
+<span class="nc" id="L105">        System.out.println(&quot;\n--- Scoreboard ---&quot;);</span>
+<span class="nc" id="L106">        System.out.println(player1.getPlayername() + &quot; (ID &quot; + player1.getID() + &quot;): &quot; + player1.getHarmonyCount() + &quot; Harmonies&quot;);</span>
+<span class="nc" id="L107">        System.out.println(player2.getPlayername() + &quot; (ID &quot; + player2.getID() + &quot;): &quot; + player2.getHarmonyCount() + &quot; Harmonies&quot;);</span>
+<span class="nc" id="L108">        System.out.println(&quot;------------------&quot;);</span>
+<span class="nc" id="L109">    }</span>
+
+    @Override
+    public void displayCurrentPlayerInfo(PlayerCenk player) {
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (player != null) {</span>
+<span class="nc" id="L114">            System.out.println(&quot;Current Player: &quot; + player.getPlayername() + &quot; (ID: &quot; + player.getID() + &quot;, Color: &quot; + player.getColor() + &quot;)&quot;);</span>
+        } else {
+<span class="nc" id="L116">            System.out.println(&quot;Player information unavailable.&quot;);</span>
+        }
+<span class="nc" id="L118">    }</span>
+
+    @Override
+    public void displayMessage(String message) {
+<span class="nc" id="L122">        System.out.println(&quot;&gt;&gt;&gt; &quot; + message);</span>
+<span class="nc" id="L123">    }</span>
+
+    @Override
+    public void displayGameOver(String message) {
+<span class="nc" id="L127">        System.out.println(&quot;\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!&quot;);</span>
+<span class="nc" id="L128">        System.out.println(&quot;          GAME OVER&quot;);</span>
+<span class="nc" id="L129">        System.out.println(&quot;  &quot; + message);</span>
+<span class="nc" id="L130">        System.out.println(&quot;!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!&quot;);</span>
+<span class="nc" id="L131">    }</span>
+
+// --- Internal Helper Methods (Pure UI) ---
+
+    private void printGameBoardInternal(GameBoard board) {
+<span class="nc bnc" id="L136" title="All 2 branches missed.">        if (board == null) {</span>
+<span class="nc" id="L137">            System.err.println(&quot;Cannot print null game board.&quot;);</span>
+<span class="nc" id="L138">            return;</span>
+        }
+<span class="nc" id="L140">        System.out.println(&quot;\n=== Game Board (&quot; + board.getWidth() + &quot;x&quot; + board.getHeight() + &quot;) ===&quot;);</span>
+
+        // Print top header (Logical X coordinates)
+<span class="nc" id="L143">        System.out.print(&quot;    &quot;);</span>
+<span class="nc" id="L144">        IntStream.range(0, board.getWidth()).map(x -&gt; x - GameBoard.CENTER_OFFSET).forEach(logicalX -&gt; System.out.printf(&quot;%3d&quot;, logicalX));</span>
+<span class="nc" id="L145">        System.out.println();</span>
+
+        // Print top border
+<span class="nc" id="L148">        System.out.print(&quot;   +&quot;);</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        for (int x = 0; x &lt; board.getWidth(); x++) System.out.print(&quot;---&quot;);</span>
+<span class="nc" id="L150">        System.out.println(&quot;+&quot;);</span>
+
+        // Print rows from top down
+<span class="nc bnc" id="L153" title="All 2 branches missed.">        for (int y = board.getHeight() - 1; y &gt;= 0; y--) {</span>
+<span class="nc" id="L154">            int logicalY = y - GameBoard.CENTER_OFFSET;</span>
+<span class="nc" id="L155">            System.out.printf(&quot;%3d|&quot;, logicalY);</span>
+
+<span class="nc bnc" id="L157" title="All 2 branches missed.">            for (int x = 0; x &lt; board.getWidth(); x++) {</span>
+<span class="nc" id="L158">                GameBoard.Tile tile = board.getTile(x, y);</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">                if (!tile.isPlayable()) {</span>
+<span class="nc" id="L160">                    System.out.print(UNPLAYABLE);</span>
+                } else {
+<span class="nc" id="L162">                    AbstractStone stone = tile.getStone();</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">                    if (stone == null) {</span>
+<span class="nc" id="L164">                        System.out.print(UNOCCUPIED);</span>
+                    } else {
+<span class="nc" id="L166">                        PlayerCenk owner = stone.getOwner();</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">                        if (owner == null) {</span>
+<span class="nc" id="L168">                            System.out.print(UNDEFINED);</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">                        } else if (owner.equals(player1)) {</span>
+<span class="nc" id="L170">                            System.out.printf(P1_STONE_FORMAT, owner.getID());</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">                        } else if (owner.equals(player2)) {</span>
+<span class="nc" id="L172">                            System.out.printf(P2_STONE_FORMAT, owner.getID());</span>
+                        } else {
+<span class="nc" id="L174">                            System.out.print(UNDEFINED);</span>
+                        }
+                    }
+                }
+            }
+<span class="nc" id="L179">            System.out.println(&quot;|&quot; + logicalY);</span>
+        }
+
+        // Print bottom border and coordinates
+<span class="nc" id="L183">        System.out.print(&quot;   +&quot;);</span>
+<span class="nc bnc" id="L184" title="All 2 branches missed.">        for (int x = 0; x &lt; board.getWidth(); x++) System.out.print(&quot;---&quot;);</span>
+<span class="nc" id="L185">        System.out.println(&quot;+&quot;);</span>
+
+<span class="nc" id="L187">        System.out.print(&quot;    &quot;);</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">        for (int x = 0; x &lt; board.getWidth(); x++) {</span>
+<span class="nc" id="L189">            int logicalX = x - GameBoard.CENTER_OFFSET;</span>
+<span class="nc" id="L190">            System.out.printf(&quot;%3d&quot;, logicalX);</span>
+        }
+<span class="nc" id="L192">        System.out.println(&quot;\n&quot;);</span>
+
+<span class="nc" id="L194">        System.out.println(&quot;Legend: &quot; + UNPLAYABLE.trim() + &quot;=Non-Playable, &quot; +</span>
+<span class="nc" id="L195">                UNOCCUPIED.trim() + &quot;=Empty, &quot; +</span>
+<span class="nc" id="L196">                String.format(P1_STONE_FORMAT, player1.getID()).trim() + &quot;=&quot; + player1.getPlayername() + &quot;, &quot; +</span>
+<span class="nc" id="L197">                String.format(P2_STONE_FORMAT, player2.getID()).trim() + &quot;=&quot; + player2.getPlayername() + &quot;, &quot; +</span>
+<span class="nc" id="L198">                UNDEFINED.trim() + &quot;=Unknown&quot;);</span>
+<span class="nc" id="L199">        System.out.println();</span>
+<span class="nc" id="L200">    }</span>
+
+    private String promptForAction() {
+<span class="nc" id="L203">        System.out.print(&quot;Enter action (place / move / stones / quit): &quot;);</span>
+<span class="nc" id="L204">        return scanner.nextLine().trim().toLowerCase();</span>
+    }
+
+    private Position promptForPosition(String promptMessage) {
+<span class="nc" id="L208">        Position position = null;</span>
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        while (position == null) {</span>
+<span class="nc" id="L210">            System.out.print(promptMessage + &quot; (enter logical x y, e.g., '0 8'): &quot;);</span>
+            try {
+<span class="nc" id="L212">                String line = scanner.nextLine().trim();</span>
+<span class="nc" id="L213">                String[] parts = line.split(&quot;\\s+&quot;);</span>
+<span class="nc bnc" id="L214" title="All 2 branches missed.">                if (parts.length != 2) {</span>
+<span class="nc" id="L215">                    throw new InputMismatchException(&quot;Expected two numbers separated by space.&quot;);</span>
+                }
+<span class="nc" id="L217">                int logicalX = Integer.parseInt(parts[0]);</span>
+<span class="nc" id="L218">                int logicalY = Integer.parseInt(parts[1]);</span>
+
+                // Basic range validation using GameBoard constants (only UI responsibility)
+<span class="nc bnc" id="L221" title="All 8 branches missed.">                if (logicalX &lt; -GameBoard.CENTER_OFFSET || logicalX &gt; GameBoard.CENTER_OFFSET ||</span>
+                        logicalY &lt; -GameBoard.CENTER_OFFSET || logicalY &gt; GameBoard.CENTER_OFFSET) {
+<span class="nc" id="L223">                    System.err.println(&quot;Error: Coordinates out of range [-&quot; + GameBoard.CENTER_OFFSET + &quot;..&quot; + GameBoard.CENTER_OFFSET + &quot;].&quot;);</span>
+<span class="nc" id="L224">                    continue;</span>
+                }
+
+<span class="nc" id="L227">                int arrayX = logicalX + GameBoard.CENTER_OFFSET;</span>
+<span class="nc" id="L228">                int arrayY = logicalY + GameBoard.CENTER_OFFSET;</span>
+<span class="nc" id="L229">                position = Position.fromArrayIndex(arrayX, arrayY);</span>
+
+<span class="nc" id="L231">            } catch (NumberFormatException e) {</span>
+<span class="nc" id="L232">                System.err.println(&quot;Invalid input: Please enter numbers only for coordinates.&quot;);</span>
+<span class="nc" id="L233">            } catch (InputMismatchException e) {</span>
+<span class="nc" id="L234">                System.err.println(&quot;Invalid input format: &quot; + e.getMessage());</span>
+<span class="nc" id="L235">            } catch (Exception e) {</span>
+<span class="nc" id="L236">                System.err.println(&quot;An error occurred during input: &quot; + e.getMessage());</span>
+<span class="nc" id="L237">            }</span>
+        }
+<span class="nc" id="L239">        return position;</span>
+    }
+
+    private void displayPlayerStones(PlayerCenk player) {
+<span class="nc" id="L243">        System.out.println(&quot;\n--- Stones for &quot; + player.getPlayername() + &quot; ---&quot;);</span>
+<span class="nc" id="L244">        List&lt;AbstractStone&gt; stones = player.getStones();</span>
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        if (stones.isEmpty()) {</span>
+<span class="nc" id="L246">            System.out.println(&quot;No stones available.&quot;);</span>
+        } else {
+<span class="nc" id="L248">            int unplacedCount = 0;</span>
+<span class="nc bnc" id="L249" title="All 2 branches missed.">            for (AbstractStone stone : stones) {</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">                String status = stone.isPlacedOnBoard() ? &quot;Placed at &quot; + stone.getPosition() : &quot;Unplaced&quot;;</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">                if (!stone.isPlacedOnBoard()) unplacedCount++;</span>
+<span class="nc" id="L252">                System.out.printf(&quot; - %s (%s)%n&quot;, stone.getName(), status);</span>
+<span class="nc" id="L253">            }</span>
+<span class="nc" id="L254">            System.out.println(&quot;Total Unplaced: &quot; + unplacedCount);</span>
+        }
+<span class="nc" id="L256">        System.out.println(&quot;--------------------------&quot;);</span>
+<span class="nc" id="L257">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

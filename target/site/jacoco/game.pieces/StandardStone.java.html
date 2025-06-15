@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StandardStone.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">game</a> &gt; <a href="index.source.html" class="el_package">game.pieces</a> &gt; <span class="el_source">StandardStone.java</span></div><h1>StandardStone.java</h1><pre class="source lang-java linenums">package game.pieces;
+
+import game.board.Position;
+import game.player.PlayerCenk;
+import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+/**
+ * Represents a standard game stone with basic movement capabilities.
+ * Moves one step orthogonally (up, down, left, or right).
+ */
+public class StandardStone extends AbstractStone {
+
+    /**
+     * Default constructor for Jackson (used internally when fields are set later).
+     * Avoid using directly in code – only needed for deserialization fallback.
+     */
+    public StandardStone() {
+<span class="nc" id="L20">        super(null, &quot;unnamed&quot;, &quot;temp-color&quot;);</span>
+<span class="nc" id="L21">    }</span>
+
+    /**
+     * Jackson constructor with annotations for deserialization.
+     *
+     * @param owner     The player who owns this stone (can be null during deserialization).
+     * @param stoneName The unique name of the stone.
+     * @param color     The color of the stone.
+     */
+    @JsonCreator
+    public StandardStone(
+            @JsonProperty(&quot;owner&quot;) PlayerCenk owner,
+            @JsonProperty(&quot;stoneName&quot;) String stoneName,
+            @JsonProperty(&quot;color&quot;) String color) {
+<span class="fc" id="L35">        super(owner, stoneName, color);</span>
+<span class="fc" id="L36">    }</span>
+
+    /**
+     * Validates if a move to the new position is legal.
+     * A StandardStone can only move one step orthogonally.
+     *
+     * @param newPosition The target position. Must not be null.
+     * @return true if move pattern is valid, false otherwise.
+     */
+    @Override
+    public boolean isValidMove(Position newPosition) {
+<span class="nc" id="L47">        Objects.requireNonNull(newPosition, &quot;New position cannot be null.&quot;);</span>
+
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (!isPlacedOnBoard()) return false;</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        if (getPosition().equals(newPosition)) return false;</span>
+
+<span class="nc" id="L52">        return isOneStepOrthogonalMove(newPosition);</span>
+    }
+
+    /**
+     * Custom string representation.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L60">        return &quot;◻ &quot; + super.toString();</span>
+    }
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

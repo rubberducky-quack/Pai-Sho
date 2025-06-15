@@ -1,11 +1,10 @@
-FROM ubuntu:latest
-LABEL authors="giannicaputo"
+FROM eclipse-temurin:17-jre-focal
 
-ENTRYPOINT ["top", "-b"]
+WORKDIR /app
 
-ARG GITLAB_RUNNER_IMAGE_TYPE
-ARG GITLAB_RUNNER_IMAGE_TAG
-FROM gitlab/${GITLAB_RUNNER_IMAGE_TYPE}:${GITLAB_RUNNER_IMAGE_TAG}
 
-RUN apk update
-RUN apk upgrade
+COPY target/game-1.0-SNAPSHOT.jar app.jar
+
+EXPOSE 8088
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

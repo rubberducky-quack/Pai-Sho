@@ -1,22 +1,27 @@
 import game.engine.game_loop.GameLoopController;
+import game.engine.ui.SpectatorView;
+import game.persistence.GameState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Main {
+    private static Logger logger = LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
-
-        // Create the controller (which handles all setup internally)
-        // and immediately start the src.main.game loop.
         try {
-            new GameLoopController().startGame();
+            logger.info("Starting GameLoopController...");
+
+
+            GameLoopController controller = new GameLoopController();
+
+            GameState state = controller.getGameState();  // <- make sure this method exists in GameLoopController
+
+            controller.startGame();
+
+            logger.info("Game finished normally.");
         } catch (Exception e) {
-            // Catch unexpected errors during setup or src.main.game loop
-            System.err.println("\n#################################");
-            System.err.println(" A CRITICAL ERROR OCCURRED:");
-            e.printStackTrace(); // Essential for debugging TODO replace with Logger
-            System.err.println("#################################");
-            System.out.println("\nGame terminated unexpectedly. Please report this error.");
+            logger.error("A critical error occurred, terminating the game.", e);
+            System.out.println("\nGame terminated unexpectedly. Please see logs for details.");
         }
-        // XXX IT WORKS XXX
     }
-
 }
-
