@@ -1,4 +1,5 @@
 ![Pai-Sho Board](src/main/resources/Pai-Sho-Board.png)
+
 # Readme
 
 moin guys, changing to english keeping it more coherent language wise 
@@ -6,32 +7,21 @@ moin guys, changing to english keeping it more coherent language wise
 have fun :)
 
 ***
+## 📋 Project Management
 
-## Priority Weighting
+This project was **managed and coordinated by me (Cenk Akyol)**. I was responsible for planning, task distribution, progress tracking, and team communication throughout the development process.
 
-We use a 1–5 scale to rank tasks by importance:
+A detailed documentation of the planning and project management process can be found in the file:
 
-| Weight | Label     | Description                                                 | Emoji  |
-|:------:|:----------|:------------------------------------------------------------|:-------|
-| 1      | super_low | Almost negligible—nice‑to‑have.                             | 💤     |
-| 2      | low       | Keep in mind—focus on higher first.                         | 🟢     |
-| 3      | medium    | Important—part of the normal workflow.                      | 🟡     |
-| 4      | high      | High priority—next sprint or cycle ASAP.                    | 🟠     |
-| 5      | critical  | Immediate—blocks prog/risk to projects success              | 🔴     |
+> 📁 `src/main/resources/Projektmanagement.pdf`
 
+This document includes:
+- Task definitions and assignments
+- Timeline
+- Progress reviews and final integration steps
 
-***
+Feel free to check it out for a full overview of how the project was structured and executed.
 
-## ISSUES/TO DO:
-
-<p>
-
-The place to check/ for new TO-DO's or creating your own issues/ ticking off resolved issues/ etc.
-
-</p>
-
-> [TO DO...do doo](https://gitlab.reutlingen-university.de/code-avengers/code-avengers-sose25-info-2-prakti/-/issues)
-<br>
 
 
 ***
