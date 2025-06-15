@@ -2,12 +2,13 @@ package game.engine.ui;
 
 import game.board.GameBoard;
 import game.board.Position;
-import game.pieces.AbstractStone;
+import game.pieces.*;
 import game.player.PlayerCenk;
 
 import java.nio.charset.StandardCharsets;
 import java.util.InputMismatchException;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.stream.IntStream;
 
@@ -25,6 +26,26 @@ public class ConsoleFrontEnd implements FrontendInterface {
     private static final String P1_STONE_FORMAT = "R%d ";
     private static final String P2_STONE_FORMAT = "B%d ";
     private static final String UNDEFINED = " ? ";
+
+    private static final Map<Class<? extends AbstractStone>, String> P1Symbols =
+            Map.of(
+                    StandardStone.class, "○ ",
+                    RockStone.class, "🪨 ",
+                    LilienStone.class, "🌺 ",
+                    ChrysanthemumStone.class, "🌼 ",
+                    JasminStone.class, "🌸 ",
+                    RoseStone.class, "🌹 "
+            );
+    private static final Map<Class<? extends AbstractStone>, String> P2_SYMBOLS =
+            Map.of(
+                    StandardStone.class, "◌ ",
+                    RockStone.class,     "🪵 ",
+                    LilienStone.class,     "🌿 ",
+                    ChrysanthemumStone.class, "🍂 ",
+                    JasminStone.class,  "🍃 ",
+                    RoseStone.class,     "🥀 "
+            );
+
 
     public ConsoleFrontEnd(PlayerCenk player1, PlayerCenk player2) {
         this.player1 = player1;
