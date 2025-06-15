@@ -195,11 +195,6 @@ public class PlayerCenk implements Serializable {
             System.err.println("Placement Error (PlayerCenk): Stone " + stone.getName() + " is already placed.");
             return false;
         }
-        boolean success = board.placeStone(position, stone);
-        if (success) {
-        }
-
-
         return true;
     }
 
