@@ -30,7 +30,6 @@ public class GameLoopController {
     private final MovementController movementController;
     private final GameMode gameMode;
     private final GameState gameState;
-    private Position lastPlacedPosition = null;
 
 
     public GameLoopController() {
@@ -112,7 +111,6 @@ public class GameLoopController {
 
         boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard, gameState);
         if (success) {
-            lastPlacedPosition = position;
             gameState.setLastPlacedPosition(position);
             gameState.setLastMovedFrom(null);
             gameState.setLastMovedTo(null);
