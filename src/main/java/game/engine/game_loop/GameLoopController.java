@@ -12,8 +12,6 @@ import game.ruleset.harmony_check.WinCheck;
 import game.persistence.GameState;
 import game.engine.ui.SpectatorView;
 
-
-
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Scanner;
@@ -54,7 +52,6 @@ public class GameLoopController {
         initializeBoardShape();
 
         // Create frontend with NO board reference
-
         this.frontend = new ConsoleFrontEnd(this.player1, this.player2);
 
         // Initialize game state
@@ -63,8 +60,7 @@ public class GameLoopController {
         this.turnCounter = 0;
 
         this.gameState = new GameState(this.gameBoard, List.of(player1, player2), 0);
-        //this.gameState.registerObserver(new SpectatorView());
-        this.gameState.notifyObservers();
+        // SpectatorView is registered just once in Main, not here.
 
         System.out.println("\nSetup Complete. Starting Game...");
     }
@@ -76,7 +72,7 @@ public class GameLoopController {
         System.out.println("2) SPECIAL_STONES (7 standard stones + 3 random special stones per player).");
         System.out.println("3) BLITZ (standard stones only; max 15 turns; highest score wins).");
         while (true) {
-            System.out.print("Enter 1 (NORMAL), 2 (Special_Stones, or 3 (Blitz)for your mode: ");
+            System.out.print("Enter 1 (NORMAL), 2 (SPECIAL_STONES), or 3 (BLITZ) for your mode: ");
             String input = scanner.nextLine().trim();
             switch (input) {
                 case "1" -> {
@@ -98,7 +94,7 @@ public class GameLoopController {
 
     // --- Backend Callback Implementation ---
 
-    public boolean executePlace(PlayerCenk player, int stoneIndex,Position position) {
+    public boolean executePlace(PlayerCenk player, int stoneIndex, Position position) {
         List<AbstractStone> unplaced = player.getStones().stream()
                 .filter(s -> !s.isPlacedOnBoard())
                 .toList();
@@ -108,7 +104,6 @@ public class GameLoopController {
         }
 
         AbstractStone stoneToPlace = unplaced.get(stoneIndex);
-
         boolean success = player.placeStoneOnBoard(stoneToPlace, position, gameBoard, gameState);
         if (success) {
             gameState.setLastPlacedPosition(position);
@@ -122,8 +117,7 @@ public class GameLoopController {
     }
 
     public boolean executeMove(PlayerCenk player, Position start, Position end) {
-        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController,gameState);
-
+        boolean success = player.moveStoneWithController(start, end, gameBoard, movementController, gameState);
         if (success) {
             gameState.setLastMovedFrom(start);
             gameState.setLastMovedTo(end);
@@ -131,27 +125,18 @@ public class GameLoopController {
         } else {
             frontend.displayMessage("Move failed. Please try again.");
         }
-
         return success;
     }
-    // --- Board Initialization (BACKEND ONLY) ---
 
-    /**
-     * Initializes the board shape. This is now purely a backend operation.
-     * Frontend has no knowledge of or access to board structure.
-     */
+    // --- Board Initialization (BACKEND ONLY) ---
     private void initializeBoardShape() {
         System.out.println(">>> Initializing board shape...");
-
-        // Board shape logic - circular board with radius calculation
-        int radiusSquared = (2 * 3 * 13) + 1; // = 79, matches your formula
+        int radiusSquared = (2 * 3 * 13) + 1; // = 79
 
         for (int x = 0; x < gameBoard.getWidth(); x++) {
             for (int y = 0; y < gameBoard.getHeight(); y++) {
                 int logicalX = x - GameBoard.CENTER_OFFSET;
                 int logicalY = y - GameBoard.CENTER_OFFSET;
-
-                // Make tiles outside the circular boundary unplayable
                 if (logicalX * logicalX + logicalY * logicalY > radiusSquared) {
                     gameBoard.getTile(x, y).setPlayable(false);
                 }
@@ -173,97 +158,105 @@ public class GameLoopController {
         gameRunning = true;
         turnCounter = 1;
 
-
         updateHarmonyCounts();
 
+        // Main turn loop
         while (gameRunning) {
-            // Display phase
-            frontend.displayBoard(this.gameBoard); // Backend provides board to frontend
+            // ----- Display phase -----
+            frontend.displayBoard(this.gameBoard);
             frontend.displayScore();
             frontend.displayCurrentPlayerInfo(currentPlayer);
             frontend.displayMessage("Turn " + turnCounter + ": " + currentPlayer.getPlayername() + "'s move.");
 
-            // Action phase - get action from frontend
-            FrontendInterface.PlayerActionRequest actionRequest = frontend.requestPlayerAction(currentPlayer);
+            // ----- Action phase -----
+            FrontendInterface.PlayerActionRequest actionRequest =
+                    frontend.requestPlayerAction(currentPlayer);
 
-            boolean turnCompleted = false;
-
+            boolean turnCompleted;
             switch (actionRequest.getActionType()) {
-                case PLACE:
-                    turnCompleted = executePlace(currentPlayer, actionRequest.getStoneIndex(),actionRequest.getEndPosition());
-                    break;
-
-                case MOVE:
-                    turnCompleted = executeMove(currentPlayer, actionRequest.getStartPosition(), actionRequest.getEndPosition());
-                    break;
-
-                case QUIT:
+                case PLACE -> turnCompleted = executePlace(currentPlayer,
+                        actionRequest.getStoneIndex(),
+                        actionRequest.getEndPosition());
+                case MOVE  -> turnCompleted = executeMove(currentPlayer,
+                        actionRequest.getStartPosition(),
+                        actionRequest.getEndPosition());
+                case QUIT  -> {
                     frontend.displayMessage(currentPlayer.getPlayername() + " quit the game.");
                     gameRunning = false;
                     continue;
-
-                case STONES:
+                }
+                case STONES -> {
                     frontend.displayMessage("Stones already displayed.");
                     continue;
+                }
+                default -> {
+                    // Shouldn't happen
+                    continue;
+                }
             }
 
+            // If action failed, re-prompt same player
             if (!turnCompleted) {
-                continue; // Retry the turn
+                continue;
             }
 
-            gameState.notifyObservers();
-
-            // State update and win check
+            // ----- Post-action: update state & check wins -----
             updateHarmonyCounts();
 
-            boolean lineWin = WinCheck.checkLineWin(gameBoard, currentPlayer);
+            boolean lineWin   = WinCheck.checkLineWin(gameBoard, currentPlayer);
             boolean harmonyWin = currentPlayer.getHarmonyCount() >= harmonyWinGoal;
+            String  winMessage = null;
 
-            String winMessage = null;
             if (lineWin) {
                 winMessage = currentPlayer.getPlayername() + " wins by forming a line!";
             } else if (harmonyWin) {
-                winMessage = currentPlayer.getPlayername() + " wins with " +
-                        currentPlayer.getHarmonyCount() + " harmonies (Goal: " + harmonyWinGoal + ")!";
+                winMessage = currentPlayer.getPlayername() + " wins with "
+                        + currentPlayer.getHarmonyCount()
+                        + " harmonies (Goal: " + harmonyWinGoal + ")!";
             }
 
             if (winMessage != null) {
-                frontend.displayMessage(this.gameBoard.toString());
+                // Final board & game-over
+                frontend.displayBoard(this.gameBoard);
                 frontend.displayGameOver(winMessage);
                 gameRunning = false;
                 break;
-            } else if (this.gameMode == GameMode.BLITZ && turnCounter >= 15) {
+            }
+
+            // BLITZ mode or max-turns check
+            if (this.gameMode == GameMode.BLITZ && turnCounter >= 15) {
                 frontend.displayBoard(this.gameBoard);
-                String blitzResult = getString();
-                frontend.displayGameOver(blitzResult);
+                frontend.displayGameOver(getBlitzResult());
                 gameRunning = false;
+                break;
             } else if (this.gameMode != GameMode.BLITZ && turnCounter >= 100) {
                 frontend.displayBoard(this.gameBoard);
                 frontend.displayGameOver("It's a tie! Max turns (100) reached.");
                 gameRunning = false;
-
-            } else {
-                gameState.notifyObservers();
-                advanceTurn();
-                turnCounter++;
+                break;
             }
+
+            // ----- Only once per completed turn: update spectators -----
+            gameState.notifyObservers();
+
+            // ----- Advance turn and counter -----
+            advanceTurn();
+            turnCounter++;
         }
 
         frontend.displayMessage("Game sequence finished.");
     }
 
-    private String getString() {
+    private String getBlitzResult() {
         int p1H = player1.getHarmonyCount();
         int p2H = player2.getHarmonyCount();
-        String blitzResult;
         if (p1H > p2H) {
-            blitzResult = player1.getPlayername() + " wins with " + p1H + " harmonies!";
+            return player1.getPlayername() + " wins with " + p1H + " harmonies!";
         } else if (p1H < p2H) {
-            blitzResult = player2.getPlayername() + " wins with " + p2H + " harmonies!";
+            return player2.getPlayername() + " wins with " + p2H + " harmonies!";
         } else {
-            blitzResult = "BLITZ ends in a tie: both had " + p1H + " harmonies.";
+            return "BLITZ ends in a tie: both had " + p1H + " harmonies.";
         }
-        return blitzResult;
     }
 
     // --- Helper methods ---
@@ -271,39 +264,47 @@ public class GameLoopController {
     private void advanceTurn() {
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
         gameState.setCurrentPlayerIndex((currentPlayer == player1) ? 0 : 1);
-
     }
 
     private void updateHarmonyCounts() {
-        int p1Harmonies = HarmonyChecker.calculateCurrentSimpleHarmonies(gameBoard, player1);
-        player1.setHarmonyCount(p1Harmonies);
-        int p2Harmonies = HarmonyChecker.calculateCurrentSimpleHarmonies(gameBoard, player2);
-        player2.setHarmonyCount(p2Harmonies);
+        int p1H = HarmonyChecker.calculateCurrentSimpleHarmonies(gameBoard, player1);
+        player1.setHarmonyCount(p1H);
+        int p2H = HarmonyChecker.calculateCurrentSimpleHarmonies(gameBoard, player2);
+        player2.setHarmonyCount(p2H);
     }
 
-    private PlayerCenk setupPlayerInternal(Scanner scanner, int playerNumber, String otherPlayerColor, GameMode gameMode) {
+    private PlayerCenk setupPlayerInternal(Scanner scanner,
+                                           int playerNumber,
+                                           String otherPlayerColor,
+                                           GameMode gameMode) {
         String name;
-        String color = "";
+        String color;
         boolean colorOk = false;
 
         System.out.println("\n--- Player " + playerNumber + " Setup ---");
 
-        while (true) {
+        // Name prompt
+        do {
             System.out.print("Enter name: ");
-            name=scanner.nextLine().trim();
-            if(!name.isEmpty())
-                break;
-            System.out.println("Name empty.");
-        }
-        while (!colorOk) {
+            name = scanner.nextLine().trim();
+            if (name.isEmpty()) {
+                System.out.println("Name cannot be empty.");
+            }
+        } while (name.isEmpty());
+
+        // Color prompt
+        do {
             System.out.print("Enter color: ");
-            color=scanner.nextLine().trim();
-            if(color.isEmpty())
-                System.out.println("Color empty.");
-            else if(color.equalsIgnoreCase(otherPlayerColor))
-                System.out.println("Color must be different.");
-            else colorOk=true;
-        }
+            color = scanner.nextLine().trim();
+            if (color.isEmpty()) {
+                System.out.println("Color cannot be empty.");
+            } else if (color.equalsIgnoreCase(otherPlayerColor)) {
+                System.out.println("Color must differ from Player " + (3 - playerNumber) + ".");
+            } else {
+                colorOk = true;
+            }
+        } while (!colorOk);
+
         System.out.println("Player " + playerNumber + ": " + name + " (" + color + ")");
         return new PlayerCenk(name, color, gameMode);
     }
@@ -311,17 +312,21 @@ public class GameLoopController {
     private int getHarmonyGoalInternal(Scanner scanner) {
         int goal = 0;
         System.out.println("\n--- Game Rules ---");
-        while (goal<=0) {
+        while (goal <= 0) {
             System.out.print("Harmonies to win? (e.g., 5): ");
-            try{goal=Integer.parseInt(scanner.nextLine().trim());
-                if(goal<=0) System.out.println("Positive num needed.");
-            } catch(NumberFormatException e){
+            try {
+                goal = Integer.parseInt(scanner.nextLine().trim());
+                if (goal <= 0) {
+                    System.out.println("Positive number required.");
+                }
+            } catch (NumberFormatException e) {
                 System.out.println("Invalid number.");
             }
         }
         System.out.println("Harmony goal: " + goal);
         return goal;
     }
+
     public GameState getGameState() {
         return this.gameState;
     }
