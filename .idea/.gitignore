@@ -9,3 +9,4 @@
 # idea to prevent misc.xml conflict errors
 .idea/
 # movevector and coordinate arent used as of now but might be relevant later on
+/git_toolbox_prj.xml
