@@ -11,7 +11,7 @@ have fun :)
 ## Einzelaufgaben
 
 ***
-### 📋 Project Management
+### 📋 Project Management (Cenk)
 
 This project was **managed and coordinated by me (Cenk Akyol)**. I was responsible for planning, task distribution, progress tracking, and team communication throughout the development process.
 
@@ -27,7 +27,7 @@ This document includes:
 Feel free to check it out for a full overview of how the project was structured and executed.
 
 ***
-### Build Tooling & CI/CD Automation
+### Build Tooling & CI/CD Automation (Gianni)
 
 
 
@@ -55,7 +55,10 @@ Feel free to check it out for a full overview of how the project was structured 
         2.  Isolating a runner-specific network block by using ⁠ curl ⁠ and Java network debugging (⁠ -Djavax.net.debug=all ⁠) to prove the root cause was a ⁠ User-Agent ⁠ based firewall policy at the infrastructure level.
         3.  Resolving a build portability bug by explicitly defining the ⁠ maven-compiler-plugin ⁠ version, making the ⁠ pom.xml ⁠ robust and environment-agnostic.
 
-*
+
+***
+
+### SpectatorMode (To-Nhu-Vanessa)
 
 
 ***
