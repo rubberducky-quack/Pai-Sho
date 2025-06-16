@@ -8,9 +8,8 @@ import game.player.PlayerCenk;
 import game.pieces.AbstractStone;
 import game.board.Position;
 import game.ruleset.harmony_check.HarmonyChecker;
-import game.ruleset.harmony_check.WinCheck;
 import game.persistence.GameState;
-import game.engine.ui.SpectatorView;
+
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -60,7 +59,6 @@ public class GameLoopController {
         this.turnCounter = 0;
 
         this.gameState = new GameState(this.gameBoard, List.of(player1, player2), 0);
-        // SpectatorView is registered just once in Main, not here.
 
         System.out.println("\nSetup Complete. Starting Game...");
     }
