@@ -39,9 +39,13 @@ public class HarmonyChecker {
                 int pairHash = createPairHash(posA, posB);
 
                 if (!countedPairs.contains(pairHash) && isSimpleHarmonyPair(posA, posB)) {
-                    harmonyCount++;
-                    countedPairs.add(pairHash);
-                    System.out.println("HarmonyChecker Log: Harmony detected between " + posA + " and " + posB + " for " + player.getPlayername());
+                    if (!isLineBetweenPointsBlocked(gameBoard, posA, posB, player)) {
+                        harmonyCount++;
+                        countedPairs.add(pairHash);
+                        System.out.println("HarmonyChecker Log: Harmony detected between " + posA + " and " + posB + " for " + player.getPlayername());
+                    } else {
+                        System.out.println("HarmonyChecker Log: Harmony between " + posA + " and " + posB + " is BLOCKED.");
+                    }
                 }
             }
         }
