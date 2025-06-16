@@ -203,7 +203,8 @@ public class GameLoopController {
             // ----- Post-action: update state & check wins -----
             updateHarmonyCounts();
 
-            boolean lineWin   = WinCheck.checkLineWin(gameBoard, currentPlayer);
+            //boolean lineWin = WinCheck.checkLineWin(gameBoard, currentPlayer);
+            boolean lineWin = HarmonyChecker.checkHarmonyCircle(gameBoard, currentPlayer);
             boolean harmonyWin = currentPlayer.getHarmonyCount() >= harmonyWinGoal;
             String  winMessage = null;
 
