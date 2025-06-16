@@ -121,7 +121,7 @@ public class GameLoopController {
         if (success) {
             gameState.setLastMovedFrom(start);
             gameState.setLastMovedTo(end);
-            gameState.setLastPlacedPosition(null);
+            //gameState.setLastPlacedPosition(null);
         } else {
             frontend.displayMessage("Move failed. Please try again.");
         }

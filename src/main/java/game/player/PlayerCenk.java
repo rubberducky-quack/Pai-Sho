@@ -219,23 +219,22 @@ public class PlayerCenk implements Serializable {
         Objects.requireNonNull(movementController, "MovementController cannot be null for move.");
         Objects.requireNonNull(state, "State cannot be null");
 
-        if (!board.isValidPosition(startPosition)) {
-            System.err.println("Move Error (PlayerCenk): Invalid start position " + startPosition);
-            return false;
-        }
-        AbstractStone stoneToMove = board.getTile(startPosition).getStone();
-        if (stoneToMove == null) {
-            System.err.println("Move Error (PlayerCenk): No stone at start position " + startPosition);
-            return false;
-        }
-        if (!stoneToMove.getOwner().equals(this)) {
-            System.err.println("Move Error (PlayerCenk): Player " + playername + " does not own stone at " + startPosition);
+        // Delegate to controller
+        boolean moved = movementController.movePiece(board, startPosition, endPosition, this);
+
+        if (!moved) {
+            System.err.println("Move Error (PlayerCenk): Move failed for " + getPlayername());
             return false;
         }
 
-
+        // Update GameState on success
+        state.setLastMovedFrom(startPosition);
+        state.setLastMovedTo(endPosition);
+        state.setLastPlacedPosition(null);  // Clear last placement
         return true;
     }
+
+
 
     // --- Overrides ---
 
