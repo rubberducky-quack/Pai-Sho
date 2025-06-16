@@ -238,6 +238,7 @@ public class GameLoopController {
 
             // ----- Only once per completed turn: update spectators -----
             gameState.notifyObservers();
+            //frontend.displayBoard(this.gameBoard);
 
             // ----- Advance turn and counter -----
             advanceTurn();

@@ -29,7 +29,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
 
     private static final Map<Class<? extends AbstractStone>, String> P1_SYMBOLS =
             Map.of(
-                    StandardStone.class, "○ ",
+                    StandardStone.class, " ○ ",
                     RockStone.class, "🪨 ",
                     LilienStone.class, "🌺 ",
                     ChrysanthemumStone.class, "🌼 ",
@@ -38,7 +38,7 @@ public class ConsoleFrontEnd implements FrontendInterface {
             );
     private static final Map<Class<? extends AbstractStone>, String> P2_SYMBOLS =
             Map.of(
-                    StandardStone.class, "◌ ",
+                    StandardStone.class, " ◌ ",
                     RockStone.class,     "🪵 ",
                     LilienStone.class,     "🌿 ",
                     ChrysanthemumStone.class, "🍂 ",
