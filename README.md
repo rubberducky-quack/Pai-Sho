@@ -59,6 +59,23 @@ Feel free to check it out for a full overview of how the project was structured 
 ***
 
 ### SpectatorMode (To-Nhu-Vanessa)
+*Feature Description
+- I introduced a new Spectator Mode that allows viewers to observe the current game state in real time without participating in the gameplay
+- Implements the Observer Pattern to keep spectators updated automatically when the game state changes
+
+*New Classes
+- SpectatorView: Implements the GameObserver interface. The class listens for changes to the GameState and outputs formatted representation of the current state to the console 
+ - GameObserver(Interface): Defines the method "onGameStateChanged(Game state)" which is triggered whenever the state is updated
+
+*Changes to Exisisting Classes
+- GameState: Extended to support a list of observes and methods to register as well as unregister them. Triggers onGameStateChanged aswell on every relevant update
+- GameLoopController: Automatically registers a SpectatorView as an observer during game initialization in Main
+
+*Technical Highlights
+- SpectatorView listens to changes in the GameState and prints a summary to the console whenever the game updates
+- Summary includes: Current Player, Last placed tile + it's position as well as the last Move (from-> to)
+- Instead of printing a full game board again, a clean and readable summary is shown (GameBoard would just print the current board again which would be "extra used" space)
+- The feature was designed using the Observer Pattern, so any number of viewers can register to be notified of state changes
 
 
 ***
