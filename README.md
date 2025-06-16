@@ -7,7 +7,11 @@ moin guys, changing to english keeping it more coherent language wise
 have fun :)
 
 ***
-## 📋 Project Management
+
+## Einzelaufgaben
+
+***
+### 📋 Project Management
 
 This project was **managed and coordinated by me (Cenk Akyol)**. I was responsible for planning, task distribution, progress tracking, and team communication throughout the development process.
 
@@ -22,21 +26,55 @@ This document includes:
 
 Feel free to check it out for a full overview of how the project was structured and executed.
 
+***
+### Build Tooling & CI/CD Automation
+
+
+
+*   *CI/CD Pipeline Design (GitLab CI/CD):*
+    *   Authored a comprehensive ⁠ .gitlab-ci.yml ⁠ with 4 distinct stages and 7 parallel jobs to automate the full software lifecycle.
+    *   Integrated automated security scanning (SAST, Dependency Scanning) and code quality analysis directly into the pipeline.
+    *   Configured jobs to build and push versioned Docker images to the GitLab Container Registry.
+    *   Created an ⁠ archive_job ⁠ to automatically produce and store versioned ⁠ .jar ⁠ artifacts for release.
+
+*   *Build & Dependency Management (Maven):*
+    *   Established a standard Maven project structure, managing all 7 dependencies and 10 plugins for a reproducible build.
+    *   Configured the ⁠ pom.xml ⁠ to package the application into a self-contained, executable ⁠ .jar ⁠ file.
+
+*   *Containerization (Docker):*
+    *   Wrote a multi-stage ⁠ Dockerfile ⁠ to create a lightweight, optimized production image of the Java application.
+    *   Designed a ⁠ docker-compose.yml ⁠ for a reproducible local development environment (pending RaspPi4 Implementation).
+
+*   *Automated Code Quality (Qodana):*
+    *   Integrated Qodana for static analysis.
+    *   Systematically analyzed and *refactored the codebase to reduce actionable warnings from 25 down to zero*, significantly improving code health and maintainability.
+
+*   *Advanced Troubleshooting & Environment Hardening:*
+    *   *Diagnosed and resolved a cascade of complex, layered CI/CD failures.* The investigation included:
+        1.  Fixing a Maven build lifecycle error that prevented security scans.
+        2.  Isolating a runner-specific network block by using ⁠ curl ⁠ and Java network debugging (⁠ -Djavax.net.debug=all ⁠) to prove the root cause was a ⁠ User-Agent ⁠ based firewall policy at the infrastructure level.
+        3.  Resolving a build portability bug by explicitly defining the ⁠ maven-compiler-plugin ⁠ version, making the ⁠ pom.xml ⁠ robust and environment-agnostic.
+
+*
 
 
 ***
 
-## 🎴 Pai Sho Ruleset
+### 🎴 Pai Sho Ruleset
 
 This section outlines the custom rules and limitations for our version of Pai Sho used in this project.
 
-### 🔒 General Limitations
+#### 🔒 General Limitations
 - **No Gardens**: Garden tiles and related mechanics are excluded.
 - **Only Basic & Special Stones**: No advanced or custom tiles beyond the defined sets.
 
 ---
 
-### 🧱 Stone Types
+## Gruppenaufgaben
+
+***
+
+#### 🧱 Stone Types
 
 | Type            | Description                                                              |
 |------------------|--------------------------------------------------------------------------|
@@ -91,5 +129,7 @@ Here are the descriptions and movement patterns for the special stones:
     - **Move Pattern**: Can only move 1 step orthogonally.
 
 ---
+
+
 
 
